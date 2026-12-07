@@ -1,0 +1,46 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 288px; overflow: hidden; min-height: 0; }
+  body { background: var(--page-backdrop); background-color: var(--color-bg); }
+  .cover { position: relative; width: 960px; height: 288px; }
+  /* left: the name and the line */
+  .text { position: absolute; left: 32px; bottom: 32px; max-width: 420px; }
+  .name { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: var(--display-tracking); font-size: calc(104px * var(--display-scale)); line-height: .95;
+          color: var(--display-color); background: var(--display-fill); -webkit-background-clip: text; background-clip: text; text-shadow: var(--display-shadow); filter: var(--display-filter); }
+  .line { margin: 16px 0 0; font: 400 14px/1.45 var(--font-ui); color: var(--color-text-secondary); }
+  .line b { color: var(--color-secondary-text); font-weight: 600; }
+  /* right: two windows. The phosphor slab is Nightshift's; the glass card is Boardroom's; each register draws both its own way */
+  .win { position: absolute; border: var(--border-width) solid var(--window-border); border-radius: var(--radius); background: var(--window-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--shadow); overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: var(--chrome-pad); background: var(--chrome-bar-fill); border-bottom: var(--border-width) solid var(--chrome-rule, var(--color-border)); font: 500 12px/1.2 var(--font-ui); color: var(--color-chrome-text); }
+  .bar .t { padding: var(--chrome-title-pad); background: var(--chrome-title-fill); box-shadow: inset 0 0 0 1px var(--chrome-title-border); border-radius: var(--radius-pill); }
+  .bar .g { margin-left: auto; }
+  .bar .g::before { content: var(--chrome-glyphs); white-space: nowrap; color: transparent; background: var(--glyph-fill); -webkit-background-clip: text; background-clip: text; }
+  .term { left: 500px; top: 28px; width: 250px; height: 232px; }
+  .term .body { padding: 18px; font: 400 15px/1.5 var(--font-mono); color: var(--color-text); }
+  .term .ps1 { color: var(--color-primary-text); }
+  .term .caret { display: inline-block; width: .6em; height: 1.05em; vertical-align: text-bottom; background: var(--caret-color); border-radius: var(--caret-radius); }
+  .term .big { display: block; margin-top: 14px; font: var(--readout-weight) calc(84px * var(--readout-scale))/.9 var(--font-readout); color: var(--readout-color); background: var(--readout-fill); -webkit-background-clip: text; background-clip: text; text-shadow: var(--readout-shadow); letter-spacing: var(--readout-tracking); }
+  .kpi { left: 770px; top: 28px; width: 166px; height: 112px; }
+  .kpi .body, .agenda .body { padding: 12px 14px; }
+  .meter { height: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface-sunken); overflow: hidden; margin-top: 10px; }
+  .meter i { display: block; height: 100%; width: 75%; background: var(--meter-fill); border-radius: inherit; }
+  .lbl { font: 600 11px/1.2 var(--font-ui); letter-spacing: var(--label-tracking); text-transform: var(--label-transform); color: var(--color-text-secondary); }
+  .agenda { left: 770px; top: 152px; width: 166px; height: 108px; }
+  .pill { display: inline-block; margin: 8px 6px 0 0; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--chip-on-bg); color: var(--chip-on-fg); font: 600 11px/1.2 var(--font-ui); }
+  .pill.off { background: transparent; color: var(--color-text); border: 1px solid var(--color-border); }
+</style></head>
+<body><div class="cover">
+  <!-- composition: three windows right of x=500, gutters 20px, insets 28px; the name bottom-left.
+       Nightshift: opaque panes, mono, a pink caret, VT323 phosphor numerals, striped meter.
+       Boardroom: glass over the holographic mesh, chrome title tabs, gem dots, chrome numerals, pill chips. -->
+  <div class="win term" aria-hidden="true"><div class="bar"><span class="t">~/work — top</span><span class="g"></span></div>
+    <div class="body"><span class="ps1">jessica@js7:~$</span> top<span class="caret"></span><span class="big">+47%</span></div></div>
+  <div class="win kpi" aria-hidden="true"><div class="bar"><span class="t">layers</span></div><div class="body"><span class="lbl">Systems · 3/4</span><div class="meter"><i></i></div></div></div>
+  <div class="win agenda" aria-hidden="true"><div class="bar"><span class="t">theme</span></div><div class="body"><span class="pill">Dark</span><span class="pill off">Light</span></div></div>
+  <div class="text">
+    <p class="name">JS7</p>
+    <p class="line"><b>Nightshift</b> after hours: phosphor and Hot Wire pink. <b>Boardroom</b> by day: chrome, glass and Power Pink. One token set, four themes.</p>
+  </div>
+</div></body></html>

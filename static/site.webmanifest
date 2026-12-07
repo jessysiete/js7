@@ -1,0 +1,9 @@
+{
+  "name": "Jessica Mendez · Technical Product Manager",
+  "short_name": "jessysiete",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0912",
+  "theme_color": "#0b0912",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

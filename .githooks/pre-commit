@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuses commits that stage build outputs, local notes, local tooling or secrets.
+# Enabled by `npm install` (the "prepare" script sets core.hooksPath to .githooks).
+blocked=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^(dist|artifact|dev-resources|node_modules)/|(^|/)\.claude/|(^|/)\.DS_Store$|^\.gitignore$|(^|/)\.env(\..*)?$')
+if [ -n "$blocked" ]; then
+  echo "pre-commit: these paths must not be committed:" >&2
+  echo "$blocked" | sed 's/^/  /' >&2
+  echo "Unstage them with: git rm --cached -r <path>" >&2
+  exit 1
+fi

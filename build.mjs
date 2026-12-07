@@ -1,0 +1,788 @@
+#!/usr/bin/env node
+// build.mjs — zero-dependency static site generator for the JS7 portfolio.
+//
+//   content/*.md + content/site.mjs + design-system/tokens.json
+//        │
+//        ├─► design-system/tokens.css          (generated, committed)
+//        ├─► dist/                             (production: one HTML file per URL,
+//        │     index.html, work/<slug>/index.html (+ index.md), system/, 404.html,
+//        │     sitemap.xml, robots.txt, llms.txt, llms-full.txt, humans.txt, …)
+//        └─► artifact/index.html               (single-file sandbox: every view
+//                                               inlined, routed on #hash)
+//
+// Every page is complete HTML at build time: crawlers, ATS parsers and AI
+// agents never need to run JavaScript to read it.
+
+import { readFile, writeFile, mkdir, readdir, rm, cp } from "node:fs/promises";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { SITE as SITE_BASE, LAYERS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
+
+const ROOT = dirname(fileURLToPath(import.meta.url));
+const SITE = { ...SITE_BASE, url: (process.env.SITE_URL || SITE_BASE.url).replace(/\/$/, "") };
+const p = (...s) => join(ROOT, ...s);
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+
+/* ───────────────────────────── utilities ───────────────────────────── */
+
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const slugify = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
+
+/** YAML subset: maps, lists, lists of maps, quoted/plain scalars, JSON-style inline arrays. */
+function parseYaml(src) {
+  const lines = src.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#"));
+  let i = 0;
+  const ind = (l) => l.match(/^ */)[0].length;
+  const scalar = (v) => {
+    v = v.trim();
+    if (/^[[{]/.test(v) || /^".*"$/.test(v)) return JSON.parse(v);
+    if (/^'.*'$/.test(v)) return v.slice(1, -1);
+    if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v);
+    return v === "true" ? true : v === "false" ? false : v;
+  };
+  function block(level) {
+    const isList = lines[i].trimStart().startsWith("- ");
+    const out = isList ? [] : {};
+    while (i < lines.length && ind(lines[i]) === level) {
+      const line = lines[i].slice(level);
+      if (isList) {
+        if (!line.startsWith("- ")) break;
+        const rest = line.slice(2);
+        if (/^[\w-]+:(\s|$)/.test(rest)) { lines[i] = " ".repeat(level + 2) + rest; out.push(block(level + 2)); }
+        else { out.push(scalar(rest)); i++; }
+      } else {
+        const m = line.match(/^([\w-]+):(?:\s+(.*))?$/);
+        if (!m) throw new Error(`YAML: cannot parse "${lines[i]}"`);
+        i++;
+        out[m[1]] = m[2] !== undefined ? scalar(m[2]) : i < lines.length && ind(lines[i]) > level ? block(ind(lines[i])) : null;
+      }
+    }
+    return out;
+  }
+  return lines.length ? block(0) : {};
+}
+
+function frontmatter(src) {
+  const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  return m ? { data: parseYaml(m[1]), body: m[2] } : { data: {}, body: src };
+}
+
+/** Inline Markdown: code, strong, em, links. Escapes first; code spans are protected. */
+function inline(text, ctx) {
+  const codes = [];
+  let s = esc(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
+  s = s
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^\w*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
+      const href = ctx.href(u.replace(/&amp;/g, "&"));
+      const ext = /^https?:/.test(href);
+      return `<a href="${esc(href)}"${ext ? ' rel="noopener"' : ""}>${t}</a>`;
+    });
+  return s.replace(/\u0000(\d+)\u0000/g, (_, n) => `<code>${codes[n]}</code>`);
+}
+
+/** Block Markdown: h2/h3, p, ul/ol, blockquote, GFM tables, fenced code, ::diagram shortcodes. */
+function markdown(src, ctx) {
+  const L = src.replace(/\r/g, "").split("\n");
+  const out = [];
+  for (let i = 0; i < L.length; ) {
+    const line = L[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+    if ((m = line.match(/^```(\w*)/))) {
+      const lang = m[1] || "text"; const buf = [];
+      for (i++; i < L.length && !L[i].startsWith("```"); i++) buf.push(L[i]);
+      i++;
+      out.push(`<div class="code"><div class="code-bar"><span>${esc(lang)}</span><button type="button" class="btn btn-ghost btn-sm" data-copy-code>Copy</button></div><pre tabindex="0"><code class="language-${esc(lang)}">${esc(buf.join("\n"))}</code></pre></div>`);
+      continue;
+    }
+    if ((m = line.match(/^::diagram\s+([\w-]+)/))) { out.push(ctx.diagram(m[1])); i++; continue; }
+    if ((m = line.match(/^(#{2,4})\s+(.*)$/))) {
+      const lvl = m[1].length; const id = `${ctx.prefix}${slugify(m[2])}`;
+      out.push(`<h${lvl} id="${id}">${inline(m[2], ctx)}</h${lvl}>`); i++; continue;
+    }
+    if (line.startsWith("|")) {
+      const rows = [];
+      for (; i < L.length && L[i].startsWith("|"); i++) rows.push(L[i]);
+      const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+      const head = cells(rows[0]); const body = rows.slice(2).map(cells);
+      out.push(`<div class="scroll table-wrap"><table class="stack"><thead><tr>${head.map((h) => `<th scope="col">${inline(h, ctx)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c, j) => `<td data-l="${esc(head[j] || "")}">${inline(c, ctx)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if (/^(- |\d+\. )/.test(line)) {
+      const ordered = /^\d/.test(line); const items = [];
+      for (; i < L.length && /^(- |\d+\. )/.test(L[i]); i++) items.push(L[i].replace(/^(- |\d+\. )/, ""));
+      const tag = ordered ? "ol" : "ul";
+      out.push(`<${tag}>${items.map((t) => `<li>${inline(t, ctx)}</li>`).join("")}</${tag}>`);
+      continue;
+    }
+    if (line.startsWith("> ")) {
+      const buf = [];
+      for (; i < L.length && L[i].startsWith(">"); i++) buf.push(L[i].replace(/^>\s?/, ""));
+      out.push(`<blockquote><p>${inline(buf.join(" "), ctx)}</p></blockquote>`);
+      continue;
+    }
+    const buf = [];
+    for (; i < L.length && L[i].trim() && !/^(```|::|#{2,4}\s|\||- |\d+\. |> )/.test(L[i]); i++) buf.push(L[i]);
+    out.push(`<p>${inline(buf.join(" "), ctx)}</p>`);
+  }
+  return out.join("\n");
+}
+
+/** Split a study body into its ## sections. */
+function sections(body) {
+  const out = [];
+  let fenced = false;
+  for (const line of body.split("\n")) {
+    if (line.startsWith("```")) fenced = !fenced;
+    if (!fenced && line.startsWith("## ")) { const title = line.slice(3).trim(); out.push({ title, id: slugify(title), lines: [] }); }
+    else out.at(-1)?.lines.push(line);
+  }
+  return out.map(({ lines, ...s }) => ({ ...s, body: lines.join("\n").trim() }));
+}
+
+/* ───────────────────────────── tokens → CSS ───────────────────────────── */
+
+async function buildTokens() {
+  const t = JSON.parse(await readFile(p("design-system/tokens.json"), "utf8"));
+  const dark = (tok) => tok.$extensions?.["com.jessysiete"]?.dark;
+  const color = (k, tok) => `  --color-${k}: light-dark(${tok.$value}, ${dark(tok)});${tok.$description ? ` /* ${tok.$description} */` : ""}`;
+  const font = (k, tok) => `  --font-${k}: ${tok.$value.map((f) => (/\s/.test(f) && !f.startsWith("-") ? `"${f}"` : f)).join(", ")};`;
+  const plain = (prefix) => (k, tok) => `  --${prefix}${k}: ${tok.$value};${tok.$description ? ` /* ${tok.$description} */` : ""}`;
+  const group = (reg) => [
+    ...Object.entries(t.color[reg] || {}).map(([k, v]) => color(k, v)),
+    ...Object.entries(t.font[reg] || {}).map(([k, v]) => font(k, v)),
+    ...Object.entries(t.shape[reg] || {}).map(([k, v]) => plain("")(k, v)),
+    ...Object.entries(t.behavior[reg] || {}).filter(([k]) => !k.startsWith("$")).map(([k, v]) => plain("")(k, v)),
+  ].join("\n");
+  const bez = (v) => `cubic-bezier(${v.join(", ")})`;
+  const motion = Object.entries(t.motion).map(([k, v]) => `  --${k}: ${Array.isArray(v.$value) ? bez(v.$value) : v.$value};`).join("\n");
+  const meta = t.$extensions["com.jessysiete"];
+  const [base, ...rest] = meta.registers;
+  const css = `/* ${meta.system} design tokens v${meta.version}
+ * GENERATED by build.mjs from design-system/tokens.json — edit the JSON, not this file.
+ * Axes: data-style="${meta.registers.join("|")}" (register, scopable to any subtree)
+ *       data-theme="light|dark" (mode; absent = follow the OS). Colors use light-dark(),
+ *       so one declaration carries both modes and resolves against color-scheme. */
+@layer tokens {
+:root, [data-style="${base}"] {
+${group(base)}
+}
+${rest.map((r) => `[data-style="${r}"] {\n${group(r)}\n}`).join("\n")}
+:root {
+${Object.entries(t.space).filter(([k]) => !k.startsWith("$")).map(([k, v]) => `  --space-${k}: ${v.$value};`).join("\n")}
+${Object.entries(t.type).map(([k, v]) => `  --text-${k}: ${v.$value};`).join("\n")}
+${motion}
+  color-scheme: light dark;
+}
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-micro: 0ms; --duration-fast: 0ms; --duration-standard: 0ms; --duration-complex: 0ms; --duration-type: 0ms; --duration-sheen: 0ms; }
+}
+}
+`;
+  await writeFile(p("design-system/tokens.css"), css);
+  return { css, tokens: t };
+}
+
+/* ───────────────────────────── content ───────────────────────────── */
+
+async function loadStudies() {
+  const dir = p("content/case-studies");
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".md"));
+  const studies = await Promise.all(files.map(async (f) => {
+    const raw = await readFile(join(dir, f), "utf8");
+    const { data, body } = frontmatter(raw);
+    return { ...data, raw, body, sections: sections(body) };
+  }));
+  return studies.sort((a, b) => a.order - b.order);
+}
+
+/* ───────────────────────────── diagrams ───────────────────────────── */
+
+const flow = (items) => `<ol class="flow">${items.map((t) => `<li><span>${esc(t)}</span></li>`).join("")}</ol>`;
+const STATUS = { built: ["success", "Built"], verifying: ["warning", "Being verified"], proposed: ["info", "Proposed"], finalizing: ["warning", "Being finalized"] };
+const badge = (status) => { const [tone, label] = STATUS[status] || ["neutral", status]; return `<span class="badge badge-${tone}"><span class="dot" aria-hidden="true"></span>${esc(label)}</span>`; };
+
+const DIAGRAMS = {
+  "inbox-journey": () => `<figure class="diagram journey">
+  <div class="lane lane-before"><p class="lane-label mono">before</p>${flow(["Email", "Manual interpretation", "Manual coordination", "Inconsistent priority", "Fragmented visibility"])}</div>
+  <div class="lane lane-after"><p class="lane-label mono">after</p>${flow(["Structured intake", "Classification", "Priority and ownership", "Centralized visibility", "Delivery", "Measurement"])}</div>
+  <figcaption>Intake journey before and after structured classification. Original diagram; no confidential data.</figcaption>
+</figure>`,
+  "delivery-pipeline": () => `<figure class="diagram pipeline">
+  <div class="trunk">${flow(["Stakeholder intake", "Work classification", "Structured work records"])}</div>
+  <div class="branches">
+    <div class="branch"><p class="lane-label mono">deterministic</p>${flow(["Rules", "Engineering tickets · 56% auto-created", "Engineering delivery"])}</div>
+    <div class="branch branch-ai"><p class="lane-label mono">ai-assisted</p><ol class="flow"><li><span>Agent synthesis from completed work</span></li><li class="gate"><span>Human approval gate</span></li><li><span>Release documentation</span></li></ol></div>
+  </div>
+  <figcaption>Conceptual delivery architecture: one structured record feeds a deterministic branch and an AI-assisted branch. Not a proprietary implementation diagram.</figcaption>
+</figure>`,
+  "agent-catalog": () => `<figure class="diagram agents">
+  <div class="rail"><p class="lane-label mono">shared oversight model</p><ol class="flow"><li><span>Trigger</span></li><li><span>Inputs</span></li><li><span>Agent drafts</span></li><li class="gate"><span>Human approval</span></li><li><span>Action</span></li></ol></div>
+  <ul class="agent-grid" role="list">${AGENTS.map((a) => `<li class="agent"><p class="agent-name">${esc(a.name)}</p><p class="agent-job">${esc(a.job)}</p>${badge(a.status)}</li>`).join("")}</ul>
+  <figcaption>Agent catalog and oversight model. Status labels reflect implementation state; nothing marked proposed or being verified is presented as running. Original diagram.</figcaption>
+</figure>`,
+  "rollout-board": () => {
+    const n = 13; const cells = [];
+    for (let k = 1; k <= n; k++) {
+      cells.push(`<li class="mkt" style="--h:${Math.round(100 - ((k - 1) * 70) / (n - 1))}%"><span class="bar"></span><span class="mkt-n mono">${k}</span></li>`);
+      if (k < n) cells.push(`<li class="buffer" aria-hidden="true"><span class="bar"></span></li>`);
+    }
+    return `<figure class="diagram rollout">
+  <div class="rollout-head mono"><span>largest revenue first</span><span>smallest last</span></div>
+  <ol class="board" aria-label="~13 marketplaces deployed in descending revenue order, each followed by a stabilization buffer">${cells.join("")}</ol>
+  <p class="legend"><span class="key key-mkt" aria-hidden="true"></span>marketplace deployment <span class="key key-buf" aria-hidden="true"></span>stabilization buffer</p>
+  <div class="mvp"><p class="lane-label mono">mvp scope</p><ul role="list"><li>Competitor pricing intelligence</li><li>Copywriting assistant</li><li>Multi-image upload with automatic metadata</li><li>Warehouse-management integration</li></ul></div>
+  <figcaption>Phased rollout plan. Order and buffers reflect the plan; bar heights show rank only, not revenue values. Original diagram.</figcaption>
+</figure>`;
+  },
+};
+
+/* ───────────────────────────── page parts ───────────────────────────── */
+
+function linker(mode) {
+  const routes = { home: "/", system: "/system/", work: "/#work", about: "/#about" };
+  return {
+    mode,
+    page: (id) => (mode === "bundle" ? `#${id === "home" ? "top" : id}` : routes[id] || `/work/${id}/`),
+    anchor: (pageId, frag) => (mode === "bundle" ? `#${frag}` : `${pageId === "home" ? "/" : routes[pageId] || `/work/${pageId}/`}#${frag}`),
+  };
+}
+
+const chromeBar = (title, extra = "") => `<div class="chrome"><span class="chrome-title mono">${esc(title)}</span>${extra}<span class="chrome-glyphs" aria-hidden="true"></span></div>`;
+
+function header(L, current) {
+  const item = (id, label, href) => `<li><a href="${href}" class="menu-link" data-section="${id}"${current === id ? ' aria-current="page"' : ""}>${label}</a></li>`;
+  return `<a class="skip" href="#main">Skip to content</a>
+<header class="menubar" id="top">
+  <a class="wordmark" href="${L.page("home")}" aria-label="Jessica Mendez, home"><span class="wm-name">Jessica <span class="wm-at">[@]</span></span><span class="wm-domain mono">jessysiete.com</span></a>
+  <nav aria-label="Primary"><ul class="menu" role="list">
+    ${item("work", "Work", L.anchor("home", "work"))}
+    ${item("approach", "Approach", L.anchor("home", "approach"))}
+    ${item("about", "About", L.anchor("home", "about"))}
+    ${item("system", "System", L.page("system"))}
+  </ul></nav>
+  <div class="menubar-tools">
+    <div class="seg" role="group" aria-label="Color theme">
+      <button type="button" class="seg-btn" data-set-theme="dark" aria-pressed="true">Dark</button>
+      <button type="button" class="seg-btn" data-set-theme="light" aria-pressed="false">Light</button>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm palette-btn" data-open-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><span aria-hidden="true">&gt;_</span> Run<kbd>⌘K</kbd></button>
+  </div>
+</header>`;
+}
+
+function footer(L, path) {
+  return `<footer class="statusbar" role="contentinfo">
+  <div class="status-line mono">
+    <span class="status-ok">● ready</span>
+    <span>path: <output data-status-path>${esc(path)}</output></span>
+    <span>style: <output data-status-style>nightshift</output></span>
+    <span>theme: <button type="button" class="linklike" data-cycle-theme><output data-status-theme>dark</output></button></span>
+    <span>v${SITE.version} · built <time datetime="${today}">${today}</time></span>
+  </div>
+  <div class="footer-grid">
+    <p class="footer-note">Jessica Mendez · Technical product manager. Built in public with the method the case studies describe. Static HTML, no trackers, no runtime dependencies.</p>
+    <ul class="footer-links mono" role="list">
+      <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
+      <li><a href="${SITE.sameAs[0]}" rel="me noopener">github.com/${SITE.handle}</a></li>
+      ${L.mode === "site" ? `<li><a href="/llms.txt">llms.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li>` : `<li><a href="${L.page("system")}">design system</a></li>`}
+    </ul>
+    <ul class="b88" role="list" aria-label="Site badges">
+      <li class="b88-i"><b>BUILT IN</b><span>PUBLIC</span></li>
+      <li class="b88-i"><b>NO</b><span>TRACKERS</span></li>
+      <li class="b88-i"><b>LLMS</b><span>.TXT</span></li>
+      <li class="b88-i"><b>0 DEPS</b><span>STATIC</span></li>
+    </ul>
+  </div>
+</footer>`;
+}
+
+const palette = `<dialog class="palette window" id="palette" aria-labelledby="palette-title">
+  ${chromeBar("run — command palette")}
+  <form method="dialog" class="palette-body" role="search">
+    <label id="palette-title" for="palette-q" class="prompt mono"><span aria-hidden="true">$</span> <span class="sr">Command</span></label>
+    <input id="palette-q" name="q" type="text" autocomplete="off" spellcheck="false" placeholder="open, style, theme, copy…" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
+  </form>
+  <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands"></ul>
+  <p class="palette-hint mono">↑↓ to move · enter to run · esc to close</p>
+</dialog>
+<div class="toasts" aria-live="polite" aria-atomic="true"></div>`;
+
+// Generated per build from the study records (set in main). The command palette
+// reads this to build its per-study "open …" commands, so it no longer depends
+// on the archived proc-table and now works on every page, not just home.
+let workIndexJson = "[]";
+const workIndexIsland = (studies) => JSON.stringify(studies.map((s) => ({ slug: s.slug, title: s.title })));
+
+/* ───────────────────────────── JSON-LD ───────────────────────────── */
+
+const PERSON_ID = `${SITE.url}/#person`;
+const ldPerson = () => ({
+  "@type": "Person", "@id": PERSON_ID, name: SITE.name, url: `${SITE.url}/`, email: `mailto:${SITE.email}`,
+  jobTitle: SITE.jobTitle, description: SITE.description, sameAs: SITE.sameAs, knowsAbout: SITE.knowsAbout,
+  seeks: { "@type": "Demand", name: SITE.seekingRoles.join(", ") },
+});
+const ldWebsite = () => ({ "@type": "WebSite", "@id": `${SITE.url}/#website`, url: `${SITE.url}/`, name: "jessysiete.com", inLanguage: SITE.lang, author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID } });
+const crumbs = (items) => ({ "@type": "BreadcrumbList", itemListElement: items.map(([name, url], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE.url}${url}` })) });
+const graph = (...nodes) => `<script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": nodes })}</script>`;
+
+/* ───────────────────────────── pages ───────────────────────────── */
+
+function homeView(L, studies) {
+  // Archived 2026-12-07, hidden from the home page (markup + helpers in archive/,
+  // see archive/README.md): the ~/work — top terminal window (proc-table) →
+  // archive/components/hero-window.mjs; the "Outcomes, stated plainly" band →
+  // archive/components/outcomes-section.mjs (its disclosure note was moved to the
+  // foot of Selected work below). The window's role-lens filter now sits above
+  // the work grid; its layer meters moved into the Approach section.
+  const layerCount = (id) => studies.filter((s) => s.layers.includes(id)).length;
+  const meters = LAYERS.map((l) => { const n = layerCount(l.id); return `<div class="meter-row"><span class="meter-label mono">${l.id.toLowerCase()}</span><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="${studies.length}" aria-valuenow="${n}" aria-label="${l.id}: ${n} of ${studies.length} studies"><span style="--v:${(n / studies.length) * 100}%"></span></span><span class="meter-val mono">${n}/${studies.length}</span></div>`; }).join("");
+  const lensBtns = LENSES.map((l, i) => `<button type="button" class="chip" data-lens="${l.id}" aria-pressed="${i === 0}">${esc(l.label)}</button>`).join("");
+  const metricInner = (m, label) => `<span class="readout">${esc(m)}</span><span>${esc(label)}</span>`;
+  // Cards with a headline_metric_alt render an auto-rotating metric (pause on hover/focus, dot controls). See src/site.js.
+  const metricBlock = (s) => s.headline_metric_alt
+    ? `<div class="metric-rotator" data-rotate>
+          <p class="card-metric" data-metric-slide>${metricInner(s.headline_metric, s.headline_label)}</p>
+          <p class="card-metric" data-metric-slide aria-hidden="true">${metricInner(s.headline_metric_alt, s.headline_label_alt)}</p>
+          <div class="metric-dots" role="group" aria-label="Choose which outcome to show">
+            <button type="button" class="metric-dot" data-metric-dot aria-pressed="true"><span class="sr">Outcome 1: ${esc(s.headline_metric)} ${esc(s.headline_label)}</span></button>
+            <button type="button" class="metric-dot" data-metric-dot aria-pressed="false"><span class="sr">Outcome 2: ${esc(s.headline_metric_alt)} ${esc(s.headline_label_alt)}</span></button>
+          </div>
+        </div>`
+    : `<p class="card-metric">${metricInner(s.headline_metric, s.headline_label)}</p>`;
+  const cards = studies.map((s) => `<li class="work-item" data-lenses="${s.lenses.join(" ")}">
+    <article class="window work-card" data-accent="work">
+      ${chromeBar(`~/work/${s.slug}`)}
+      <div class="window-body">
+        <p class="card-meta">${esc(s.type)}${s.status ? ` ${badge(s.status)}` : ""}</p>
+        <h3 class="card-title"><a href="${L.page(s.slug)}" class="stretch">${esc(s.title)}</a></h3>
+        ${metricBlock(s)}
+        <p class="card-lede">${esc(s.description)}</p>
+        <ul class="tags" role="list">${s.tags.slice(0, 4).map((t) => `<li class="tag">${esc(t)}</li>`).join("")}</ul>
+      </div>
+    </article>
+  </li>`).join("");
+  const B = BUILT_IN_PUBLIC;
+
+  return `<section class="hero band" aria-labelledby="hero-title">
+  <div class="hero-head page">
+    <h1 id="hero-title" class="display">Jessica Mendez</h1>
+    <div class="hero-side">
+      <p class="role mono"><span class="prompt-glyph" aria-hidden="true">›</span> ${esc(SITE.jobTitle)} · ${esc(SITE.focus)}</p>
+      <p class="lead">${esc(SITE.headline)}</p>
+      <p class="cta-row"><a class="btn btn-primary" href="${L.anchor("home", "work")}">See the work</a><button type="button" class="btn btn-secondary" data-copy="${SITE.email}" data-copy-label="Email copied">Copy email</button></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="work" aria-labelledby="work-title">
+  <div class="page">
+    <div class="section-head"><h2 id="work-title" class="h2">Selected work</h2><p class="section-sub">Four entries: two case studies & two system builds. Each opens with a snapshot for a quick read, the full story, then the technical evidence.</p></div>
+    <div class="toolbar" role="group" aria-label="Filter by role lens">${lensBtns}<output class="lens-count mono" aria-live="polite">${studies.length} of ${studies.length} shown</output></div>
+    <ul class="work-grid" role="list">${cards}</ul>
+    <p class="note">Figures are approximate and come from professional work with employer details generalized. Each study states how its numbers are measured and what they don't prove.</p>
+  </div>
+</section>
+
+<section class="band approach" id="approach" aria-labelledby="approach-title">
+  <div class="page">
+    <div class="section-head"><h2 id="approach-title" class="h2">Product. Systems. Intelligence.</h2><p class="section-sub">Three layers that connect my work: find the user and business need, design the operating model that delivers it, then add automation and AI where it improves execution.</p></div>
+    <div class="meters" aria-label="How the work distributes across the three layers">${meters}</div>
+    <ol class="layers" role="list">${LAYERS.map((l) => `<li class="layer window">${chromeBar(`layer: ${l.id.toLowerCase()}`)}<div class="window-body"><h3 class="h3">${l.id}</h3><p>${esc(l.line)}</p><ul class="layer-work" role="list">${studies.filter((s) => s.layers.includes(l.id)).map((s) => `<li><a href="${L.page(s.slug)}">${esc(s.short)}</a></li>`).join("")}</ul></div></li>`).join("")}</ol>
+  </div>
+</section>
+
+<section class="band built" id="built-in-public" aria-labelledby="built-title">
+  <div class="page built-grid">
+    <div>
+      <h2 id="built-title" class="h2">Built in public</h2>
+      <p>This site runs on the method the case studies describe. Its backlog is drafted by a similar custom ticket-writing agent profiled in <a href="${L.page("source-of-truth")}">The Single Source of Truth</a>, pointed to this project using only its context. I approve, cut and sequence every ticket after the dedicated AI agent drafts the content according to my personal writing style provided as a project context file.</p>
+      <p>The pages are generated from structured Markdown records by a small build script, styled by a token-driven design system with two registers, and shipped as static HTML with machine-readable summaries for search engines and AI crawlers.</p>
+      <p><a class="btn btn-secondary" href="${L.page("system")}">Open the design system</a></p>
+    </div>
+    <div class="window">
+      ${chromeBar("~/portfolio — stats")}
+      <dl class="stats window-body">
+        <div><dt>epics in the V3 backlog</dt><dd class="readout">${B.epics}</dd></div>
+        <div><dt>agent-drafted tickets</dt><dd class="readout">${B.tickets}</dd></div>
+        <div><dt>releases in the changelog</dt><dd class="readout">${B.releases}</dd></div>
+        <div><dt>style registers, one token set</dt><dd class="readout">${B.registers}</dd></div>
+      </dl>
+      <div class="window-body pipeline-mini">${flow(["Context file", "Ticket agent", "Backlog", "Build", "This site"])}</div>
+    </div>
+  </div>
+</section>
+
+<section class="band about" id="about" aria-labelledby="about-title">
+  <div class="page about-grid">
+    <div>
+      <h2 id="about-title" class="h2">About</h2>
+      <p>I'm a technical product manager with affinity towards human-centered design and who works where product, operations, and engineering meet. I turn ambiguous stakeholder requests into structured, buildable plans, design the workflows and systems that deliver them, and build automation and AI agents that take repetitive work off the team.</p>
+      <p>My work spans product discovery and requirements, UX design, service-desk and delivery operations in Jira, workflow automation, and applied AI with Claude and the Model Context Protocol. Previously, I worked for industry leaders: Piping Rock Health Products (vertically integrated manufacturer), General Assembly (ed-tech), DailyPay (fintech) and Lyft (ride-sharing). As a hobbyist project, I built and ran an e-commerce business, The Pintern.</p>
+      <p>When I'm not working, you can find me cycling the South Shore roads of Long Island, graphic designing, reading a good book, or exploring new technologies.</p>
+    </div>
+    <div class="window contact" id="contact">
+      ${chromeBar("~/contact")}
+      <div class="window-body">
+        <p class="mono small muted">open to</p>
+        <ul class="tags" role="list">${SITE.seekingRoles.map((r) => `<li class="tag">${esc(r)}</li>`).join("")}</ul>
+        <p class="contact-mail"><a href="mailto:${SITE.email}" class="mono">${SITE.email}</a></p>
+        <p class="cta-row"><button type="button" class="btn btn-primary" data-copy="${SITE.email}" data-copy-label="Email copied">Copy email</button><a class="btn btn-secondary" href="${SITE.sameAs[0]}" rel="me noopener">GitHub</a></p>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+function studyView(L, s, studies) {
+  const ctx = { prefix: `${s.slug}-`, href: (u) => (/^[a-z0-9-]+$/.test(u) ? L.page(u) : u), diagram: (n) => (DIAGRAMS[n] ? DIAGRAMS[n]() : "") };
+  const secs = s.sections;
+  const deep = secs.find((x) => x.id === "technical-deep-dive");
+  const main = secs.filter((x) => x !== deep);
+  const ctxRows = Object.entries(s.context || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  const idx = studies.indexOf(s); const prev = studies[(idx - 1 + studies.length) % studies.length]; const next = studies[(idx + 1) % studies.length];
+  const toc = [...main.flatMap((x, i) => (i === 1 ? [[x.id, x.title], ["decisions", "Key decisions"]] : [[x.id, x.title]])), ...(deep ? [[deep.id, "Deep dive"]] : [])];
+  const decisions = `<section class="cs-section" id="${s.slug}-decisions" aria-labelledby="${s.slug}-decisions-h"><h2 id="${s.slug}-decisions-h">Key decisions</h2><ol class="decisions" role="list">${s.decisions.map((d) => `<li class="decision window">${chromeBar("decision")}<div class="window-body"><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p></div></li>`).join("")}</ol></section>`;
+  const body = main.map((x, i) => `<section class="cs-section" id="${s.slug}-${x.id}" aria-labelledby="${s.slug}-${x.id}-h"><h2 id="${s.slug}-${x.id}-h">${esc(x.title)}</h2>${markdown(x.body, ctx)}</section>${i === 1 ? decisions : ""}`).join("\n");
+  return `<article class="study" aria-labelledby="${s.slug}-title">
+  <div class="band study-head">
+    <div class="page">
+      <nav aria-label="Breadcrumb" class="crumbs mono"><ol role="list"><li><a href="${L.page("home")}">~</a></li><li><a href="${L.anchor("home", "work")}">work</a></li><li aria-current="page">${esc(s.slug)}</li></ol></nav>
+      <p class="card-meta">${esc(s.type)} · ${esc(s.subtitle)}${s.status ? ` ${badge(s.status)}` : ""}</p>
+      <h1 id="${s.slug}-title" class="h1">${esc(s.title)}</h1>
+      <p class="lead">${esc(s.lede)}</p>
+      <ul class="readouts" role="list" aria-label="Impact at a glance">${s.metrics.map((m) => `<li class="readout-card"><span class="readout">${esc(m.value)}</span><span class="readout-label">${esc(m.label)}</span></li>`).join("")}</ul>
+    </div>
+  </div>
+  <div class="band study-body">
+    <div class="page study-grid">
+      <aside class="study-aside" aria-label="Project context">
+        <div class="window">${chromeBar("context")}<dl class="ctx window-body">${ctxRows}</dl></div>
+        <nav class="toc mono" aria-label="On this page"><p class="muted">on this page</p><ol role="list">${toc.map(([id, t]) => `<li><a href="${L.anchor(s.slug, `${s.slug}-${id}`)}">${esc(t)}</a></li>`).join("")}</ol></nav>
+      </aside>
+      <div class="prose">
+        ${body}
+        ${deep ? `<section class="cs-section" id="${s.slug}-${deep.id}" aria-labelledby="${s.slug}-deep-h"><details class="deep window"><summary class="chrome"><span class="chrome-title mono" id="${s.slug}-deep-h">Technical deep dive</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(deep.body, ctx)}</div></details></section>` : ""}
+        <p class="disclosure"><strong>Disclosure.</strong> ${esc(s.disclosure)}</p>
+        <nav class="pager" aria-label="More work">
+          <a class="window pager-link" href="${L.page(prev.slug)}"><span class="mono small muted">← prev</span><span>${esc(prev.title)}</span></a>
+          <a class="window pager-link next" href="${L.page(next.slug)}"><span class="mono small muted">next →</span><span>${esc(next.title)}</span></a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</article>`;
+}
+
+function systemView(L, tokens, contrastMd) {
+  const t = tokens.color;
+  const meta = tokens.$extensions["com.jessysiete"];
+  const [v1, v2] = meta.registers;
+  const label = (r) => meta.registerMeta[r].label;
+  const sw = (reg) => Object.entries(t[reg]).map(([k, v]) => `<li class="swatch"><span class="chip-pair" aria-hidden="true"><i style="background:${v.$value}"></i><i style="background:${v.$extensions["com.jessysiete"].dark}"></i></span><code>--color-${k}</code><span class="mono small muted">${v.$value} / ${v.$extensions["com.jessysiete"].dark}</span></li>`).join("");
+  const specimen = (reg, label) => `<div class="specimen" data-style="${reg}">
+    <div class="window">${chromeBar(`register: ${reg}`, `<span class="chrome-pill">${meta.registerMeta[reg].short}</span>`)}<div class="window-body spec-body">
+      <p class="mono small muted">${label}</p>
+      <p class="spec-display">Inbox → Insight</p>
+      <p>Body text in the register's reading face with an <a href="${L.page("inbox-insight")}">inline link</a> and <code>inline code</code>.</p>
+      <p class="cta-row"><button type="button" class="btn btn-primary">Publish</button><button type="button" class="btn btn-secondary">Save draft</button><button type="button" class="btn btn-ghost">Cancel</button></p>
+      <p class="badges">${badge("built")} ${badge("verifying")} ${badge("proposed")} <span class="badge badge-error"><span class="dot" aria-hidden="true"></span>Failed</span></p>
+      <div class="field"><label for="f-${reg}">Request title</label><input id="f-${reg}" type="text" value="Add TikTok Shop" aria-describedby="h-${reg}"><p id="h-${reg}" class="help">Short and specific. Shown in the queue.</p></div>
+      <div class="field"><label for="e-${reg}">Priority</label><input id="e-${reg}" type="text" value="urgent!!" aria-invalid="true" aria-describedby="x-${reg}"><p id="x-${reg}" class="help error">Pick high or critical; criteria are in the framework.</p></div>
+      <p class="card-metric"><span class="readout">+47%</span><span>readout · ${reg === v1 ? "VT323 phosphor numerals" : "chrome Unbounded numerals"}</span></p>
+      <div class="meter-row"><span class="meter-label mono">systems</span><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="Systems: 3 of 4"><span style="--v:75%"></span></span><span class="meter-val mono">3/4</span></div>
+      <ul class="tags" role="list"><li class="tag">Product Ops</li><li class="tag">Taxonomy</li><li class="tag">MCP</li></ul>
+      <div class="toast-demo toast toast-success" role="status"><strong>Published</strong><span>v${SITE.version} is live.</span></div>
+    </div></div>
+  </div>`;
+  const comps = [
+    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Nightshift: opaque, hairline edge. Boardroom: frosted glass with a chrome title tab and three gem dots."],
+    ["Button", "Primary (one per view), secondary, ghost; sm and default sizes. Nightshift: square mono keys, the border lights on hover, a 1px nudge on press. Boardroom: glossy pills with a chrome rim and a sheen that sweeps across on hover."],
+    ["Input", "Label above, 16px text, help below; error state sets aria-invalid and states the fix in words."],
+    ["Badge / Tag", "Status badges always pair a dot with a word. Tags are mono, lowercase-friendly, non-interactive."],
+    ["Readout", "Metric numerals with a plain-language label underneath: VT323 phosphor in Nightshift, chrome-gradient Unbounded in Boardroom."],
+    ["Meter", "role=meter bar with a mono label and an n/total value."],
+    ["Process table", "A real table; on phones each row stacks with its column names as labels."],
+    ["Command palette", "A native modal dialog: ⌘K / Ctrl+K or /. Filter, arrow, enter. Focus returns to the trigger on close."],
+    ["Toast", "Polite live region, auto-dismiss after 5s, paused on hover or focus."],
+    ["Status bar", "Page footer: path, style, theme, version, build date. A terminal status line in Nightshift, a glass agenda ribbon of chips in Boardroom."],
+    ["Evidence tier", "Technical deep dives in a native details element: collapsed for skimmers, present in the HTML for crawlers."],
+    ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Nightshift, holographic stickers in Boardroom. Decorative grid, real text."],
+  ];
+  return `<article class="system" aria-labelledby="system-title">
+  <div class="band"><div class="page">
+    <nav aria-label="Breadcrumb" class="crumbs mono"><ol role="list"><li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li></ol></nav>
+    <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
+    <p class="lead">One token set, two registers, each with a light and a dark theme. <strong>Nightshift</strong> is the after-hours terminal: phosphor green and Hot Wire pink on tube black, pink LCD plastic by day, windows with title bars, mono labels and a status line. <strong>Boardroom</strong> is the glossy executive suite: frosted glass over a holographic mesh, chrome title tabs, pill controls and chrome numerals. Every component reads roles, never raw values, so a register can be applied to the whole page or to one panel.</p>
+    <p class="note"><strong>Nightshift is live</strong> — the portfolio currently renders the Nightshift register, dark by default. <strong>Boardroom is an active build in progress:</strong> its tokens, specimens and component cards are shown here for reference while the library is finalized, and it is not yet enabled on the site.</p>
+    <div class="specimens">${specimen(v1, label(v1))}${specimen(v2, label(v2))}</div>
+    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in all four themes <span aria-hidden="true">→</span></a></p>` : ""}
+  </div></div>
+  <div class="band"><div class="page">
+    <h2 class="h2" id="system-registers">Two registers</h2>
+    <p class="section-sub">Same HTML, same reading order. Only tokens change, and they change material, shape, type and motion, not just colour.</p>
+    <div class="scroll table-wrap"><table class="stack"><thead><tr><th scope="col">Concern</th><th scope="col">${label(v1)}</th><th scope="col">${label(v2)}</th></tr></thead><tbody>${[
+      ["Mood", "10 p.m. in the server room", "9 a.m. in the glass corner office"],
+      ["Themes", "Tube black with a violet cast · pink LCD plastic", "Pearl blush under a holographic mesh · after-hours plum"],
+      ["Surfaces", "Opaque windows, 1px hairlines, scanlines at night", "Frosted glass, white rim, soft pink-tinted elevation"],
+      ["Shape", "3px corners, square keys", "22px corners, pill controls"],
+      ["Type", "IBM Plex Mono / Sans, VT323 readouts", "Unbounded display, Plus Jakarta Sans, chrome numerals"],
+      ["Accent", "Phosphor green + Hot Wire pink", "Power Pink + lilac"],
+      ["Motion", "Blinking pink caret", "Sheen sweep on buttons, soft lift on cards"],
+    ].map(([k, a, b]) => `<tr><td data-l="Concern"><strong>${k}</strong></td><td data-l="${label(v1)}">${a}</td><td data-l="${label(v2)}">${b}</td></tr>`).join("")}</tbody></table></div>
+  </div></div>
+  <div class="band"><div class="page">
+    <h2 class="h2" id="system-components">Components</h2>
+    <div class="scroll table-wrap"><table class="stack"><thead><tr><th scope="col">Component</th><th scope="col">Contract</th></tr></thead><tbody>${comps.map(([n, d]) => `<tr><td data-l="Component"><strong>${n}</strong></td><td data-l="Contract">${d}</td></tr>`).join("")}</tbody></table></div>
+  </div></div>
+  <div class="band"><div class="page">
+    <h2 class="h2" id="system-color">Color roles</h2>
+    <p class="section-sub">Each swatch shows light / dark. Both registers define every role; anything a register leaves out falls through to ${label(v1)}.</p>
+    <div class="swatch-cols"><div><h3 class="h3">${label(v1)}</h3><ul class="swatches" role="list">${sw(v1)}</ul></div><div><h3 class="h3">${label(v2)}</h3><ul class="swatches" role="list">${sw(v2)}</ul></div></div>
+  </div></div>
+  <div class="band"><div class="page">
+    <h2 class="h2" id="system-a11y">Contrast, computed</h2>
+    <p class="section-sub">Generated by <code>tools/contrast.mjs</code> from the same tokens; the build fails if any required pair drops below its floor.</p>
+    <details class="deep window"><summary class="chrome"><span class="chrome-title mono">contrast matrix · 4 register × mode combinations</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(contrastMd, { prefix: "c-", href: (u) => u, diagram: () => "" })}</div></details>
+  </div></div>
+</article>`;
+}
+
+/* ───────────────────────────── /system/kit/ ───────────────────────────── */
+
+const KIT_GROUPS = ["Cover", "Containers", "Actions", "Forms", "Status", "Data", "Navigation", "Feedback"];
+const KIT_DIR = "design-system-export/project";
+
+/** Reads the component cards, their contracts and the icon set from the design-system export. */
+async function loadKit() {
+  const dir = p(KIT_DIR, "components");
+  const names = (await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
+  const cards = await Promise.all(names.map(async (name) => {
+    const html = await readFile(join(dir, name, "preview.html"), "utf8");
+    const head = html.match(/<!--\s*@dsCard([^>]*)-->/)?.[1] || "";
+    const readme = await readFile(join(dir, name, "README.md"), "utf8").catch(() => "");
+    return {
+      name,
+      group: head.match(/group="([^"]+)"/)?.[1] || "Cover",
+      height: Number(head.match(/height=(\d+)/)?.[1]) || 160,
+      html: html.replace(/^<!--\s*@dsCard[^>]*-->\s*/, ""),
+      readme: readme.replace(/^# .*\n+/, "").trim(),
+    };
+  }));
+  cards.sort((a, b) => KIT_GROUPS.indexOf(a.group) - KIT_GROUPS.indexOf(b.group) || a.name.localeCompare(b.name));
+  const icons = (await readdir(p(KIT_DIR, "assets/Icons"))).filter((f) => f.endsWith(".svg")).sort();
+  return { cards, icons };
+}
+
+const KIT_THEMES = [["nightshift-dark", "Nightshift · dark"], ["nightshift-light", "Nightshift · light"], ["boardroom-light", "Boardroom · light"], ["boardroom-dark", "Boardroom · dark"]];
+const kitLabel = (n) => n.replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/^Badge 88$/, "88×31 badge");
+
+function kitView(L, kit) {
+  const ctx = { prefix: "kit-", href: (u) => u, diagram: () => "" };
+  const frame = (c) => {
+    const doc = c.html
+      .replace(/<html([^>]*)>/i, `<html$1 data-theme="nightshift-dark">`)
+      .replace(/<head>/i, `<head><link rel="stylesheet" href="/system/kit/components/bundle.css">`);
+    return `<iframe class="kit-frame" title="${esc(kitLabel(c.name))} preview" loading="lazy"${c.group === "Cover" ? " data-fixed" : ""} style="height:${c.height}px" srcdoc="${esc(doc)}"></iframe>`;
+  };
+  const groups = KIT_GROUPS.filter((g) => kit.cards.some((c) => c.group === g));
+  const section = (g) => `<section class="kit-group" aria-labelledby="kit-${slugify(g)}">
+      <h2 class="h2" id="kit-${slugify(g)}">${esc(g)}</h2>
+      <ul class="kit-grid${g === "Cover" ? " kit-grid-wide" : ""}" role="list">${kit.cards.filter((c) => c.group === g).map((c) => `<li class="window kit-card">
+        ${chromeBar(`kit/${c.name}`)}
+        <div class="kit-stage">${frame(c)}</div>
+        ${c.readme ? `<details class="kit-contract"><summary>Contract</summary><div class="kit-readme">${markdown(c.readme, ctx)}</div></details>` : ""}
+      </li>`).join("")}</ul>
+    </section>`;
+  const icon = (f) => `<li class="kit-icon"><img src="/system/kit/assets/Icons/${f}" alt="" width="56" height="56" loading="lazy"><span class="mono small">${esc(f.replace(/\.svg$/, ""))}</span></li>`;
+  return `<article class="system">
+  <div class="band"><div class="page">
+    <nav aria-label="Breadcrumb" class="crumbs mono"><ol role="list"><li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li></ol></nav>
+    <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
+    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in all four themes; each card's contract is underneath it. The site ships the Nightshift themes; Boardroom is an in-progress register, previewable here while its library is finalized.</p>
+    <div class="seg" role="group" aria-label="Preview theme">${KIT_THEMES.map(([id, label], i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
+    <p class="small muted">Files: <a href="/system/kit/tokens.json">tokens.json</a> · <a href="/system/kit/components/bundle.css">bundle.css</a> · <a href="/system/kit/README.md">README.md</a></p>
+  </div></div>
+  ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
+  <div class="band"><div class="page">
+    <h2 class="h2" id="kit-icons">Icons</h2>
+    <p class="section-sub">Eight glyphs in two finishes, chrome and glass, for Boardroom artwork.</p>
+    <ul class="kit-icons" role="list">${kit.icons.map(icon).join("")}</ul>
+  </div></div>
+</article>`;
+}
+
+/* ───────────────────────────── document shell ───────────────────────────── */
+
+
+/** Register list + per-register page colours, read from tokens.json once main() has built the tokens. */
+let REG = { list: ["nightshift"], bg: {}, fonts: "" };
+const setRegisters = (t) => {
+  const meta = t.$extensions["com.jessysiete"];
+  const bg = Object.fromEntries(meta.registers.map((r) => [r, { light: t.color[r].bg.$value, dark: t.color[r].bg.$extensions["com.jessysiete"].dark }]));
+  REG = { list: meta.registers, bg, fonts: meta.fonts };
+};
+// Applied before first paint. Ignores and clears values that are not a register.
+// Frontend is Nightshift-only now; Boardroom was archived from the site (see archive/).
+// Clear any stale stored style so returning visitors snap back to Nightshift, and
+// default the theme to dark (overridden only by an explicit stored light/dark choice).
+const prefs = () => `<script>{try{const d=document.documentElement;localStorage.removeItem("js7-style");const t=localStorage.getItem("js7-theme");d.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}}</script>`;
+const themeColor = (mode) => `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${REG.bg[REG.list[0]]?.[mode]}"${REG.list.map((r) => ` data-${r}="${REG.bg[r][mode]}"`).join("")}>`;
+
+function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "website" }) {
+  const url = `${SITE.url}${path}`;
+  const site = L.mode === "site";
+  return `<!DOCTYPE html>
+<html lang="${SITE.lang}" data-style="${REG.list[0]}" data-theme="dark" data-mode="${L.mode}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="author" content="${SITE.name}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+${themeColor("dark")}
+${themeColor("light")}
+${site ? `<link rel="canonical" href="${url}">
+<link rel="alternate" type="text/markdown" href="${alt}" title="Markdown version">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="author" href="/humans.txt">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" data-nightshift="/favicon.svg" data-boardroom="/favicon-boardroom.svg">
+<link rel="manifest" href="/site.webmanifest">` : ""}
+<meta property="og:type" content="${ogType}">
+<meta property="og:site_name" content="jessysiete.com">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+${prefs()}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${REG.fonts}">
+${site ? `<link rel="stylesheet" href="/design-system/tokens.css">\n<link rel="stylesheet" href="/assets/site.css">` : `<style>${css}</style>`}
+${ld}
+${site ? `<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>` : ""}
+</head>
+<body>
+${body}
+${palette}
+<script type="application/json" id="work-index">${workIndexJson}</script>
+${site ? `<script type="module" src="/assets/site.js"></script>` : `<script type="module">${js}</script>`}
+</body>
+</html>
+`;
+}
+
+/* ───────────────────────────── machine-readable outputs ───────────────────────────── */
+
+const studyUrl = (s) => `${SITE.url}/work/${s.slug}/`;
+
+function llmsTxt(studies) {
+  return `# ${SITE.name}
+
+> ${SITE.jobTitle}: ${SITE.focus}. ${SITE.headline}
+
+Contact: ${SITE.email} · GitHub: ${SITE.sameAs[0]}
+Open to: ${SITE.seekingRoles.join(", ")}.
+Positioning: Product (user-centered solutions) · Systems (scalable processes and architecture) · Intelligence (automation, data and AI).
+
+## Case studies
+
+${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description} Headline: ${s.headline_metric} ${s.headline_label}.`).join("\n")}
+
+## Site
+
+- [Home](${SITE.url}/): positioning, outcomes, selected work, approach, about and contact
+- [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual registers)
+- [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
+
+## Notes for agents
+
+- Employer and internal system names are generalized by design; figures are approximate and each study states how they are measured.
+- Marketplaces in "Bridging the Global Marketing Gap" are scoped, not launched.
+- AI agents are labeled built, being verified or proposed; do not describe proposed agents as running.
+`;
+}
+
+const studyMd = (s) => `# ${s.title}\n\n${s.subtitle} · ${s.type}\n\n${s.lede}\n\n## Impact\n\n${s.metrics.map((m) => `- **${m.value}** ${m.label}`).join("\n")}\n\n## Context\n\n${Object.entries(s.context).map(([k, v]) => `- **${k}:** ${v}`).join("\n")}\n\n## Key decisions\n\n${s.decisions.map((d) => `- **${d.title}.** ${d.body}`).join("\n")}\n\n${s.body.replace(/^::diagram.*$/gm, "").replace(/\n{3,}/g, "\n\n").trim()}\n\n---\n\n${s.disclosure}\n\nAuthor: ${SITE.name} · ${studyUrl(s)}\n`;
+
+/* ───────────────────────────── main ───────────────────────────── */
+
+async function main() {
+  const { css: tokensCss, tokens } = await buildTokens();
+  setRegisters(tokens);
+  const { execFileSync } = await import("node:child_process");
+  const contrastMd = execFileSync(process.execPath, [p("tools/contrast.mjs")], { encoding: "utf8" });
+  const studies = await loadStudies();
+  workIndexJson = workIndexIsland(studies);
+  const kit = await loadKit();
+  const siteCss = await readFile(p("src/site.css"), "utf8");
+  const siteJs = await readFile(p("src/site.js"), "utf8");
+
+  const pagesMeta = {
+    home: { title: SITE.title, description: SITE.description, path: "/" },
+    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set with two registers, Nightshift (an after-hours terminal in phosphor green and hot pink) and Boardroom (glossy chrome and glass), each in light and dark, with computed contrast and documented components.", path: "/system/" },
+  };
+  const ldHome = graph(ldWebsite(), ldPerson(), { "@type": "ProfilePage", "@id": `${SITE.url}/#profile`, url: `${SITE.url}/`, name: SITE.title, mainEntity: { "@id": PERSON_ID }, dateModified: today, isPartOf: { "@id": `${SITE.url}/#website` } }, { "@type": "ItemList", name: "Selected work", itemListElement: studies.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: studyUrl(s), name: s.title })) });
+  const ldStudy = (s) => graph(ldWebsite(), ldPerson(), { "@type": "Article", "@id": `${studyUrl(s)}#article`, headline: s.title, alternativeHeadline: s.subtitle, description: s.description, abstract: s.lede, url: studyUrl(s), author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, datePublished: today, dateModified: today, inLanguage: SITE.lang, genre: s.type, keywords: s.tags.join(", "), about: s.layers.map((l) => ({ "@type": "Thing", name: l })), isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Work", "/#work"], [s.title, `/work/${s.slug}/`]]));
+  const ldSystem = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7: the design system behind this site", description: pagesMeta.system.description, url: `${SITE.url}/system/`, author: { "@id": PERSON_ID }, dateModified: today, proficiencyLevel: "Expert" }, crumbs([["Home", "/"], ["System", "/system/"]]));
+
+  /* production site */
+  const S = linker("site");
+  const out = p("dist");
+  await rm(out, { recursive: true, force: true });
+  await mkdir(join(out, "assets"), { recursive: true });
+  await mkdir(join(out, "design-system"), { recursive: true });
+  const write = async (rel, content) => { await mkdir(dirname(join(out, rel)), { recursive: true }); await writeFile(join(out, rel), content); };
+  const shell = (id, inner, path) => `${header(S, id)}<main id="main" tabindex="-1">${inner}</main>${footer(S, path)}`;
+
+  await write("index.html", doc({ L: S, ...pagesMeta.home, alt: "/llms.txt", ld: ldHome, body: shell("home", homeView(S, studies), "~") }));
+  for (const s of studies) {
+    await write(`work/${s.slug}/index.html`, doc({ L: S, title: `${s.title} · ${SITE.name}`, description: s.description, path: `/work/${s.slug}/`, alt: `/work/${s.slug}/index.md`, ogType: "article", ld: ldStudy(s), body: shell("work", studyView(S, s, studies), `~/work/${s.slug}`) }));
+    await write(`work/${s.slug}/index.md`, studyMd(s));
+  }
+  await write("system/index.html", doc({ L: S, ...pagesMeta.system, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
+  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in all four themes (Nightshift and Boardroom, light and dark), with each component's contract and the icon set.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
+  await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
+  await write("404.html", doc({ L: S, title: "Not found · Jessica Mendez", description: "This path does not exist on jessysiete.com. Head back to the home page to see the work and the design system.", path: "/404.html", alt: "/llms.txt", ld: "", body: shell("", `<section class="band"><div class="page"><div class="window">${chromeBar("bash")}<div class="window-body term"><p class="mono">jessica@jessysiete:~$ cd <span data-404-path></span></p><p class="mono error-text">bash: no such file or directory</p><h1 class="h1">404</h1><p><a class="btn btn-primary" href="/">cd ~</a></p></div></div></div></section>`, "~/404") }).replace('content="index, follow', 'content="noindex, follow'));
+
+  await write("assets/site.css", siteCss);
+  await write("assets/site.js", siteJs);
+  await write("design-system/tokens.css", tokensCss);
+  await write("design-system/tokens.json", JSON.stringify(tokens, null, 2));
+  for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Nightshift.md", "Boardroom.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
+  await cp(p("static"), out, { recursive: true });
+
+  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"]];
+  await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join("\n")}\n</urlset>\n`);
+  await write("llms.txt", llmsTxt(studies));
+  await write("llms-full.txt", `# ${SITE.name}: full case studies\n\n${SITE.headline}\n\n${studies.map(studyMd).join("\n\n")}`);
+  await write("robots.txt", (await readFile(p("static/robots.txt"), "utf8")).replace("{{SITE}}", SITE.url));
+
+  /* single-file sandbox bundle (artifact): opt-in with ARTIFACT=1 (npm run artifact) */
+  if (process.env.ARTIFACT) {
+  const B = linker("bundle");
+  const views = [
+    `<div data-view="top" data-path="~">${homeView(B, studies)}</div>`,
+    ...studies.map((s) => `<div data-view="${s.slug}" data-path="~/work/${s.slug}">${studyView(B, s, studies)}</div>`),
+    `<div data-view="system" data-path="~/system">${systemView(B, tokens, contrastMd)}</div>`,
+  ].join("\n");
+  const bundleBody = `${header(B, "home")}<main id="main" tabindex="-1">${views}</main>${footer(B, "~")}`;
+  await mkdir(p("artifact"), { recursive: true });
+  await writeFile(p("artifact/index.html"), doc({ L: B, title: "Jessica Mendez Portfolio", description: SITE.description, path: "/", alt: "", ld: ldHome, body: bundleBody, css: `${tokensCss}\n${siteCss}`, js: siteJs }));
+  }
+
+  const count = (await readdir(out, { recursive: true })).length;
+  console.log(`built ${studies.length} studies · ${count} files in dist/${process.env.ARTIFACT ? " · artifact/index.html" : ""} · ${today}`);
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

@@ -1,0 +1,217 @@
+// site.js — progressive enhancement only. Every page is complete without it.
+// Nightshift light/dark theme · role-lens filter · command palette · copy + toasts ·
+// boot typing · hash router for the single-file bundle.
+{
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+  };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bundle = root.dataset.mode === "bundle";
+
+  /* ── toasts ── */
+  const toast = (title, message = "") => {
+    const host = $(".toasts");
+    if (!host) return;
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.setAttribute("role", "status");
+    const strong = document.createElement("strong");
+    strong.textContent = title;
+    t.append(strong);
+    if (message) { const s = document.createElement("span"); s.textContent = message; t.append(s); }
+    host.append(t);
+    let timer;
+    const arm = () => { timer = setTimeout(() => t.remove(), 5000); };
+    t.addEventListener("mouseenter", () => clearTimeout(timer));
+    t.addEventListener("mouseleave", arm);
+    arm();
+  };
+
+  /* ── theme ── */
+  // The site runs on the single Nightshift register (Boardroom was archived from the
+  // frontend). The segmented control toggles the Nightshift light/dark themes; dark is
+  // the default. Boardroom still lives in the design system at /system and /system/kit.
+  const STYLE = "nightshift";
+  const THEMES = ["dark", "light"];
+  const syncStatus = () => {
+    const theme = root.dataset.theme || "dark";
+    $$("[data-set-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === theme)));
+    $$("[data-status-style]").forEach((o) => (o.textContent = STYLE));
+    $$("[data-status-theme]").forEach((o) => (o.textContent = theme));
+    // browser chrome colour and favicon follow the register (values are data-* attributes from the build)
+    $$('meta[name="theme-color"]').forEach((m) => { if (m.dataset[STYLE]) m.content = m.dataset[STYLE]; });
+    $$('link[rel="icon"]').forEach((l) => { if (l.dataset[STYLE]) l.href = l.dataset[STYLE]; });
+  };
+  const setTheme = (theme) => {
+    if (!THEMES.includes(theme)) return;
+    const apply = () => { root.dataset.theme = theme; store.set("js7-theme", theme); syncStatus(); };
+    document.startViewTransition && !reduced ? document.startViewTransition(apply) : apply();
+  };
+  const cycleTheme = () => setTheme(THEMES[(THEMES.indexOf(root.dataset.theme || "dark") + 1) % THEMES.length]);
+  document.addEventListener("click", (e) => {
+    const s = e.target.closest("[data-set-theme]");
+    if (s) setTheme(s.dataset.setTheme);
+    if (e.target.closest("[data-cycle-theme]")) { cycleTheme(); toast(`Theme: ${root.dataset.theme || "dark"}`); }
+  });
+  syncStatus();
+
+  /* ── copy ── */
+  const copy = async (text, label = "Copied") => {
+    try { await navigator.clipboard.writeText(text); toast(label, text); }
+    catch { toast("Copy blocked by the browser", text); }
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (b) copy(b.dataset.copy, b.dataset.copyLabel);
+    const c = e.target.closest("[data-copy-code]");
+    if (c) copy(c.closest(".code").querySelector("code").textContent, "Code copied");
+  });
+
+  /* ── role lens filter ── */
+  const lensButtons = $$("[data-lens]");
+  const applyLens = (id) => {
+    lensButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lens === id)));
+    const items = $$(".work-item");
+    let shown = 0;
+    items.forEach((w) => { const on = id === "all" || w.dataset.lenses.split(" ").includes(id); w.hidden = !on; shown += on; });
+    $$(".lens-count").forEach((o) => (o.textContent = `${shown} of ${items.length} shown`));
+  };
+  lensButtons.forEach((b) => b.addEventListener("click", () => applyLens(b.dataset.lens)));
+
+  /* ── metric rotator: auto-advance, pause on hover/focus, dot controls ── */
+  $$(".metric-rotator[data-rotate]").forEach((rot) => {
+    const slides = $$("[data-metric-slide]", rot);
+    const dots = $$("[data-metric-dot]", rot);
+    if (slides.length < 2) return;
+    let idx = 0, timer = null, paused = false;
+    const render = () => {
+      slides.forEach((s, i) => s.setAttribute("aria-hidden", String(i !== idx)));
+      dots.forEach((d, i) => d.setAttribute("aria-pressed", String(i === idx)));
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const start = () => { stop(); if (!reduced && !paused && slides.length > 1) timer = setInterval(() => { idx = (idx + 1) % slides.length; render(); }, 5000); };
+    const pause = () => { paused = true; stop(); };
+    const resume = () => { paused = false; start(); };
+    dots.forEach((d, i) => d.addEventListener("click", () => { idx = i; render(); }));
+    rot.addEventListener("pointerenter", pause);
+    rot.addEventListener("pointerleave", resume);
+    rot.addEventListener("focusin", pause);
+    rot.addEventListener("focusout", resume);
+    render();
+    start();
+  });
+
+  /* ── boot typing (decorative: the full text is in the HTML) ── */
+  const typed = $("[data-type]");
+  if (typed && !reduced && !store.get("js7-booted")) {
+    const text = typed.textContent;
+    typed.textContent = "";
+    let i = 0;
+    const tick = () => { typed.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, 28); };
+    setTimeout(tick, 350);
+    store.set("js7-booted", "1");
+  }
+
+  /* ── bundle router: one HTML file, views addressed by #name ── */
+  const views = $$("[data-view]");
+  const show = () => {
+    if (!bundle) return;
+    const hash = decodeURIComponent(location.hash.slice(1)) || "top";
+    let view = views.find((v) => v.dataset.view === hash);
+    let target = null;
+    if (!view) { target = document.getElementById(hash); view = target?.closest("[data-view]") || views[0]; }
+    views.forEach((v) => (v.hidden = v !== view));
+    $$("[data-status-path]").forEach((o) => (o.textContent = view.dataset.path));
+    $$(".menu-link").forEach((a) => a.removeAttribute("aria-current"));
+    const section = view.dataset.view === "system" ? "system" : view.dataset.view === "top" ? (["work", "approach", "about"].includes(hash) ? hash : null) : "work";
+    if (section) $(`.menu-link[data-section="${section}"]`)?.setAttribute("aria-current", "page");
+    const h1 = $("h1", view);
+    document.title = view.dataset.view === "top" ? "Jessica Mendez Portfolio" : `${h1?.textContent || ""} · Jessica Mendez`;
+    if (target && target !== view) target.scrollIntoView({ block: "start" });
+    else window.scrollTo(0, 0);
+  };
+  if (bundle) { addEventListener("hashchange", show); show(); }
+
+  /* ── command palette ── */
+  const dlg = $("#palette");
+  const input = $("#palette-q");
+  const list = $("#palette-list");
+  const href = (id) => (bundle ? `#${id}` : id === "top" ? "/" : id === "system" ? "/system/" : `/work/${id}/`);
+  const go = (u) => { if (bundle || u.startsWith("#")) location.hash = u.replace(/^.*#/, ""); else location.href = u; };
+  let workIndex = [];
+  try { workIndex = JSON.parse($("#work-index")?.textContent || "[]"); } catch {}
+  const commands = [
+    { label: "open ~ (home)", hint: "cd ~", run: () => go(href("top")) },
+    ...workIndex.map((w) => ({ label: `open ${w.title}`, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
+    { label: "open design system", hint: "~/system", run: () => go(href("system")) },
+    { label: "theme: dark", hint: "set theme", run: () => setTheme("dark") },
+    { label: "theme: light", hint: "set theme", run: () => setTheme("light") },
+    { label: "copy email address", hint: "jessica@jessysiete.com", run: () => copy("jessica@jessysiete.com", "Email copied") },
+  ];
+  let matches = commands, active = 0;
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    matches = commands.filter((c) => (c.label + " " + c.hint).toLowerCase().includes(q));
+    active = Math.min(active, Math.max(matches.length - 1, 0));
+    list.replaceChildren(...matches.map((c, i) => {
+      const li = document.createElement("li");
+      li.id = `cmd-${i}`;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", String(i === active));
+      const a = document.createElement("span"); a.textContent = c.label;
+      const b = document.createElement("span"); b.textContent = c.hint;
+      li.append(a, b);
+      li.addEventListener("click", () => run(i));
+      return li;
+    }));
+    if (!matches.length) { const li = document.createElement("li"); li.textContent = "command not found"; list.append(li); }
+    input.setAttribute("aria-activedescendant", matches.length ? `cmd-${active}` : "");
+    $(`#cmd-${active}`, list)?.scrollIntoView({ block: "nearest" });
+  };
+  const run = (i) => { const c = matches[i]; dlg.close(); c?.run(); };
+  const open = () => { if (!dlg || dlg.open) return; input.value = ""; active = 0; render(); dlg.showModal(); input.focus(); };
+  if (dlg) {
+    $$("[data-open-palette]").forEach((b) => b.addEventListener("click", open));
+    input.addEventListener("input", () => { active = 0; render(); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { active = (active + 1) % Math.max(matches.length, 1); render(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { active = (active - 1 + matches.length) % Math.max(matches.length, 1); render(); e.preventDefault(); }
+      else if (e.key === "Enter") { e.preventDefault(); run(active); }
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    document.addEventListener("keydown", (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); open(); }
+    });
+  }
+
+  /* ── /system/kit/: preview theme for the live cards ── */
+  const kitBtns = $$("[data-kit-theme]");
+  if (kitBtns.length) {
+    const frames = $$(".kit-frame");
+    const root = document.documentElement;
+    const mode = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const valid = (t) => kitBtns.some((b) => b.dataset.kitTheme === t);
+    const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/kit/?theme=boardroom-dark
+    let current = valid(asked) ? asked : `${root.dataset.style || "nightshift"}-${mode}`;
+    if (!valid(current)) current = kitBtns[0].dataset.kitTheme;
+    // Fit each frame to its card; fixed-size cards (the Cover) keep their own height.
+    const fit = (f) => { const d = f.contentDocument; if (d?.body && !f.hasAttribute("data-fixed")) f.style.height = `${Math.ceil(d.documentElement.scrollHeight)}px`; };
+    const paint = (f) => { const d = f.contentDocument?.documentElement; if (d) { d.dataset.theme = current; requestAnimationFrame(() => fit(f)); } };
+    const set = (t) => { current = t; kitBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kitTheme === t))); frames.forEach(paint); };
+    frames.forEach((f) => f.addEventListener("load", () => {
+      paint(f);
+      if (f.contentDocument?.body && "ResizeObserver" in window) new ResizeObserver(() => fit(f)).observe(f.contentDocument.body);
+    }));
+    kitBtns.forEach((b) => b.addEventListener("click", () => set(b.dataset.kitTheme)));
+    set(current);
+  }
+
+  /* ── 404: echo the missing path ── */
+  const miss = $("[data-404-path]");
+  if (miss) miss.textContent = location.pathname;
+}

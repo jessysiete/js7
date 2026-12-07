@@ -1,0 +1,32 @@
+# Changelog
+
+Semver; types follow the site framework (`new-release` = MAJOR/MINOR `.0`, `improvement` = MINOR, `fix` = PATCH).
+
+## Unreleased · improvement
+
+**Single-register frontend; home reworked.**
+
+- **Boardroom archived from the frontend.** The live site now renders the **Nightshift** register only, **dark by default** (even without JavaScript). Boardroom stays in the token set and is still documented and previewed at `/system` and `/system/kit`, flagged as an active build in progress; the frontend wiring that was removed is recorded in `archive/components/boardroom-style.md`.
+- **Register naming retired.** Dropped the `V1`/`V2` labels (they collided with the project's semver) in favour of the register names. Renamed `design-system/V1-Nightshift.md` → `Nightshift.md` and `V2-Boardroom.md` → `Boardroom.md`.
+- **Menu-bar control is now a Dark/Light theme toggle** (it previously switched registers); the command palette and status-bar footer match. Stale stored style preferences are cleared on load.
+- **Home layout:** archived the `~/work — top` hero terminal and the "Outcomes, stated plainly" band (both in `archive/`); the Selected work grid moved into the hero slot with the role-lens filter above it; the command palette's per-study entries now come from a generated `#work-index` data island. Nav reordered to Work · Approach · About · System. The layer meters moved into the Approach section.
+- **Content:** source-of-truth card alternates two headline metrics (auto-rotate, pause on hover/focus, dot controls); global-marketing metric shown as `~13`.
+
+## 3.1.0 · 2026-12-07 · new-release
+
+**JS7: launch.** A portfolio for jessysiete.com and the design system behind it, JS7. The look comes from the `inspo-ui` board (purples, pinks, lilacs, chrome, glass, Y2K-futurism) and from terminal UIs.
+
+- **Two registers, each with a light and a dark theme**, from one token set:
+  - **Nightshift** (default) is the after-hours terminal. Phosphor green carries "go"; Hot Wire pink carries selection, the caret, focus, prefixes and links. Violet-black at night, pink LCD plastic by day.
+  - **Boardroom** is the glossy chrome-and-glass executive suite: frosted-glass windows over a holographic mesh, chrome title tabs with gem dots, pill controls with a sheen sweep, Unbounded display type, Plus Jakarta Sans for prose and UI, chrome-gradient numerals and holographic 88×31 stickers.
+- **Design system JS7.**
+  - DTCG `tokens.json` generates `tokens.css`: `light-dark()` colour roles, behavior tokens, and registers listed in `registerMeta`, so `build.mjs`, `site.js` and `tools/contrast.mjs` never name them.
+  - Components read tokens only. Registers and modes can be applied to any subtree.
+  - The `/system/` page shows both registers side by side, with a comparison table, every component and the computed contrast.
+- **Accessible by computation.** `tools/contrast.mjs` checks every pair in all four register × mode themes, including glass composites over the ground and every bloom, both stops of gradient lettering and the glossy primary at text height. Glass goes opaque under reduced transparency, increased contrast or no `backdrop-filter`; gradient text falls back under forced colors; the sheen and lift are off under reduced motion.
+- **Zero-dependency static site generator.** Markdown + YAML case studies become one HTML page per URL, Markdown twins, JSON-LD, sitemap, `llms.txt` and `llms-full.txt`, plus a single-file `artifact/index.html`.
+- **Four entries:** Inbox → Insight, Single Source of Truth, AI Ops Ecosystem and the TikTok Shop expansion, with evidence tiers and original diagrams.
+- **Workstation UI:** window chrome, a `top`-style work index with a role-lens filter, layer meters, readouts, a ⌘K command palette, a status-bar footer and 88×31 badges. `theme-color` and the favicon follow the register.
+- **Meta design system** in `design-system-export/project/` for the backend view, written by `tools/export-ds.mjs`: four themes, a component bundle, 14 component cards, a cover, logos and a chrome-and-glass icon set.
+- **`/system/kit/`** renders every card from the export live, in all four themes (switchable, or deep-linked with `?theme=`), with each component's contract and the icon set.
+- `npm test`: contrast floors and page audit.

@@ -1,0 +1,10 @@
+/* TEAM */
+Design, content and code: Jessica Mendez
+Site: https://jessysiete.com
+GitHub: https://github.com/jessysiete
+
+/* SITE */
+Standards: HTML, CSS (cascade layers, light-dark(), container queries, view transitions), ES modules
+Build: zero-dependency Node static site generator (build.mjs)
+Design system: JS7 (Nightshift, an after-hours terminal — live; Boardroom, glossy chrome and glass — in progress), see /system/
+Backlog: drafted by a ticket-writing AI agent, approved by a human

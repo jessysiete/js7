@@ -1,0 +1,107 @@
+# Developer Handoff
+
+## Token pipeline
+
+```text
+design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css  ──►  every page
+        ▲                                                │
+        └──── tools/contrast.mjs reads the same JSON ────┘  npm test fails below any floor
+```
+
+`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Two register groups (`nightshift`, `boardroom`) share one role vocabulary. Both define every role, and a register can still leave a role out and inherit it (`registerMeta.boardroom.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
+
+## Token naming
+
+`--{category}-{role}[-{variant}]`, lowercase, semantic:
+
+```
+--color-{bg|surface|surface-sunken|chrome|chrome-hi|chrome-lo|chrome-text|border|text|text-secondary|text-muted|text-on-accent}
+--color-{primary|primary-hover|primary-text|primary-on-chrome|secondary|secondary-text|text-on-secondary}
+--color-{link|link-hover|focus-ring|glow|scanline|readout-hi|readout-lo|mesh-1|mesh-2|mesh-3}
+--color-{success|warning|error|info}
+--color-section-{home|work|system|about|builds}
+--font-{display|body|ui|mono|readout}
+--radius  --radius-sm  --radius-pill  --border-width  --border-strong  --shadow  --shadow-raised
+--space-{3xs…3xl|section|gutter|measure|page|tap}
+--text-{display|h1|h2|h3|body-lg|body|body-sm|label|readout}
+--ease-{standard|emphasized|gloss}  --duration-{micro|fast|standard|complex|blink|type|sheen}
+--{display-transform|display-weight|display-stretch|display-tracking|display-leading|display-scale}
+--{label-transform|label-tracking|link-underline|link-thickness|lift|scanlines|grid-line}
+--{glass-filter|glass-alpha|chrome-glyphs|readout-scale|readout-weight}
+```
+
+Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `section-widgets`/`section-projects` → `section-builds`, `section-changelog` removed; added `chrome`, `chrome-text`, `glow`, `scanline`, the behavior tokens, and the layout space tokens.
+
+## Theme and register mechanics
+
+```css
+/* generated */
+:root, [data-style="nightshift"] { --color-bg: light-dark(#f3e1ea, #0b0912); /* … */ }
+[data-style="boardroom"]          { --color-bg: light-dark(#fbf3fb, #160b1f); /* … */ }
+:root                 { color-scheme: light dark; }  /* no data-theme: follow the OS */
+[data-theme="light"]  { color-scheme: light; }
+[data-theme="dark"]   { color-scheme: dark; }
+```
+
+- `light-dark()` resolves against the element's `color-scheme`, so one declaration covers both modes and any subtree can switch mode.
+- A pre-paint inline script in `<head>` reads `localStorage` (`js7-style`, `js7-theme`) and sets the attributes before first paint, so there's no flash. It ignores and clears values that are not a register.
+- `<meta name="theme-color">` and the favicon carry one `data-{register}` value per register (from `tokens.json`); `site.js` swaps them when the register changes.
+- Browser support: `light-dark()` is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120). Older browsers get the light value only if you add a fallback; the current build does not, by choice.
+
+## CSS architecture
+
+`src/site.css` declares its cascade layers up front:
+
+```css
+@layer tokens, reset, base, layout, components, diagrams, utilities;
+```
+
+- **tokens**: generated tokens plus component tokens, each with a Nightshift and a Boardroom value. They cover:
+  - surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`, `--chrome-title-fill`, `--glyph-fill`
+  - buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`, `--sheen`
+  - lettering: `--display-*`, `--readout-*`
+  - fills: `--meter-fill`, `--tag-fill`, `--b88-*`
+  - strings: `--h2-prefix`, `--nav-*`, `--crumb-sep`, `--disclose-*`
+  - fallbacks: the reduced-transparency / no-`backdrop-filter` rules that make glass opaque.
+  Values holding `light-dark()` stay unresolved until used, so a `data-theme` subtree still flips them.
+- **components** read roles only (`var(--color-primary)`), never hex and never `[data-style]`. That's what makes registers scopable.
+- Modern features in use: cascade layers, `light-dark()`, `color-mix()`, `backdrop-filter`, `background-clip: text`, `prefers-reduced-transparency`, container queries (`.work-card`), `:has()`, `text-wrap: balance | pretty`, cross-document view transitions, `::details-content` with `interpolate-size`, CSS generated-content alt text, logical `dvh` units.
+
+## Markup contracts
+
+Components are plain HTML + CSS classes; there is no framework. The contracts:
+
+```html
+<!-- Window -->
+<article class="window">
+  <div class="chrome"><span class="chrome-title mono">~/work/inbox-insight</span><span class="chrome-glyphs" aria-hidden="true"></span></div>
+  <div class="window-body">…</div>
+</article>
+
+<!-- Button: one primary per view -->
+<button class="btn btn-primary">Publish</button>
+<button class="btn btn-secondary btn-sm">Save draft</button>
+
+<!-- Status badge: a dot AND a word -->
+<span class="badge badge-warning"><span class="dot" aria-hidden="true"></span>Being finalized</span>
+
+<!-- Readout -->
+<p class="card-metric"><span class="readout">+47%</span><span>monthly throughput, same team</span></p>
+
+<!-- Meter -->
+<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="Systems: 3 of 4"><span style="--v:75%"></span></span>
+```
+
+If the site moves to React, these become components with the same class names; `index.d.ts` from theme-02 is a reasonable starting contract (Button, Input, Card→Window, Tabs, Table, Toast, Badge, Tag).
+
+## Content pipeline
+
+Case studies are Markdown with YAML frontmatter in `content/case-studies/`. Frontmatter carries structured fields (metrics, decisions, context, lenses, layers, optional status); the body holds `## The problem`, `## The approach`, `## The artifact`, `## The outcome`, `## What I'd do next`, `## Technical deep dive`. `::diagram name` embeds an original HTML diagram. One record produces: the HTML page, its `index.md` mirror, its JSON-LD `Article`, its sitemap entry and its `llms.txt` line.
+
+## Figma
+
+Tokens Studio for Figma can import `tokens.json` directly. Map `$value` to a **Light** mode and the `$extensions` dark value to a **Dark** mode, using Tokens Studio's "themes" feature with one set per register. `color-mix()` values (`--grid-line`, the glass fill) can't live in Figma. Recreate them as layer styles instead:
+- surface at 62% opacity plus a background blur of 18 for glass
+- a three-stop linear gradient for chrome
+
+The flattened four-theme export in `design-system-export/project/tokens.json` is easier to map: one Figma mode per theme.

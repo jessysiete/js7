@@ -1,0 +1,115 @@
+// Computes the WCAG 2.x contrast matrix for every register × mode from
+// design-system/tokens.json. `node tools/contrast.mjs` prints Markdown;
+// `--check` exits 1 if any required pair misses its floor (used by `npm test`).
+//
+// Registers, their labels, inheritance, fills and glass settings are read from
+// $extensions["com.jessysiete"] — nothing here names a register.
+import { readFile } from "node:fs/promises";
+
+const tokens = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
+const META = tokens.$extensions["com.jessysiete"];
+const REGISTERS = META.registers;
+const MODES = META.modes;
+const meta = (reg) => META.registerMeta?.[reg] || {};
+
+const hex = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map((i) => (i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255)); };
+const toHex = (rgb) => "#" + rgb.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const lum = (h) => { const [r, g, b] = hex(h); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
+export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/** `top` at `alpha` (0–1) composited over the opaque `under`. */
+export const over = (top, alpha, under) => { const t = hex(top), u = hex(under); return toHex(t.map((v, i) => v * alpha + u[i] * (1 - alpha))); };
+
+export function resolve(register, mode) {
+  const chain = [];
+  for (let r = register; r; r = meta(r).inherits) chain.unshift(r);
+  const out = {};
+  for (const reg of chain) for (const [k, t] of Object.entries(tokens.color[reg])) out[k] = mode === "dark" ? t.$extensions["com.jessysiete"].dark : t.$value;
+  return out;
+}
+
+// [foreground, background, floor, note]
+const PAIRS = [
+  ["text", "bg", 4.5, "body"],
+  ["text", "surface", 4.5, "body on windows"],
+  ["text-secondary", "bg", 4.5, "secondary"],
+  ["text-secondary", "surface", 4.5, "secondary on windows"],
+  ["text-secondary", "surface-sunken", 4.5, "secondary in wells, table heads"],
+  ["text-muted", "surface", 3, "labels ≥ large / non-essential"],
+  ["chrome-text", "chrome", 4.5, "title bars"],
+  ["chrome-text", "chrome-hi", 4.5, "title bar, highlight stop"],
+  ["chrome-text", "chrome-lo", 4.5, "title bar, shadow stop"],
+  ["link", "bg", 4.5, "links"],
+  ["link", "surface", 4.5, "links on windows"],
+  ["text-on-accent", "primary", 4.5, "primary button"],
+  ["text-on-secondary", "secondary", 4.5, "selection bar, chips on"],
+  ["primary", "surface", 3, "caret, meters, UI"],
+  ["primary-text", "bg", 4.5, "accent text: prompts, markers"],
+  ["primary-text", "surface", 4.5, "accent text on windows"],
+  ["primary-on-chrome", "chrome", 4.5, "accent on chrome: wordmark, status"],
+  ["secondary-text", "bg", 4.5, "pink/lilac text"],
+  ["secondary-text", "surface", 4.5, "pink/lilac text on windows"],
+  ["secondary-text", "surface-sunken", 4.5, "pink/lilac text in wells, 88×31"],
+  ["secondary-text", "chrome", 4.5, "pink/lilac text on chrome: wordmark [@]"],
+  ["readout-hi", "bg", 3, "readout / display gradient, highlight stop (large)"],
+  ["readout-lo", "bg", 3, "readout / display gradient, shadow stop (large)"],
+  ["readout-hi", "surface", 3, "readout gradient on windows, highlight stop"],
+  ["readout-lo", "surface", 3, "readout gradient on windows, shadow stop"],
+  ["border", "bg", 3, "UI boundary"],
+  ["border", "surface", 3, "UI boundary on windows"],
+  ["focus-ring", "bg", 3, "focus"],
+  ["focus-ring", "surface", 3, "focus on windows"],
+  ["warning", "surface", 4.5, "status text"],
+  ["info", "surface", 4.5, "status text"],
+  ["success", "surface", 4.5, "status text"],
+  ["error", "surface", 4.5, "status text"],
+];
+// Text that can sit on glass: checked on the glass composite over every backdrop stop.
+const ON_GLASS = [["text", 4.5], ["text-secondary", 4.5], ["link", 4.5], ["primary-text", 4.5], ["primary-on-chrome", 4.5], ["chrome-text", 4.5], ["border", 3]];
+// Text that can sit on the bare page over a backdrop bloom.
+const ON_MESH = [["text", 4.5], ["text-secondary", 4.5], ["link", 4.5], ["readout-hi", 3], ["readout-lo", 3]];
+const SECTIONS = ["section-home", "section-work", "section-system", "section-about", "section-builds"];
+
+const verdict = (r, floor) => (r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA-large / UI" : "FAIL") + (r < floor ? " ✗" : "");
+const short = (h) => h.slice(0, 7);
+
+let failures = 0;
+const lines = [];
+const row = (label, fg, bg, floor) => {
+  const r = ratio(fg, bg);
+  if (r < floor) failures++;
+  lines.push(`| ${label} | ${short(fg)} / ${short(bg)} | ${r.toFixed(1)}:1 | ${verdict(r, floor)} |`);
+};
+for (const register of REGISTERS) {
+  const m = meta(register);
+  for (const mode of MODES) {
+    const c = resolve(register, mode);
+    lines.push(`\n### ${m.label || register} · ${mode}\n`, "| Pair | Values | Ratio | Verdict |", "|---|---|---|---|");
+    for (const [fg, bg, floor, note] of PAIRS) if (c[fg] && c[bg]) row(`\`${fg}\` on \`${bg}\` (${note})`, c[fg], c[bg], floor);
+    for (const s of SECTIONS) if (c[s]) row(`\`${s}\` on \`bg\` (indicator)`, c[s], c.bg, 3);
+    const stops = ["bg", "mesh-1", "mesh-2", "mesh-3"].filter((k, i, a) => c[k] && a.findIndex((j) => c[j] === c[k]) === i);
+    for (const s of stops.filter((k) => k !== "bg")) for (const [fg, floor] of ON_MESH) row(`\`${fg}\` on \`${s}\` bloom (bare page)`, c[fg], c[s], floor);
+    const alpha = m.glass?.[mode];
+    if (alpha) {
+      for (const s of stops) {
+        const glass = over(c.surface, alpha, c[s]);
+        for (const [fg, floor] of ON_GLASS) row(`\`${fg}\` on glass over \`${s}\` (surface @ ${Math.round(alpha * 100)}%)`, c[fg], glass, floor);
+      }
+    }
+    const gloss = m.gloss?.[mode];
+    if (gloss) {
+      // The gloss band peaks at the top edge; text sits at mid-height where it is at most half strength.
+      const mid = over("#ffffff", gloss / 2, c.primary);
+      row(`\`text-on-accent\` on glossy \`primary\` (gloss ${Math.round((gloss / 2) * 100)}% at text height)`, c["text-on-accent"], mid, 4.5);
+    }
+  }
+}
+
+if (process.argv.includes("--check")) {
+  console.log(failures ? `contrast: ${failures} pair(s) below floor` : "contrast: all pairs pass");
+  if (failures) console.log(lines.filter((l) => l.includes("✗")).join("\n"));
+  process.exit(failures ? 1 : 0);
+} else {
+  console.log(lines.join("\n"));
+  console.log(`\n_${failures ? failures + " pair(s) below floor" : "All required pairs meet their floor."}_`);
+}
