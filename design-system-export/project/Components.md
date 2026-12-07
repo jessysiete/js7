@@ -46,8 +46,14 @@ Polite live region, bottom-right. Auto-dismiss at 5s, paused on hover. Never the
 ## Status bar
 The page footer: `● ready · path · style · theme · version · build date` (a terminal status line in Nightshift, a glass agenda ribbon of chips in Boardroom), then contact, machine-readable links, and the 88×31 badges. The theme value is a button that cycles auto → dark → light.
 
+## Location bar
+The breadcrumb trail (`nav.crumbs.locationbar`) rendered as the first child of a page's `<article>`, so it sticks under the menu bar for the whole scroll, not just the hero. Sits at `top: var(--menubar-h)` (measured by `site.js` into `--menubar-h` / `--chrome-offset`, with static fallbacks that grow under 760px where the menu bar wraps). The menu bar itself stays sticky at every breakpoint; the context rail (`.study-aside`) and anchor `scroll-padding-top` both offset by `--chrome-offset`. Translucent fill that goes opaque under reduced transparency / increased contrast / no `backdrop-filter`. Home has none (it is the root).
+
 ## Evidence tier
 Layer-3 technical evidence in a native `<details class="deep window">`. Collapsed by default for skimmers, present in the HTML for crawlers, printed expanded. Summary shows `--disclose-open` / `--disclose-close` via CSS: `[+] expand` / `[−] collapse` in Nightshift, `+ Expand` / `− Collapse` in Boardroom.
+
+## File viewer
+On `/system/kit/`, the exported sources (`tokens.json`, `bundle.css`, `README.md`) as a table-headed list (`.kit-files`) whose rows are native `<details class="kit-file-d">` accordions. The summary row aligns to the header (File · Role · Format · size) with a `+` / `−` cue; expanding reveals the file in a `.code` window with its language label, a `data-copy-code` button and an "Open raw" link. The source is **lazy-loaded on first expand** (`site.js` `fetch`es the raw file into the `<pre>`, which is capped at `60vh`), so the page stays light. Without JavaScript the row still expands to its description and the "Open raw" link. No syntax highlighting — the same plain, language-labelled `.code` block used everywhere else.
 
 ## 88×31 badge
 Y2K web buttons for site facts ("built in public", "no trackers", "llms.txt", "0 deps static"). Real text. Nightshift: VT323 pixel buttons with an outset border. Boardroom: holographic stickers (mesh gradient, white rim, rounded). Every badge must be true.

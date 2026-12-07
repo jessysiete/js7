@@ -2,7 +2,7 @@
 
 Semver; types follow the site framework (`new-release` = MAJOR/MINOR `.0`, `improvement` = MINOR, `fix` = PATCH).
 
-## Unreleased · improvement
+## 3.2.0 · improvement
 
 **Single-register frontend; home reworked.**
 
@@ -11,6 +11,8 @@ Semver; types follow the site framework (`new-release` = MAJOR/MINOR `.0`, `impr
 - **Menu-bar control is now a Dark/Light theme toggle** (it previously switched registers); the command palette and status-bar footer match. Stale stored style preferences are cleared on load.
 - **Home layout:** archived the `~/work — top` hero terminal and the "Outcomes, stated plainly" band (both in `archive/`); the Selected work grid moved into the hero slot with the role-lens filter above it; the command palette's per-study entries now come from a generated `#work-index` data island. Nav reordered to Work · Approach · About · System. The layer meters moved into the Approach section.
 - **Content:** source-of-truth card alternates two headline metrics (auto-rotate, pause on hover/focus, dot controls); global-marketing metric shown as `~13`.
+- **Sticky navigation everywhere.** The menu bar now stays pinned at every breakpoint (it previously went static on phones), and the breadcrumb trail is a sticky location bar that stays under it for the whole page, not just the hero. The command-palette trigger rides along in the pinned bar. Anchor jumps and the case-study context rail account for the pinned stack.
+- **`/system/kit/` files as an inline viewer.** The old `Files: tokens.json · bundle.css · README.md` line is now a **Files** table whose rows are accordions: expand one to read the file inline — in a code window with its language label, a copy button and an "open raw" link — or open the raw file as before. The source loads on demand when a row is expanded, so the page stays light.
 
 ## 3.1.0 · 2026-12-07 · new-release
 

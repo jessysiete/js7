@@ -13,7 +13,7 @@
 // Every page is complete HTML at build time: crawlers, ATS parsers and AI
 // agents never need to run JavaScript to read it.
 
-import { readFile, writeFile, mkdir, readdir, rm, cp } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir, rm, cp, stat } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE as SITE_BASE, LAYERS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
@@ -255,6 +255,10 @@ function linker(mode) {
 
 const chromeBar = (title, extra = "") => `<div class="chrome"><span class="chrome-title mono">${esc(title)}</span>${extra}<span class="chrome-glyphs" aria-hidden="true"></span></div>`;
 
+// Breadcrumb trail as a sticky location bar: rendered as the first child of a page's article so its
+// containing block spans the whole scroll and it stays pinned under the menu bar across every page.
+const locationBar = (items) => `<nav aria-label="Breadcrumb" class="crumbs locationbar mono"><div class="page"><ol role="list">${items}</ol></div></nav>`;
+
 function header(L, current) {
   const item = (id, label, href) => `<li><a href="${href}" class="menu-link" data-section="${id}"${current === id ? ' aria-current="page"' : ""}>${label}</a></li>`;
   return `<a class="skip" href="#main">Skip to content</a>
@@ -450,9 +454,9 @@ function studyView(L, s, studies) {
   const decisions = `<section class="cs-section" id="${s.slug}-decisions" aria-labelledby="${s.slug}-decisions-h"><h2 id="${s.slug}-decisions-h">Key decisions</h2><ol class="decisions" role="list">${s.decisions.map((d) => `<li class="decision window">${chromeBar("decision")}<div class="window-body"><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p></div></li>`).join("")}</ol></section>`;
   const body = main.map((x, i) => `<section class="cs-section" id="${s.slug}-${x.id}" aria-labelledby="${s.slug}-${x.id}-h"><h2 id="${s.slug}-${x.id}-h">${esc(x.title)}</h2>${markdown(x.body, ctx)}</section>${i === 1 ? decisions : ""}`).join("\n");
   return `<article class="study" aria-labelledby="${s.slug}-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.anchor("home", "work")}">work</a></li><li aria-current="page">${esc(s.slug)}</li>`)}
   <div class="band study-head">
     <div class="page">
-      <nav aria-label="Breadcrumb" class="crumbs mono"><ol role="list"><li><a href="${L.page("home")}">~</a></li><li><a href="${L.anchor("home", "work")}">work</a></li><li aria-current="page">${esc(s.slug)}</li></ol></nav>
       <p class="card-meta">${esc(s.type)} · ${esc(s.subtitle)}${s.status ? ` ${badge(s.status)}` : ""}</p>
       <h1 id="${s.slug}-title" class="h1">${esc(s.title)}</h1>
       <p class="lead">${esc(s.lede)}</p>
@@ -515,8 +519,8 @@ function systemView(L, tokens, contrastMd) {
     ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Nightshift, holographic stickers in Boardroom. Decorative grid, real text."],
   ];
   return `<article class="system" aria-labelledby="system-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li>`)}
   <div class="band"><div class="page">
-    <nav aria-label="Breadcrumb" class="crumbs mono"><ol role="list"><li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li></ol></nav>
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
     <p class="lead">One token set, two registers, each with a light and a dark theme. <strong>Nightshift</strong> is the after-hours terminal: phosphor green and Hot Wire pink on tube black, pink LCD plastic by day, windows with title bars, mono labels and a status line. <strong>Boardroom</strong> is the glossy executive suite: frosted glass over a holographic mesh, chrome title tabs, pill controls and chrome numerals. Every component reads roles, never raw values, so a register can be applied to the whole page or to one panel.</p>
     <p class="note"><strong>Nightshift is live</strong> — the portfolio currently renders the Nightshift register, dark by default. <strong>Boardroom is an active build in progress:</strong> its tokens, specimens and component cards are shown here for reference while the library is finalized, and it is not yet enabled on the site.</p>
@@ -576,8 +580,17 @@ async function loadKit() {
   }));
   cards.sort((a, b) => KIT_GROUPS.indexOf(a.group) - KIT_GROUPS.indexOf(b.group) || a.name.localeCompare(b.name));
   const icons = (await readdir(p(KIT_DIR, "assets/Icons"))).filter((f) => f.endsWith(".svg")).sort();
-  return { cards, icons };
+  const files = await Promise.all(KIT_FILES.map(async (f) => ({ ...f, size: fmtBytes((await stat(p(KIT_DIR, f.rel))).size) })));
+  return { cards, icons, files };
 }
+
+/** The exported source files surfaced on /system/kit/, viewable inline and downloadable raw. */
+const KIT_FILES = [
+  { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened to four themes: colour roles (light / dark), type, space, radius, motion, and the register metadata the build reads." },
+  { name: "bundle.css", rel: "components/bundle.css", url: "/system/kit/components/bundle.css", lang: "css", kind: "Component stylesheet", desc: "The exported styles every card on this page renders with — the site's own layered CSS, tokens resolved from tokens.css." },
+  { name: "README.md", rel: "README.md", url: "/system/kit/README.md", lang: "markdown", kind: "Readme", desc: "How the export is organised: what each file and folder is, and how to consume the kit." },
+];
+const fmtBytes = (n) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
 
 const KIT_THEMES = [["nightshift-dark", "Nightshift · dark"], ["nightshift-light", "Nightshift · light"], ["boardroom-light", "Boardroom · light"], ["boardroom-dark", "Boardroom · dark"]];
 const kitLabel = (n) => n.replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/^Badge 88$/, "88×31 badge");
@@ -600,15 +613,29 @@ function kitView(L, kit) {
       </li>`).join("")}</ul>
     </section>`;
   const icon = (f) => `<li class="kit-icon"><img src="/system/kit/assets/Icons/${f}" alt="" width="56" height="56" loading="lazy"><span class="mono small">${esc(f.replace(/\.svg$/, ""))}</span></li>`;
+  const fileRow = (f) => `<li class="kit-file"><details class="kit-file-d">
+        <summary class="kit-file-sum"><span class="kit-file-name mono">${esc(f.name)}</span><span class="kit-file-kind">${esc(f.kind)}</span><span class="kit-file-size mono">${esc(f.lang)} · ${esc(f.size)}</span><span class="kit-file-cue" aria-hidden="true"></span></summary>
+        <div class="kit-file-body">
+          <p class="kit-file-desc">${esc(f.desc)}</p>
+          <div class="code"><div class="code-bar"><span>${esc(f.lang)}</span><span class="code-bar-actions"><a class="btn btn-ghost btn-sm" href="${f.url}">Open raw <span aria-hidden="true">↗</span></a><button type="button" class="btn btn-ghost btn-sm" data-copy-code>Copy</button></span></div><pre tabindex="0"><code class="language-${esc(f.lang)}" data-file-src="${f.url}">Expand loads the file. Without JavaScript, use “Open raw” above.</code></pre></div>
+        </div>
+      </details></li>`;
   return `<article class="system">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li>`)}
   <div class="band"><div class="page">
-    <nav aria-label="Breadcrumb" class="crumbs mono"><ol role="list"><li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li></ol></nav>
     <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
     <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in all four themes; each card's contract is underneath it. The site ships the Nightshift themes; Boardroom is an in-progress register, previewable here while its library is finalized.</p>
     <div class="seg" role="group" aria-label="Preview theme">${KIT_THEMES.map(([id, label], i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
-    <p class="small muted">Files: <a href="/system/kit/tokens.json">tokens.json</a> · <a href="/system/kit/components/bundle.css">bundle.css</a> · <a href="/system/kit/README.md">README.md</a></p>
   </div></div>
   ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
+  <div class="band"><div class="page">
+    <h2 class="h2" id="kit-files">Files</h2>
+    <p class="section-sub">The source behind these cards. Expand a row to read the file inline in its own syntax, or open the raw file.</p>
+    <div class="kit-files">
+      <div class="kit-files-head" aria-hidden="true"><span>File</span><span>Role</span><span>Format · size</span><span></span></div>
+      <ul class="kit-files-list" role="list">${kit.files.map(fileRow).join("")}</ul>
+    </div>
+  </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="kit-icons">Icons</h2>
     <p class="section-sub">Eight glyphs in two finishes, chrome and glass, for Boardroom artwork.</p>

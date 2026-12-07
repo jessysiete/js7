@@ -211,6 +211,47 @@
     set(current);
   }
 
+  /* ── sticky chrome offsets ── */
+  // Keep the location bar pinned right under the menu bar and anchor jumps clear of both, at any
+  // breakpoint. CSS ships static fallbacks; this measures the real bars (the menu bar wraps taller
+  // on narrow screens) into --menubar-h / --chrome-offset.
+  const menubar = $(".menubar");
+  if (menubar) {
+    const locbar = () => $(".locationbar:not([hidden])") || (bundle ? $('[data-view]:not([hidden]) .locationbar') : $(".locationbar"));
+    const setOffsets = () => {
+      const mh = Math.round(menubar.getBoundingClientRect().height);
+      const lb = locbar();
+      const lh = lb ? Math.round(lb.getBoundingClientRect().height) : 0;
+      root.style.setProperty("--menubar-h", `${mh}px`);
+      root.style.setProperty("--chrome-offset", `${mh + lh}px`);
+    };
+    setOffsets();
+    addEventListener("resize", setOffsets);
+    addEventListener("load", setOffsets);
+    if ("ResizeObserver" in window) new ResizeObserver(setOffsets).observe(menubar);
+    if (bundle) addEventListener("hashchange", () => requestAnimationFrame(setOffsets));
+  }
+
+  /* ── /system/kit/: lazy-load each file's source the first time its row is expanded ── */
+  $$(".kit-file-d").forEach((d) => {
+    const code = $("code[data-file-src]", d);
+    if (!code) return;
+    let loaded = false;
+    d.addEventListener("toggle", async () => {
+      if (!d.open || loaded) return;
+      loaded = true;
+      code.textContent = "Loading…";
+      try {
+        const res = await fetch(code.dataset.fileSrc);
+        if (!res.ok) throw new Error(res.status);
+        code.textContent = await res.text();
+      } catch {
+        loaded = false; // let a later expand retry
+        code.textContent = "Couldn't load the file — use “Open raw” above.";
+      }
+    });
+  });
+
   /* ── 404: echo the missing path ── */
   const miss = $("[data-404-path]");
   if (miss) miss.textContent = location.pathname;

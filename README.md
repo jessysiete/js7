@@ -1,6 +1,6 @@
 # jessysiete · JS7
 
-An alternate portfolio for **Jessica Mendez**, Technical Product Manager, and the design system it is built with. It is a new root, started from the `portfolio-workshop/` drafts and `design-library-theme-02/` (Workspace) without changing either.
+An portfolio for **Jessica Mendez**, Technical Product Manager, and the design system it is built with. It is a new root, started from the `jessysiste-portfolio-workshop/` drafts and `design-library-theme-02/` (Workspace) without changing either.
 
 The site is also a working demonstration of the method the four studies describe: structured records, a token-driven system, an agent-drafted backlog and automated checks.
 
