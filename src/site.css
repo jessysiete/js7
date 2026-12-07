@@ -164,9 +164,7 @@
   @view-transition { navigation: auto; }
 
   body {
-    background: var(--page-backdrop);
     background-color: var(--color-bg);
-    background-attachment: fixed;
     color: var(--color-text);
     font: 400 var(--text-body)/1.6 var(--font-body);
     overflow-x: clip;
@@ -174,6 +172,17 @@
     display: flex;
     flex-direction: column;
     transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard);
+  }
+  /* Fixed grid + mesh backdrop on its own composited layer. Using a position:fixed pseudo
+     instead of `background-attachment: fixed` on body: the latter repaints the whole grid
+     every scroll frame and flickers on mobile during anchor jumps; this layer stays put. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--page-backdrop);
   }
   /* CRT scanlines: static, decorative, never over the reading path in light mode */
   body::after {

@@ -136,6 +136,30 @@
   };
   if (bundle) { addEventListener("hashchange", show); show(); }
 
+  /* ── scrollspy: active nav dot on the multipage home page ──
+     In bundle mode show() sets aria-current; the deployed site is multipage, so the home
+     sections (work/approach/about) need a scrollspy to light their nav dot like System's. */
+  if (!bundle) {
+    const spied = ["work", "approach", "about"]
+      .map((id) => ({ id, el: document.getElementById(id), link: $(`.menu-link[data-section="${id}"]`) }))
+      .filter((s) => s.el && s.link);
+    if (spied.length && "IntersectionObserver" in window) {
+      const visible = new Set();
+      const sync = () => {
+        spied.forEach((s) => s.link.removeAttribute("aria-current"));
+        const top = spied
+          .filter((s) => visible.has(s.id))
+          .sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top)[0];
+        top?.link.setAttribute("aria-current", "page");
+      };
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
+        sync();
+      }, { rootMargin: "-15% 0px -70% 0px" });
+      spied.forEach((s) => io.observe(s.el));
+    }
+  }
+
   /* ── command palette ── */
   const dlg = $("#palette");
   const input = $("#palette-q");

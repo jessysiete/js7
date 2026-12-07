@@ -2,7 +2,15 @@
 
 Semver; types follow the site framework (`new-release` = MAJOR/MINOR `.0`, `improvement` = MINOR, `fix` = PATCH).
 
-## 3.2.0 · improvement
+
+## 3.2.1 · 2026-12-07 · fix
+
+**Mobile navigation: flicker on anchor jumps, and the active nav dot.**
+
+- **No more flicker when jumping to a home section.** Tapping Work · Approach · About on a phone flashed as the page jumped. The fixed grid-and-mesh backdrop was painted with `background-attachment: fixed`, which repaints the whole grid on every scroll frame; it now rides its own composited layer and stays put. System never flickered because it is a full page load with no scroll.
+- **The active nav dot lights up for every section, not just System.** The green "you are here" dot is driven by `aria-current`. On the live site only System set it (baked in at build time); Work · Approach · About relied on logic that ran only in the single-file bundle. The site now tracks scroll position and lights the matching dot as each home section comes into view, including on tap.
+
+## 3.2.0 · 2026-12-07 · improvement
 
 **Single-register frontend; home reworked.**
 
