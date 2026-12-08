@@ -668,6 +668,12 @@ function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "we
 <html lang="${SITE.lang}" data-style="${REG.list[0]}" data-theme="dark" data-mode="${L.mode}">
 <head>
 <meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtm.js?id=G-26TQ409RVG"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
