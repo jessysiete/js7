@@ -294,6 +294,7 @@ function footer(L, path) {
     <ul class="footer-links mono" role="list">
       <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
       <li><a href="${SITE.sameAs[0]}" rel="me noopener">github.com/${SITE.handle}</a></li>
+      <li><a href="${SITE.sameAs[1]}" rel="me noopener">linkedin.com/in/${SITE.handle}</a></li>
       ${L.mode === "site" ? `<li><a href="/llms.txt">llms.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li>` : `<li><a href="${L.page("system")}">design system</a></li>`}
     </ul>
     <ul class="b88" role="list" aria-label="Site badges">
@@ -436,7 +437,7 @@ function homeView(L, studies) {
         <p class="mono small muted">open to</p>
         <ul class="tags" role="list">${SITE.seekingRoles.map((r) => `<li class="tag">${esc(r)}</li>`).join("")}</ul>
         <p class="contact-mail"><a href="mailto:${SITE.email}" class="mono">${SITE.email}</a></p>
-        <p class="cta-row"><button type="button" class="btn btn-primary" data-copy="${SITE.email}" data-copy-label="Email copied">Copy email</button><a class="btn btn-secondary" href="${SITE.sameAs[0]}" rel="me noopener">GitHub</a></p>
+        <p class="cta-row"><button type="button" class="btn btn-primary" data-copy="${SITE.email}" data-copy-label="Email copied">Copy email</button><a class="btn btn-secondary" href="${SITE.sameAs[0]}" rel="me noopener">GitHub</a><a class="btn btn-secondary" href="${SITE.sameAs[1]}" rel="me noopener">LinkedIn</a></p>
       </div>
     </div>
   </div>
