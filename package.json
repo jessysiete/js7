@@ -9,7 +9,7 @@
     "build": "node tools/export-ds.mjs && node build.mjs",
     "serve": "node tools/serve.mjs",
     "dev": "node tools/export-ds.mjs && node build.mjs && node tools/serve.mjs",
-    "test": "node tools/contrast.mjs --check && node tools/check.mjs",
+    "test": "node tools/nav-test.mjs && node tools/contrast.mjs --check && node tools/check.mjs",
     "contrast": "node tools/contrast.mjs",
     "ds": "node tools/export-ds.mjs",
     "artifact": "ARTIFACT=1 node build.mjs",

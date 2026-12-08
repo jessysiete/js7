@@ -250,7 +250,10 @@
   .menubar .btn-secondary { background: transparent; color: var(--color-chrome-text); }
   .menu-link { display: inline-flex; align-items: center; min-height: var(--space-tap); padding-inline: var(--space-sm); font: 500 var(--text-body-sm)/1 var(--font-ui); color: inherit; text-decoration: none; border-radius: var(--radius-pill); }
   .menu-link::before { content: var(--nav-off) / ""; color: var(--color-text-muted); }
-  .menu-link:hover, .menu-link[aria-current="page"] { background: color-mix(in srgb, var(--color-chrome-text) 10%, transparent); color: inherit; }
+  .menu-link[aria-current="page"] { background: color-mix(in srgb, var(--color-chrome-text) 10%, transparent); color: inherit; }
+  /* Hover pill only on real pointers: on touch the :hover sticks on the last-tapped link,
+     showing two filled pills at once alongside the aria-current one. */
+  @media (hover: hover) { .menu-link:hover { background: color-mix(in srgb, var(--color-chrome-text) 10%, transparent); color: inherit; } }
   .menu-link[aria-current="page"]::before { content: var(--nav-on) / ""; color: var(--color-primary-on-chrome); }
   .menubar-tools { display: flex; gap: var(--space-xs); align-items: center; }
   @media (max-width: 760px) {

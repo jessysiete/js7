@@ -6,7 +6,7 @@ export const SITE = {
   url: "https://jessysiete.com", // canonical origin; override with SITE_URL=… npm run build
   name: "Jessica Mendez",
   handle: "jessysiete",
-  version: "3.1.0",
+  version: "3.2.1",
   lang: "en",
   title: "Jessica Mendez · Technical Product Manager",
   jobTitle: "Technical Product Manager",

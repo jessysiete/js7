@@ -753,7 +753,10 @@ async function main() {
   workIndexJson = workIndexIsland(studies);
   const kit = await loadKit();
   const siteCss = await readFile(p("src/site.css"), "utf8");
-  const siteJs = await readFile(p("src/site.js"), "utf8");
+  // Inline the shared pure helper (strip its `export`) so both the served file and the
+  // single-file artifact ship it without an import; it stays one source, tested separately.
+  const navActive = (await readFile(p("src/nav-active.mjs"), "utf8")).replace(/^export\s+/gm, "");
+  const siteJs = `${navActive}\n${await readFile(p("src/site.js"), "utf8")}`;
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },

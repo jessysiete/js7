@@ -143,20 +143,25 @@
     const spied = ["work", "approach", "about"]
       .map((id) => ({ id, el: document.getElementById(id), link: $(`.menu-link[data-section="${id}"]`) }))
       .filter((s) => s.el && s.link);
-    if (spied.length && "IntersectionObserver" in window) {
-      const visible = new Set();
+    const menu = $(".menubar");
+    if (spied.length && menu) {
+      // Threshold-line scrollspy (pickActive): the active section is the last one whose top has
+      // reached the line where anchor jumps land — scroll-padding-top. Matching that line exactly
+      // avoids an off-by-one on tap (the jumped-to section lands on it) and a dead zone on short
+      // viewports with tall sections. Falls back to the menu-bar bottom if the padding is unset.
+      let queued = false;
       const sync = () => {
-        spied.forEach((s) => s.link.removeAttribute("aria-current"));
-        const top = spied
-          .filter((s) => visible.has(s.id))
-          .sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top)[0];
-        top?.link.setAttribute("aria-current", "page");
+        queued = false;
+        const pad = parseFloat(getComputedStyle(root).scrollPaddingTop);
+        const line = (Number.isFinite(pad) ? pad : menu.getBoundingClientRect().bottom) + 2;
+        const activeId = pickActive(spied.map((s) => ({ id: s.id, top: s.el.getBoundingClientRect().top })), line);
+        spied.forEach((s) => (s.id === activeId ? s.link.setAttribute("aria-current", "page") : s.link.removeAttribute("aria-current")));
       };
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
-        sync();
-      }, { rootMargin: "-15% 0px -70% 0px" });
-      spied.forEach((s) => io.observe(s.el));
+      const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", onScroll);
+      addEventListener("hashchange", () => requestAnimationFrame(sync));
+      sync();
     }
   }
 

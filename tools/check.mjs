@@ -22,6 +22,25 @@ for (const f of files) {
     try { await access(target); } catch { fail(f, `broken link ${href}`); }
   }
   for (const [, frag] of html.matchAll(/href="#([^"]+)"/g)) if (!ids.has(frag)) fail(f, `missing anchor #${frag}`);
+  // Nav links that scroll within the same page (href "#frag" or "/#frag") must target a real
+  // section on it — guards the scrollspy pointing the active dot at a section that isn't there.
+  for (const [, href] of html.matchAll(/<a[^>]*class="menu-link"[^>]*href="(\/?#[^"]+)"/g)) {
+    const frag = href.slice(href.indexOf("#") + 1);
+    if (!ids.has(frag)) fail(f, `nav link to missing section #${frag}`);
+  }
 }
+
+// Nav styling + scrollspy wiring (asset-level, checked once).
+const css = await readFile(join(DIST, "assets/site.css"), "utf8");
+const js = await readFile(join(DIST, "assets/site.js"), "utf8");
+// The hover pill must be gated behind @media (hover: hover): on touch a bare :hover sticks on
+// the last-tapped link and two items look selected at once (the double-pill regression).
+const hovers = (css.match(/\.menu-link:hover/g) || []).length;
+if (hovers !== 1) fail("assets/site.css", `expected exactly one .menu-link:hover rule, found ${hovers}`);
+if (!/@media \(hover: hover\)\s*\{\s*\.menu-link:hover/.test(css)) fail("assets/site.css", ".menu-link:hover must be gated behind @media (hover: hover)");
+// The scrollspy line must derive from scroll-padding-top (where anchor jumps land); a fixed
+// offset drifts from it and reintroduces the off-by-one that lit the previous section.
+if (!/scrollPaddingTop/.test(js)) fail("assets/site.js", "scrollspy must measure scrollPaddingTop, not a hardcoded offset");
+
 console.log(errors ? `check: ${errors} problem(s) in ${files.length} pages` : `check: ${files.length} pages ok`);
 process.exit(errors ? 1 : 0);
