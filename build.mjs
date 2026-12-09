@@ -564,7 +564,7 @@ function systemView(L, tokens, contrastMd) {
 </article>`;
 }
 
-/* ───────────────────────────── /changelog/ ───────────────────────────── */
+/* ───────────────────────────── / changelog / ───────────────────────────── */
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 // type → human badge label + a status tone already defined in site.css (.badge-*).
@@ -611,7 +611,11 @@ function changelogView(L) {
   <div class="band"><div class="page">
     <h1 id="changelog-title" class="h1">Changelog</h1>
     <p class="lead">Every update to jessysiete.com and the JS7 design system behind it, newest first — new releases, improvements and fixes, in plain language.</p>
-    <p class="note mono">Tags: <span class="badge badge-success"><span class="dot" aria-hidden="true"></span>Release</span> a launch · <span class="badge badge-info"><span class="dot" aria-hidden="true"></span>Improvement</span> a change · <span class="badge badge-warning"><span class="dot" aria-hidden="true"></span>Fix</span> a correction. The developer-facing log lives in <code>CHANGELOG.md</code>.</p>
+    <p class="note mono">Tags: <span class="badge badge-success"><span class="dot" aria-hidden="true"></span>Release</span> a launch · <span class="badge badge-info"><span class="dot" aria-hidden="true"></span>Improvement</span> a change · <span class="badge badge-warning"><span class="dot" aria-hidden="true"></span>Fix</span> a correction. The developer-facing log lives in <a href="https://github.com/jessysiete/js7/blob/main/CHANGELOG.md"
+     target="_blank"
+     rel="noopener noreferrer"
+     title="View changelog on GitHub (opens in a new tab)">
+    <code>CHANGELOG.md</code></a>↗.</p>
   </div></div>
   <div class="band"><div class="page">
     <div class="cl-feed">${clGroups(CHANGELOG).map(group).join("")}</div>
