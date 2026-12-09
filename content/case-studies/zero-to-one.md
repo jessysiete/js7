@@ -11,10 +11,10 @@ tags: ["Technical PM", "Information Architecture", "Workflow Automation", "AI Ag
 description: Establishing a greenfield enterprise product and its supporting operational infrastructure
 lede: As the Product Owner responsible for the zero-to-one development of an internal national B2B wholesale sales platform, I established the product roadmap, requirements, development workflows, and supporting documentation while designing AI-assisted capabilities to extend my operational capacity. Rather than introducing AI into an established service management system, I explored how focused AI agents could support the product development lifecycle of a newly formed business department and a lean engineering team. The objective was to scale product ownership without relinquishing product judgment.
 status: built
-headline_metric: "56%"
-headline_label: of engineering tickets auto-created from stakeholder service-desk intake
-headline_metric_alt: "60→95%"
-headline_label_alt: first-attempt delivery success, passing UAT without rework
+headline_metric: 
+headline_label: 
+headline_metric_alt: 
+headline_label_alt: 
 context:
   role: Digital Product Owner
   product-maturity: Greenfield, 0 → 1
@@ -23,12 +23,13 @@ context:
   engineering-team: One senior developer, one junior developer, and one QA engineer
   responsibilities: Product roadmap, requirements discovery, backlog development, sprint management, delivery coordination, documentation, and product validation
   industry: High-volume B2B Wholesale, health products
-  tools: "[Jira automation](https://www.atlassian.com/software/jira/guides/automation/overview), [Claude projects](https://support.claude.com/en/articles/9517075-what-are-projects#h_ffc2bc928d), [Claude agents](https://platform.claude.com/docs/en/managed-agents/agent-setup), [Atlassian MCP](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)"
+  case-study-scope: Agent design, scoping, governance and evaluation
+  tools: "[Jira automation](https://www.atlassian.com/software/jira/guides/automation/overview), [Claude projects](https://support.claude.com/en/articles/9517075-what-are-projects#h_ffc2bc928d), [Claude agents](https://platform.claude.com/docs/en/managed-agents/agent-setup), [Atlassian MCP](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/), scheduled and event-triggered workflows"
 metrics:
-  - value: "56%"
-    label: of engineering tickets created automatically from intake (automation coverage)
-  - value: "60% → 95%"
-    label: first-attempt delivery success, measured as passing UAT without rework
+  - value: 
+    label: 
+  - value: 
+    label: 
 decisions:
   - title: Information architecture before AI
     body: A consistent work-classification foundation made automation and AI reliable instead of amplifying messy data at speed.
