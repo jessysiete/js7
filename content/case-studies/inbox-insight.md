@@ -14,12 +14,12 @@ status: built
 headline_metric: "+47%"
 headline_label: monthly throughput with the same team
 context:
-  role: "Product operations manager: designed the intake system, taxonomy and priority framework"
-  environment: Internal product development team serving business stakeholders
+  role: "Product operations manager: designed the intake system, taxonomy, and priority framework"
+  environment: Internal product development team serving marketing team stakeholders
   industry: High-volume e-commerce, health products
-  scope: Stakeholder intake from submission through triage
-  tools: Jira Service Management
-  timeframe: Study & Metrics based on actual JIRA ticket data from May 2025 - August 2025 
+  scope: Stakeholder intake from submission through triage, process launch & onboarding
+  tools: "[Atlassian Jira Service Management](https://www.atlassian.com/software/jira/service-management/features/service-desk)"
+  timeframe: Study & Metrics based on actual Jira ticket data from May 2025 - August 2025 
 metrics:
   - value: "+47%"
     label: monthly throughput with the same team (about 72 → 106 tickets a month)

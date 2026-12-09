@@ -20,7 +20,7 @@ context:
   environment: Product and engineering teams across two platforms
   industry: High-volume e-commerce, health products
   scope: Intake through engineering delivery and release documentation
-  tools: Jira, Jira automation, custom AI agents, Model Context Protocol, Claude
+  tools: "[Jira automation](https://www.atlassian.com/software/jira/guides/automation/overview), [Claude projects](https://support.claude.com/en/articles/9517075-what-are-projects#h_ffc2bc928d), [Claude agents](https://platform.claude.com/docs/en/managed-agents/agent-setup), [Atlassian MCP](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)"
 metrics:
   - value: "56%"
     label: of engineering tickets created automatically from intake (automation coverage)

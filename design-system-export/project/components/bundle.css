@@ -955,6 +955,8 @@
 
 @layer utilities {
   .sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .external-link-icon { display: inline-block; margin-inline-start: 0.3em; font-size: 0.7em; color: currentColor; opacity: 0.5; vertical-align: 0.15em; transition: transform var(--duration-fast, 150ms) ease, opacity var(--duration-fast, 150ms) ease; }
+  .external-link:hover .external-link-icon, .external-link:focus-visible .external-link-icon { opacity: 1; transform: translate(2px, -2px); }
   .skip { position: absolute; left: var(--space-md); top: -10rem; z-index: 300; padding: var(--space-sm) var(--space-md); background: var(--color-primary); color: var(--color-text-on-accent); }
   .skip:focus { top: var(--space-md); }
   [data-mode="bundle"] [data-view][hidden] { display: none; }

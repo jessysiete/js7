@@ -77,8 +77,12 @@ function inline(text, ctx) {
     .replace(/(^|[^\w*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
       const href = ctx.href(u.replace(/&amp;/g, "&"));
-      const ext = /^https?:/.test(href);
-      return `<a href="${esc(href)}"${ext ? ' rel="noopener"' : ""}>${t}</a>`;
+      // Strip unsupported protocols (javascript:, data:, …); allow relative paths and http/mailto/tel.
+      if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^(https?:|mailto:|tel:)/i.test(href)) return t;
+      const ext = /^https?:\/\//i.test(href) && new URL(href, SITE.url).origin !== new URL(SITE.url).origin;
+      return ext
+        ? `<a href="${esc(href)}" class="external-link" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">${t}<span class="external-link-icon" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>`
+        : `<a href="${esc(href)}">${t}</a>`;
     });
   return s.replace(/\u0000(\d+)\u0000/g, (_, n) => `<code>${codes[n]}</code>`);
 }
@@ -287,7 +291,7 @@ function footer(L, path) {
     <span>path: <output data-status-path>${esc(path)}</output></span>
     <span>style: <output data-status-style>nightshift</output></span>
     <span>theme: <button type="button" class="linklike" data-cycle-theme><output data-status-theme>dark</output></button></span>
-    <span>v${SITE.version} · built <time datetime="${today}">${today}</time></span>
+    <span>v${SITE.version} · updated <time datetime="${today}">${today}</time></span>
   </div>
   <div class="footer-grid">
     <p class="footer-note">Jessica Mendez · Technical product manager. Built in public with the method the case studies describe. Static HTML, no trackers, no runtime dependencies.</p>
@@ -449,7 +453,7 @@ function studyView(L, s, studies) {
   const secs = s.sections;
   const deep = secs.find((x) => x.id === "technical-deep-dive");
   const main = secs.filter((x) => x !== deep);
-  const ctxRows = Object.entries(s.context || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  const ctxRows = Object.entries(s.context || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${k === "tools" ? inline(String(v ?? ""), ctx) : esc(v)}</dd></div>`).join("");
   const idx = studies.indexOf(s); const prev = studies[(idx - 1 + studies.length) % studies.length]; const next = studies[(idx + 1) % studies.length];
   const toc = [...main.flatMap((x, i) => (i === 1 ? [[x.id, x.title], ["decisions", "Key decisions"]] : [[x.id, x.title]])), ...(deep ? [[deep.id, "Deep dive"]] : [])];
   const decisions = `<section class="cs-section" id="${s.slug}-decisions" aria-labelledby="${s.slug}-decisions-h"><h2 id="${s.slug}-decisions-h">Key decisions</h2><ol class="decisions" role="list">${s.decisions.map((d) => `<li class="decision window">${chromeBar("decision")}<div class="window-body"><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p></div></li>`).join("")}</ol></section>`;
