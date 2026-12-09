@@ -33,7 +33,7 @@ decisions:
     body: Agents draft and propose; people approve. Judgment stays with the product team on anything that ships or changes a record.
   - title: Lowest-risk, highest-leverage agents first
     body: The first agents produce drafts for a person to approve, like release documentation, so value arrives early without handing judgment calls to a model.
-related: ["source-of-truth", "inbox-insight"]
+related: ["zero-to-one", "inbox-insight"]
 disclosure: Based on professional work within a high-volume e-commerce health-products organization, plus this portfolio's own build. Agent status labels reflect implementation state at the time of writing; agents without a confirmed label are shown as being verified rather than as running.
 ---
 
@@ -41,7 +41,7 @@ disclosure: Based on professional work within a high-volume e-commerce health-pr
 
 Structured work records unlocked a set of repetitive, interpretation-heavy tasks that still consumed product time: drafting release notes, keeping documentation current, preparing meetings and making sense of the backlog.
 
-This picks up where [The Single Source of Truth](source-of-truth) leaves off. That work built the structured foundation and drew the line between deterministic rules and AI. This is the layer of agents that operates on it, and it is about scaling the AI side responsibly: many narrow agents instead of one, each with its own guardrails.
+This picks up where [Zero-to-One](zero-to-one) leaves off. That work built the structured foundation and drew the line between deterministic rules and AI. This is the layer of agents that operates on it, and it is about scaling the AI side responsibly: many narrow agents instead of one, each with its own guardrails.
 
 ## The approach
 

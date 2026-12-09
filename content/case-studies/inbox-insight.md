@@ -16,10 +16,13 @@ headline_label: monthly throughput with the same team
 headline_metric_alt: "60→95%"
 headline_label_alt: first-attempt delivery success, passing UAT without rework
 context:
-  role: "Digital Product Owner:cDesigned taxonomy, the intake system, and priority framework. Built the intake-to-engineering automation, and the status sync automation between service desk & engineering tickets."
-  environment: Internal product and engineering teams serving marketing team stakeholders
+  role: Digital Product Owner
+  environment: Established, rapidly scaling internal marketplaces marketing platform. Five initial e-comm marketplaces, with subsequent expansion to TikTok marketplace
+  stakeholders: Approximately four directors and ten associate managers across multiple marketplace teams
+  engineering-team: Thirteen developers and three QA engineers
+  responsibilities: Stakeholder discovery, requirements engineering, backlog management, work classification, service management, workflow automation, and product delivery
   industry: High-volume e-commerce, health products
-  scope: Stakeholder intake through engineering delivery, process launch & onboarding
+  case-study-scope: Stakeholder intake through engineering delivery, process launch & onboarding
   tools: "[Atlassian Jira](https://www.atlassian.com/software/jira/guides/getting-started/introduction), [Jira Service Management](https://www.atlassian.com/software/jira/service-management/features/service-desk), [Jira automation](https://www.atlassian.com/software/jira/guides/automation/overview), [Claude projects](https://support.claude.com/en/articles/9517075-what-are-projects#h_ffc2bc928d), [Claude agents](https://platform.claude.com/docs/en/managed-agents/agent-setup), [Atlassian MCP](https://support.atlassian.com/atlassian-ai-gateway/docs/get-started-with-the-atlassian-remote-mcp-server/)"
   analysis-timeframe: January → August 2025
 metrics:

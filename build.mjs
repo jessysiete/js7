@@ -412,7 +412,7 @@ function homeView(L, studies) {
   <div class="page built-grid">
     <div>
       <h2 id="built-title" class="h2">Built in public</h2>
-      <p>This site runs on the method the case studies describe. Its backlog is drafted by a similar custom ticket-writing agent profiled in <a href="${L.page("source-of-truth")}">The Single Source of Truth</a>, pointed to this project using only its context. I approve, cut and sequence every ticket after the dedicated AI agent drafts the content according to my personal writing style provided as a project context file.</p>
+      <p>This site runs on the method the case studies describe. Its backlog is drafted by a similar custom ticket-writing agent profiled in <a href="${L.page("zero-to-one")}">Zero to One</a>, pointed to this project using only its context. I approve, cut and sequence every ticket after the dedicated AI agent drafts the content according to my personal writing style provided as a project context file.</p>
       <p>The pages are generated from structured Markdown records by a small build script, styled by a token-driven design system with two registers, and shipped as static HTML with machine-readable summaries for search engines and AI crawlers.</p>
       <p><a class="btn btn-secondary" href="${L.page("system")}">Open the design system</a></p>
     </div>
