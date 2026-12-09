@@ -177,6 +177,7 @@
     { label: "open ~ (home)", hint: "cd ~", run: () => go(href("top")) },
     ...workIndex.map((w) => ({ label: `open ${w.title}`, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
     { label: "open design system", hint: "~/system", run: () => go(href("system")) },
+    ...(bundle ? [] : [{ label: "open changelog", hint: "/changelog/", run: () => go("/changelog/") }]),
     { label: "theme: dark", hint: "set theme", run: () => setTheme("dark") },
     { label: "theme: light", hint: "set theme", run: () => setTheme("light") },
     { label: "copy email address", hint: "jessica@jessysiete.com", run: () => copy("jessica@jessysiete.com", "Email copied") },

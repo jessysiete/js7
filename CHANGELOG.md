@@ -3,6 +3,29 @@
 Semver; types follow the site framework (`new-release` = MAJOR/MINOR `.0`, `improvement` = MINOR, `fix` = PATCH).
 
 
+## 3.4.0 · 2026-12-08 · improvement
+
+**User-facing changelog at `/changelog/`, mirrored from the dev log.**
+
+- **New `/changelog/` page.** A plain-language release feed for visitors — entries grouped by month, each with a type badge (Release / Improvement / Fix), a category tag and a deep-linkable `#v<major>-<minor>-<patch>` anchor. Rendered from `content/changelog.mjs`, with a Markdown twin at `/changelog/index.md`, a `CollectionPage` JSON-LD graph, and a sitemap entry.
+- **Footer version links to it.** The `v<x.y.z>` in the status bar is now a link to `/changelog/` on the live site (plain text in the single-file artifact). A `open changelog` command was added to the ⌘K palette.
+- **Version-sync is now an invariant, not a convention.** `SITE.version`, the newest entry in `content/changelog.mjs`, and the newest `##` heading in `CHANGELOG.md` must all match; `build.mjs` throws at build time if they drift, and `tools/changelog-test.mjs` checks it in `npm test`.
+- **Two mirrored changelogs.** `content/changelog.mjs` is the friendly, non-technical frontend log; this file stays the technical dev log with syntax tags. The test asserts every version appears in both with the same date and type.
+
+## 3.3.1 · 2026-12-08 · fix
+
+**Footer date was a day ahead.**
+
+- **The footer "updated" date no longer shows tomorrow.** The date was built from `new Date()`'s local calendar parts, but the site is built in CI (`ubuntu-latest`) which runs in UTC — so a build started in the US evening already rolled over to the next UTC day. The timestamp is now formatted in `America/New_York` regardless of the build server's timezone, in both `build.mjs` (the footer) and `tools/export-ds.mjs` (the design-system export's `synced` field).
+
+## 3.3.0 · 2026-12-08 · improvement
+
+**Analytics, LinkedIn, and a clearer footer timestamp.**
+
+- **Google Analytics** tag added to measure site events and performance.
+- **LinkedIn profile** added to the contact section.
+- **Footer timestamp relabelled** from "built" to "updated" — it reflects when the content was last changed rather than an opaque build moment.
+
 ## 3.2.1 · 2026-12-07 · fix
 
 **Mobile navigation: flicker on anchor jumps, and the active nav dot.**

@@ -17,11 +17,13 @@ import { readFile, writeFile, mkdir, readdir, rm, cp, stat } from "node:fs/promi
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE as SITE_BASE, LAYERS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
+import { CHANGELOG } from "./content/changelog.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SITE = { ...SITE_BASE, url: (process.env.SITE_URL || SITE_BASE.url).replace(/\/$/, "") };
 const p = (...s) => join(ROOT, ...s);
-const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+// Pin to the author's timezone so CI (which runs in UTC) doesn't report a day ahead.
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 /* ───────────────────────────── utilities ───────────────────────────── */
 
@@ -291,7 +293,7 @@ function footer(L, path) {
     <span>path: <output data-status-path>${esc(path)}</output></span>
     <span>style: <output data-status-style>nightshift</output></span>
     <span>theme: <button type="button" class="linklike" data-cycle-theme><output data-status-theme>dark</output></button></span>
-    <span>v${SITE.version} · updated <time datetime="${today}">${today}</time></span>
+    <span>${L.mode === "site" ? `<a href="/changelog/">v${SITE.version}</a>` : `v${SITE.version}`} · updated <time datetime="${today}">${today}</time></span>
   </div>
   <div class="footer-grid">
     <p class="footer-note">Jessica Mendez · Technical product manager. Built in public with the method the case studies describe. Static HTML, no trackers, no runtime dependencies.</p>
@@ -562,6 +564,63 @@ function systemView(L, tokens, contrastMd) {
 </article>`;
 }
 
+/* ───────────────────────────── /changelog/ ───────────────────────────── */
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// type → human badge label + a status tone already defined in site.css (.badge-*).
+const CL_TYPE = {
+  "new-release": { label: "Release", tone: "success" },
+  improvement: { label: "Improvement", tone: "info" },
+  fix: { label: "Fix", tone: "warning" },
+};
+const clAnchor = (v) => `v${v.replace(/\./g, "-")}`;
+const clParts = (date) => { const [y, m, d] = date.split("-").map(Number); return { y, m, d, month: `${MONTHS[m - 1]} ${y}`, day: `${MONTHS[m - 1].slice(0, 3)} ${d}` }; };
+// Group consecutive entries (already sorted newest-first) by calendar month.
+function clGroups(entries) {
+  const groups = [];
+  for (const e of entries) {
+    const { month } = clParts(e.date);
+    if (groups.at(-1)?.month !== month) groups.push({ month, items: [] });
+    groups.at(-1).items.push(e);
+  }
+  return groups;
+}
+
+function changelogView(L) {
+  const entry = (e) => {
+    const t = CL_TYPE[e.type] || { label: e.type, tone: "neutral" };
+    const { day } = clParts(e.date);
+    return `<li class="cl-entry" id="${clAnchor(e.version)}">
+      <div class="cl-meta">
+        <time class="cl-date mono" datetime="${e.date}">${day}</time>
+        <span class="badge cl-badge badge-${t.tone}"><span class="dot" aria-hidden="true"></span>${esc(t.label)}</span>
+      </div>
+      <div class="cl-body">
+        <h3 class="cl-title"><a href="#${clAnchor(e.version)}" class="cl-anchor">${esc(e.title)}</a> <span class="cl-ver mono">v${esc(e.version)}</span></h3>
+        <p class="cl-summary">${esc(e.summary)}</p>
+      </div>
+      <span class="tag cl-tag">${esc(e.tag)}</span>
+    </li>`;
+  };
+  const group = (g) => `<section class="cl-group" aria-labelledby="cl-${slugify(g.month)}">
+    <h2 class="cl-month" id="cl-${slugify(g.month)}">${esc(g.month)}</h2>
+    <ol class="cl-list" role="list">${g.items.map(entry).join("")}</ol>
+  </section>`;
+  return `<article class="changelog" aria-labelledby="changelog-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">changelog</li>`)}
+  <div class="band"><div class="page">
+    <h1 id="changelog-title" class="h1">Changelog</h1>
+    <p class="lead">Every update to jessysiete.com and the JS7 design system behind it, newest first — new releases, improvements and fixes, in plain language.</p>
+    <p class="note mono">Tags: <span class="badge badge-success"><span class="dot" aria-hidden="true"></span>Release</span> a launch · <span class="badge badge-info"><span class="dot" aria-hidden="true"></span>Improvement</span> a change · <span class="badge badge-warning"><span class="dot" aria-hidden="true"></span>Fix</span> a correction. The developer-facing log lives in <code>CHANGELOG.md</code>.</p>
+  </div></div>
+  <div class="band"><div class="page">
+    <div class="cl-feed">${clGroups(CHANGELOG).map(group).join("")}</div>
+  </div></div>
+</article>`;
+}
+
+const changelogMd = () => `# Changelog\n\nEvery update to jessysiete.com and the JS7 design system behind it, newest first.\n\n${clGroups(CHANGELOG).map((g) => `## ${g.month}\n\n${g.items.map((e) => `### v${e.version} — ${e.title}\n\n_${CL_TYPE[e.type]?.label || e.type} · ${e.tag} · ${e.date}_\n\n${e.summary}`).join("\n\n")}`).join("\n\n")}\n\nAuthor: ${SITE.name} · ${SITE.url}/changelog/\n`;
+
 /* ───────────────────────────── /system/kit/ ───────────────────────────── */
 
 const KIT_GROUPS = ["Cover", "Containers", "Actions", "Forms", "Status", "Data", "Navigation", "Feedback"];
@@ -756,6 +815,13 @@ const studyMd = (s) => `# ${s.title}\n\n${s.subtitle} · ${s.type}\n\n${s.lede}\
 /* ───────────────────────────── main ───────────────────────────── */
 
 async function main() {
+  // Invariant: the footer version, the public changelog, and the dev changelog must agree.
+  // Fail the build loudly rather than ship a footer version that doesn't match the changelog.
+  const changelogMdLatest = (await readFile(p("CHANGELOG.md"), "utf8")).match(/^##\s+(\d+\.\d+\.\d+)\b/m)?.[1];
+  if (CHANGELOG[0].version !== SITE.version || changelogMdLatest !== SITE.version) {
+    throw new Error(`Version mismatch — SITE.version=${SITE.version}, content/changelog.mjs=${CHANGELOG[0].version}, CHANGELOG.md=${changelogMdLatest}. All three must match (see tools/changelog-test.mjs).`);
+  }
+
   const { css: tokensCss, tokens } = await buildTokens();
   setRegisters(tokens);
   const { execFileSync } = await import("node:child_process");
@@ -772,10 +838,12 @@ async function main() {
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
     system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set with two registers, Nightshift (an after-hours terminal in phosphor green and hot pink) and Boardroom (glossy chrome and glass), each in light and dark, with computed contrast and documented components.", path: "/system/" },
+    changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
   };
   const ldHome = graph(ldWebsite(), ldPerson(), { "@type": "ProfilePage", "@id": `${SITE.url}/#profile`, url: `${SITE.url}/`, name: SITE.title, mainEntity: { "@id": PERSON_ID }, dateModified: today, isPartOf: { "@id": `${SITE.url}/#website` } }, { "@type": "ItemList", name: "Selected work", itemListElement: studies.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: studyUrl(s), name: s.title })) });
   const ldStudy = (s) => graph(ldWebsite(), ldPerson(), { "@type": "Article", "@id": `${studyUrl(s)}#article`, headline: s.title, alternativeHeadline: s.subtitle, description: s.description, abstract: s.lede, url: studyUrl(s), author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, datePublished: today, dateModified: today, inLanguage: SITE.lang, genre: s.type, keywords: s.tags.join(", "), about: s.layers.map((l) => ({ "@type": "Thing", name: l })), isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Work", "/#work"], [s.title, `/work/${s.slug}/`]]));
   const ldSystem = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7: the design system behind this site", description: pagesMeta.system.description, url: `${SITE.url}/system/`, author: { "@id": PERSON_ID }, dateModified: today, proficiencyLevel: "Expert" }, crumbs([["Home", "/"], ["System", "/system/"]]));
+  const ldChangelog = graph(ldWebsite(), ldPerson(), { "@type": "CollectionPage", "@id": `${SITE.url}/changelog/#page`, url: `${SITE.url}/changelog/`, name: "Changelog", description: pagesMeta.changelog.description, dateModified: CHANGELOG[0].date, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Changelog", "/changelog/"]]));
 
   /* production site */
   const S = linker("site");
@@ -794,6 +862,8 @@ async function main() {
   await write("system/index.html", doc({ L: S, ...pagesMeta.system, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
   await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in all four themes (Nightshift and Boardroom, light and dark), with each component's contract and the icon set.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
   await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
+  await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("changelog", changelogView(S), "~/changelog") }));
+  await write("changelog/index.md", changelogMd());
   await write("404.html", doc({ L: S, title: "Not found · Jessica Mendez", description: "This path does not exist on jessysiete.com. Head back to the home page to see the work and the design system.", path: "/404.html", alt: "/llms.txt", ld: "", body: shell("", `<section class="band"><div class="page"><div class="window">${chromeBar("bash")}<div class="window-body term"><p class="mono">jessica@jessysiete:~$ cd <span data-404-path></span></p><p class="mono error-text">bash: no such file or directory</p><h1 class="h1">404</h1><p><a class="btn btn-primary" href="/">cd ~</a></p></div></div></div></section>`, "~/404") }).replace('content="index, follow', 'content="noindex, follow'));
 
   await write("assets/site.css", siteCss);
@@ -803,7 +873,7 @@ async function main() {
   for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Nightshift.md", "Boardroom.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
   await cp(p("static"), out, { recursive: true });
 
-  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"]];
+  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"], ["/changelog/", "0.4"]];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join("\n")}\n</urlset>\n`);
   await write("llms.txt", llmsTxt(studies));
   await write("llms-full.txt", `# ${SITE.name}: full case studies\n\n${SITE.headline}\n\n${studies.map(studyMd).join("\n\n")}`);

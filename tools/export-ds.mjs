@@ -20,7 +20,8 @@ const pkg = JSON.parse(await readFile(p("package.json"), "utf8"));
 const X = "com.jessysiete";
 const META = t.$extensions[X];
 const reg = (r) => META.registerMeta[r];
-const today = new Date().toISOString().slice(0, 10);
+// Pin to the author's timezone so CI (which runs in UTC) doesn't report a day ahead.
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 /* ── themes: each register's home mode first (nightshift-dark, nightshift-light, boardroom-light, boardroom-dark) ── */
 const THEMES = META.registers.flatMap((r) => {
