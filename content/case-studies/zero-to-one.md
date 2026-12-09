@@ -46,7 +46,7 @@ decisions:
   - title: Distinguish implementation from exploration
     body: Implemented workflows, capabilities under evaluation, and proposed agents are identified separately. The architecture can communicate future potential without presenting planned capabilities as completed work.
 related: ["inbox-insight", "ai-ecosystem"]
-disclosure: Based on professional work within a high-volume e-commerce health-products organization. Employer and internal system identifiers are generalized. Performance figures are approximate. Broader delivery metrics describe the environment and are not attributed solely to automation or AI.
+disclosure: Based on professional work supporting the greenfield development of an internal national B2B wholesale sales platform within a health-products organization. Employer and internal system identifiers are generalized. The broader AI agent catalog includes implemented, exploratory, and proposed capabilities. Implementation status is distinguished from architectural design, and unvalidated productivity improvements are not presented as measured outcomes.
 ---
 
 ## The problem
