@@ -2,7 +2,7 @@
 slug: zero-to-one
 order: 2
 title: "0 → 1: Building a Product and Its AI-Augmented Product Operations Ecosystem"
-short: Single Source of Truth
+short: Zero to One, Building a Product
 subtitle: Technical product and systems architecture
 type: System build
 layers: ["Systems", "Intelligence", "Product"]
@@ -37,7 +37,6 @@ decisions:
     body: Rule-based automation for predictable transitions; AI only where interpretation is genuinely needed, with human approval on consequential outputs.
   - title: Capture once, use many times
     body: Work records were structured so the same information could drive ticket creation, reporting and release documentation without being re-typed.
-decisions:
   - title: Match operational architecture to organizational maturity
     body: A newly formed business department did not require the same intake infrastructure as a mature, multi-marketplace organization. Direct discovery and collaboration were more appropriate to the stakeholder environment.
   - title: Build modular capabilities instead of a monolithic assistant
