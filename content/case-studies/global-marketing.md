@@ -33,7 +33,7 @@ decisions:
     body: Largest-revenue brand first put the most value live soonest and contained risk to the smaller stores.
   - title: Build stabilization buffers between launches
     body: Deliberate gaps for user-testing, bug fixes and learnings beat racing to the next marketplace and compounding defects.
-related: ["inbox-insight", "source-of-truth"]
+related: ["inbox-insight"]
 disclosure: Based on professional work within a high-volume e-commerce health-products organization. Employer and internal system identifiers are generalized. This case study covers requirements definition and rollout planning; marketplaces are described as scoped, and production launch outcomes are not represented.
 ---
 

@@ -7,12 +7,13 @@
 //   3. every version appears in BOTH logs with the same date and type
 //   4. each public entry is well-formed (semver, ISO date, known type, copy)
 //   5. entries are ordered newest-first (strictly descending semver)
+//   6. package.json "version" matches too (npm tooling and anything reading it)
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { SITE } from "../content/site.mjs";
 import { CHANGELOG } from "../content/changelog.mjs";
 
-const TYPES = new Set(["new-release", "improvement", "fix"]);
+const TYPES = new Set(["new-release", "feature", "improvement", "fix"]);
 let fails = 0;
 const ok = (name, cond, detail = "") => { if (!cond) { fails++; console.error(`✗ ${name}${detail ? `: ${detail}` : ""}`); } };
 
@@ -24,6 +25,10 @@ const cmp = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[
 const mdRaw = await readFile(fileURLToPath(new URL("../CHANGELOG.md", import.meta.url)), "utf8");
 const mdEntries = [...mdRaw.matchAll(/^##\s+(\d+\.\d+\.\d+)\s+·\s+(\d{4}-\d{2}-\d{2})\s+·\s+([\w-]+)\s*$/gm)]
   .map((m) => ({ version: m[1], date: m[2], type: m[3] }));
+
+// 6: package.json agrees (it drifted to 3.1.0 while the site reached 3.5.0).
+const pkg = JSON.parse(await readFile(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"));
+ok("package.json version matches SITE.version", pkg.version === SITE.version, `package.json=${pkg.version}, SITE.version=${SITE.version}`);
 
 // 1 + 2: the three version sources agree.
 ok("public changelog not empty", CHANGELOG.length > 0);
@@ -40,7 +45,8 @@ for (const e of CHANGELOG) {
   ok(`${at} known type`, TYPES.has(e.type), `"${e.type}"`);
   ok(`${at} has tag`, typeof e.tag === "string" && e.tag.trim().length > 0);
   ok(`${at} has title`, typeof e.title === "string" && e.title.trim().length > 0);
-  ok(`${at} has summary`, typeof e.summary === "string" && e.summary.trim().length >= 20, "summary should be a human sentence");
+  const paras = Array.isArray(e.summary) ? e.summary : [e.summary];
+  ok(`${at} has summary`, paras.length > 0 && paras.every((p) => typeof p === "string" && p.trim().length >= 20), "summary should be a human sentence, or an array of paragraphs");
 }
 
 // 5: newest-first, strictly descending, no duplicate versions.

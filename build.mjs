@@ -16,7 +16,10 @@
 import { readFile, writeFile, mkdir, readdir, rm, cp, stat } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { SITE as SITE_BASE, LAYERS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
+import { studyMetrics } from "./src/study-metrics.mjs";
+import { frontmatter } from "./src/frontmatter.mjs";
+import { studyProblems, collectionProblems } from "./src/study-schema.mjs";
+import { SITE as SITE_BASE, SKILLS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
 import { CHANGELOG } from "./content/changelog.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -30,45 +33,6 @@ const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", y
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slugify = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
-
-/** YAML subset: maps, lists, lists of maps, quoted/plain scalars, JSON-style inline arrays. */
-function parseYaml(src) {
-  const lines = src.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#"));
-  let i = 0;
-  const ind = (l) => l.match(/^ */)[0].length;
-  const scalar = (v) => {
-    v = v.trim();
-    if (/^[[{]/.test(v) || /^".*"$/.test(v)) return JSON.parse(v);
-    if (/^'.*'$/.test(v)) return v.slice(1, -1);
-    if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v);
-    return v === "true" ? true : v === "false" ? false : v;
-  };
-  function block(level) {
-    const isList = lines[i].trimStart().startsWith("- ");
-    const out = isList ? [] : {};
-    while (i < lines.length && ind(lines[i]) === level) {
-      const line = lines[i].slice(level);
-      if (isList) {
-        if (!line.startsWith("- ")) break;
-        const rest = line.slice(2);
-        if (/^[\w-]+:(\s|$)/.test(rest)) { lines[i] = " ".repeat(level + 2) + rest; out.push(block(level + 2)); }
-        else { out.push(scalar(rest)); i++; }
-      } else {
-        const m = line.match(/^([\w-]+):(?:\s+(.*))?$/);
-        if (!m) throw new Error(`YAML: cannot parse "${lines[i]}"`);
-        i++;
-        out[m[1]] = m[2] !== undefined ? scalar(m[2]) : i < lines.length && ind(lines[i]) > level ? block(ind(lines[i])) : null;
-      }
-    }
-    return out;
-  }
-  return lines.length ? block(0) : {};
-}
-
-function frontmatter(src) {
-  const m = src.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  return m ? { data: parseYaml(m[1]), body: m[2] } : { data: {}, body: src };
-}
 
 /** Inline Markdown: code, strong, em, links. Escapes first; code spans are protected. */
 function inline(text, ctx) {
@@ -202,8 +166,12 @@ async function loadStudies() {
   const studies = await Promise.all(files.map(async (f) => {
     const raw = await readFile(join(dir, f), "utf8");
     const { data, body } = frontmatter(raw);
-    return { ...data, raw, body, sections: sections(body) };
+    return { ...data, ...studyMetrics(data), raw, body, sections: sections(body) };
   }));
+  // Fail fast with readable messages instead of "undefined" on the page or a stack trace.
+  const lensIds = LENSES.map((l) => l.id).filter((id) => id !== "all");
+  const problems = [...studies.flatMap((s, i) => studyProblems(s, { lensIds, file: files[i] })), ...collectionProblems(studies)];
+  if (problems.length) throw new Error(`Case-study frontmatter problems (see dev-resources/NEW-CASE-STUDY.md):\n  - ${problems.join("\n  - ")}`);
   return studies.sort((a, b) => a.order - b.order);
 }
 
@@ -272,7 +240,7 @@ function header(L, current) {
   <a class="wordmark" href="${L.page("home")}" aria-label="Jessica Mendez, home"><span class="wm-name">Jessica <span class="wm-at">[@]</span></span><span class="wm-domain mono">jessysiete.com</span></a>
   <nav aria-label="Primary"><ul class="menu" role="list">
     ${item("work", "Work", L.anchor("home", "work"))}
-    ${item("approach", "Approach", L.anchor("home", "approach"))}
+    ${item("skills", "Skills", L.anchor("home", "skills"))}
     ${item("about", "About", L.anchor("home", "about"))}
     ${item("system", "System", L.page("system"))}
   </ul></nav>
@@ -314,13 +282,13 @@ function footer(L, path) {
 }
 
 const palette = `<dialog class="palette window" id="palette" aria-labelledby="palette-title">
-  ${chromeBar("run — command palette")}
+  <div class="chrome palette-head"><span class="chrome-title mono"><span class="prompt" aria-hidden="true">&gt;_</span> <span class="when-desk">run — command palette</span><span class="when-touch">Go somewhere</span></span><button type="button" class="window-close mono" data-close-palette aria-label="Close command palette"><span class="when-desk" aria-hidden="true">[x]</span><span class="when-touch" aria-hidden="true">✕</span></button></div>
   <form method="dialog" class="palette-body" role="search">
     <label id="palette-title" for="palette-q" class="prompt mono"><span aria-hidden="true">$</span> <span class="sr">Command</span></label>
-    <input id="palette-q" name="q" type="text" autocomplete="off" spellcheck="false" placeholder="open, style, theme, copy…" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
+    <input id="palette-q" name="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search pages and projects…" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">
   </form>
-  <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands"></ul>
-  <p class="palette-hint mono">↑↓ to move · enter to run · esc to close</p>
+  <ul id="palette-list" class="palette-list" role="listbox" tabindex="-1" aria-label="Commands"></ul>
+  <p class="palette-hint mono"><span class="when-desk">↑↓ to move · enter to run · esc to close</span><span class="when-touch">Tap an item to open</span></p>
 </dialog>
 <div class="toasts" aria-live="polite" aria-atomic="true"></div>`;
 
@@ -351,21 +319,21 @@ function homeView(L, studies) {
   // archive/components/outcomes-section.mjs (its disclosure note was moved to the
   // foot of Selected work below). The window's role-lens filter now sits above
   // the work grid; its layer meters moved into the Approach section.
-  const layerCount = (id) => studies.filter((s) => s.layers.includes(id)).length;
-  const meters = LAYERS.map((l) => { const n = layerCount(l.id); return `<div class="meter-row"><span class="meter-label mono">${l.id.toLowerCase()}</span><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="${studies.length}" aria-valuenow="${n}" aria-label="${l.id}: ${n} of ${studies.length} studies"><span style="--v:${(n / studies.length) * 100}%"></span></span><span class="meter-val mono">${n}/${studies.length}</span></div>`; }).join("");
+  // Archived 2026-12-10: the "Product. Systems. Intelligence." Layers band
+  // (id="approach", with the layer meters) → archive/components/layers-section.mjs.
+  // The Skills & technical stack band (id="skills") replaced it in the same slot.
   const lensBtns = LENSES.map((l, i) => `<button type="button" class="chip" data-lens="${l.id}" aria-pressed="${i === 0}">${esc(l.label)}</button>`).join("");
   const metricInner = (m, label) => `<span class="readout">${esc(m)}</span><span>${esc(label)}</span>`;
-  // Cards with a headline_metric_alt render an auto-rotating metric (pause on hover/focus, dot controls). See src/site.js.
-  const metricBlock = (s) => s.headline_metric_alt
-    ? `<div class="metric-rotator" data-rotate>
-          <p class="card-metric" data-metric-slide>${metricInner(s.headline_metric, s.headline_label)}</p>
-          <p class="card-metric" data-metric-slide aria-hidden="true">${metricInner(s.headline_metric_alt, s.headline_label_alt)}</p>
+  // Card headline metrics (s.headlines, see studyMetrics): none → omitted, one → static,
+  // two or more → auto-rotating (pause on hover/focus, one dot per metric). See src/site.js.
+  const metricBlock = (s) => s.headlines.length === 0 ? ""
+    : s.headlines.length === 1 ? `<p class="card-metric">${metricInner(s.headlines[0].value, s.headlines[0].label)}</p>`
+    : `<div class="metric-rotator" data-rotate>
+          ${s.headlines.map((m, i) => `<p class="card-metric" data-metric-slide${i ? ' aria-hidden="true"' : ""}>${metricInner(m.value, m.label)}</p>`).join("\n          ")}
           <div class="metric-dots" role="group" aria-label="Choose which outcome to show">
-            <button type="button" class="metric-dot" data-metric-dot aria-pressed="true"><span class="sr">Outcome 1: ${esc(s.headline_metric)} ${esc(s.headline_label)}</span></button>
-            <button type="button" class="metric-dot" data-metric-dot aria-pressed="false"><span class="sr">Outcome 2: ${esc(s.headline_metric_alt)} ${esc(s.headline_label_alt)}</span></button>
+            ${s.headlines.map((m, i) => `<button type="button" class="metric-dot" data-metric-dot aria-pressed="${i === 0}"><span class="sr">Outcome ${i + 1}: ${esc(m.value)} ${esc(m.label)}</span></button>`).join("\n            ")}
           </div>
-        </div>`
-    : `<p class="card-metric">${metricInner(s.headline_metric, s.headline_label)}</p>`;
+        </div>`;
   const cards = studies.map((s) => `<li class="work-item" data-lenses="${s.lenses.join(" ")}">
     <article class="window work-card" data-accent="work">
       ${chromeBar(`~/work/${s.slug}`)}
@@ -393,18 +361,18 @@ function homeView(L, studies) {
 
 <section class="band" id="work" aria-labelledby="work-title">
   <div class="page">
-    <div class="section-head"><h2 id="work-title" class="h2">Selected work</h2><p class="section-sub">Four entries: two case studies & two system builds. Each opens with a snapshot for a quick read, the full story, then the technical evidence.</p></div>
+    <div class="section-head section-head-link"><h2 id="work-title" class="h2">Selected work</h2><p class="section-sub">Four entries: two case studies & two system builds.</p><a class="jump-link mono" href="${L.anchor("home", "skills")}">Jump to skills <span aria-hidden="true">↓</span></a></div>
     <div class="toolbar" role="group" aria-label="Filter by role lens">${lensBtns}<output class="lens-count mono" aria-live="polite">${studies.length} of ${studies.length} shown</output></div>
     <ul class="work-grid" role="list">${cards}</ul>
     <p class="note">Figures are approximate and come from professional work with employer details generalized. Each study states how its numbers are measured and what they don't prove.</p>
   </div>
 </section>
 
-<section class="band approach" id="approach" aria-labelledby="approach-title">
+<!-- archived 2026-12-10: Layers band (Product. Systems. Intelligence.) → archive/components/layers-section.mjs -->
+<section class="band skills" id="skills" aria-labelledby="skills-title">
   <div class="page">
-    <div class="section-head"><h2 id="approach-title" class="h2">Product. Systems. Intelligence.</h2><p class="section-sub">Three layers that connect my work: find the user and business need, design the operating model that delivers it, then add automation and AI where it improves execution.</p></div>
-    <div class="meters" aria-label="How the work distributes across the three layers">${meters}</div>
-    <ol class="layers" role="list">${LAYERS.map((l) => `<li class="layer window">${chromeBar(`layer: ${l.id.toLowerCase()}`)}<div class="window-body"><h3 class="h3">${l.id}</h3><p>${esc(l.line)}</p><ul class="layer-work" role="list">${studies.filter((s) => s.layers.includes(l.id)).map((s) => `<li><a href="${L.page(s.slug)}">${esc(s.short)}</a></li>`).join("")}</ul></div></li>`).join("")}</ol>
+    <div class="section-head section-head-split"><h2 id="skills-title" class="h2">Skills &amp; technical stack</h2><p class="section-sub">A quick inventory of the practices and tools behind the work above.</p></div>
+    <ol class="skills-list" role="list">${SKILLS.map((g, i) => `<li class="skill-row"><span class="skill-num mono" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div class="skill-head"><h3 class="h3">${esc(g.title)}</h3><p>${esc(g.line)}</p></div><ul class="skill-tags" role="list" aria-label="${esc(g.title)}">${g.items.map((t) => `<li class="tag">${esc(t)}</li>`).join("")}</ul></li>`).join("")}</ol>
   </div>
 </section>
 
@@ -433,6 +401,7 @@ function homeView(L, studies) {
   <div class="page about-grid">
     <div>
       <h2 id="about-title" class="h2">About</h2>
+      <p class="about-tagline">Product thinking with technical range.</p>
       <p>I'm a technical product manager with affinity towards human-centered design and who works where product, operations, and engineering meet. I turn ambiguous stakeholder requests into structured, buildable plans, design the workflows and systems that deliver them, and build automation and AI agents that take repetitive work off the team.</p>
       <p>My work spans product discovery and requirements, UX design, service-desk and delivery operations in Jira, workflow automation, and applied AI with Claude and the Model Context Protocol. Previously, I worked for industry leaders: Piping Rock Health Products (vertically integrated manufacturer), General Assembly (ed-tech), DailyPay (fintech) and Lyft (ride-sharing). As a hobbyist project, I built and ran an e-commerce business, The Pintern.</p>
       <p>When I'm not working, you can find me cycling the South Shore roads of Long Island, graphic designing, reading a good book, or exploring new technologies.</p>
@@ -456,6 +425,8 @@ function studyView(L, s, studies) {
   const deep = secs.find((x) => x.id === "technical-deep-dive");
   const main = secs.filter((x) => x !== deep);
   const ctxRows = Object.entries(s.context || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${k === "tools" ? inline(String(v ?? ""), ctx) : esc(v)}</dd></div>`).join("");
+  // `related:` slugs → the study records, in the order listed (validated in study-schema.mjs).
+  const related = (s.related || []).map((slug) => studies.find((x) => x.slug === slug)).filter(Boolean);
   const idx = studies.indexOf(s); const prev = studies[(idx - 1 + studies.length) % studies.length]; const next = studies[(idx + 1) % studies.length];
   const toc = [...main.flatMap((x, i) => (i === 1 ? [[x.id, x.title], ["decisions", "Key decisions"]] : [[x.id, x.title]])), ...(deep ? [[deep.id, "Deep dive"]] : [])];
   const decisions = `<section class="cs-section" id="${s.slug}-decisions" aria-labelledby="${s.slug}-decisions-h"><h2 id="${s.slug}-decisions-h">Key decisions</h2><ol class="decisions" role="list">${s.decisions.map((d) => `<li class="decision window">${chromeBar("decision")}<div class="window-body"><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p></div></li>`).join("")}</ol></section>`;
@@ -466,8 +437,8 @@ function studyView(L, s, studies) {
     <div class="page">
       <p class="card-meta">${esc(s.type)} · ${esc(s.subtitle)}${s.status ? ` ${badge(s.status)}` : ""}</p>
       <h1 id="${s.slug}-title" class="h1">${esc(s.title)}</h1>
-      <p class="lead">${esc(s.lede)}</p>
-      <ul class="readouts" role="list" aria-label="Impact at a glance">${s.metrics.map((m) => `<li class="readout-card"><span class="readout">${esc(m.value)}</span><span class="readout-label">${esc(m.label)}</span></li>`).join("")}</ul>
+      ${paras(s.lede).map((t) => `<p class="lead">${esc(t)}</p>`).join("\n      ")}
+      ${s.metrics.length ? `<ul class="readouts" role="list" aria-label="Impact at a glance">${s.metrics.map((m) => `<li class="readout-card"><span class="readout">${esc(m.value)}</span><span class="readout-label">${esc(m.label)}</span></li>`).join("")}</ul>` : ""}
     </div>
   </div>
   <div class="band study-body">
@@ -480,9 +451,10 @@ function studyView(L, s, studies) {
         ${body}
         ${deep ? `<section class="cs-section" id="${s.slug}-${deep.id}" aria-labelledby="${s.slug}-deep-h"><details class="deep window"><summary class="chrome"><span class="chrome-title mono" id="${s.slug}-deep-h">Technical deep dive</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(deep.body, ctx)}</div></details></section>` : ""}
         <p class="disclosure"><strong>Disclosure.</strong> ${esc(s.disclosure)}</p>
+        ${related.length ? `<section class="cs-section related" id="${s.slug}-related" aria-labelledby="${s.slug}-related-h"><h2 id="${s.slug}-related-h">Related work</h2><ul class="related-list" role="list">${related.map((r) => `<li><a class="window related-link" href="${L.page(r.slug)}"><span class="card-meta">${esc(r.type)}</span><span class="related-title">${esc(r.title)}</span><span class="related-desc">${esc(r.description)}</span></a></li>`).join("")}</ul></section>` : ""}
         <nav class="pager" aria-label="More work">
-          <a class="window pager-link" href="${L.page(prev.slug)}"><span class="mono small muted">← prev</span><span>${esc(prev.title)}</span></a>
-          <a class="window pager-link next" href="${L.page(next.slug)}"><span class="mono small muted">next →</span><span>${esc(next.title)}</span></a>
+          <a class="window pager-link" href="${L.page(prev.slug)}"><span class="mono small muted">← prev</span><span>${esc(prev.short || prev.title)}</span></a>
+          <a class="window pager-link next" href="${L.page(next.slug)}"><span class="mono small muted">next →</span><span>${esc(next.short || next.title)}</span></a>
         </nav>
       </div>
     </div>
@@ -567,11 +539,15 @@ function systemView(L, tokens, contrastMd) {
 /* ───────────────────────────── / changelog / ───────────────────────────── */
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-// type → human badge label + a status tone already defined in site.css (.badge-*).
+// type → human badge label, a tone defined in site.css (.badge-*), and the legend blurb on
+// /changelog/. Order here is the legend order. Guide: dev-resources/CHANGELOG-GUIDE.md.
+// A changelog `summary` or study `lede` is one paragraph (string) or several (list of strings).
+const paras = (x) => (Array.isArray(x) ? x : [x]);
 const CL_TYPE = {
-  "new-release": { label: "Release", tone: "success" },
-  improvement: { label: "Improvement", tone: "info" },
-  fix: { label: "Fix", tone: "warning" },
+  "new-release": { label: "Release", tone: "success", blurb: "a launch" },
+  feature: { label: "Feature", tone: "accent", blurb: "something new" },
+  improvement: { label: "Improvement", tone: "info", blurb: "something better" },
+  fix: { label: "Fix", tone: "warning", blurb: "a correction" },
 };
 const clAnchor = (v) => `v${v.replace(/\./g, "-")}`;
 const clParts = (date) => { const [y, m, d] = date.split("-").map(Number); return { y, m, d, month: `${MONTHS[m - 1]} ${y}`, day: `${MONTHS[m - 1].slice(0, 3)} ${d}` }; };
@@ -597,7 +573,7 @@ function changelogView(L) {
       </div>
       <div class="cl-body">
         <h3 class="cl-title"><a href="#${clAnchor(e.version)}" class="cl-anchor">${esc(e.title)}</a> <span class="cl-ver mono">v${esc(e.version)}</span></h3>
-        <p class="cl-summary">${esc(e.summary)}</p>
+        ${paras(e.summary).map((t) => `<p class="cl-summary">${esc(t)}</p>`).join("")}
       </div>
       <span class="tag cl-tag">${esc(e.tag)}</span>
     </li>`;
@@ -610,12 +586,12 @@ function changelogView(L) {
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">changelog</li>`)}
   <div class="band"><div class="page">
     <h1 id="changelog-title" class="h1">Changelog</h1>
-    <p class="lead">Every update to jessysiete.com and the JS7 design system behind it, newest first — new releases, improvements and fixes, in plain language.</p>
-    <p class="note mono">Tags: <span class="badge badge-success"><span class="dot" aria-hidden="true"></span>Release</span> a launch · <span class="badge badge-info"><span class="dot" aria-hidden="true"></span>Improvement</span> a change · <span class="badge badge-warning"><span class="dot" aria-hidden="true"></span>Fix</span> a correction. The developer-facing log lives in <a href="https://github.com/jessysiete/js7/blob/main/CHANGELOG.md"
-     target="_blank"
-     rel="noopener noreferrer"
-     title="View changelog on GitHub (opens in a new tab)">
-    <code>CHANGELOG.md</code></a>↗.</p>
+    <p class="lead">Every update to jessysiete.com and the JS7 design system behind it, newest first — new releases, features, improvements and fixes, in plain language.</p>
+    <div class="cl-legend-wrap">
+      <p class="cl-legend-title mono" id="cl-legend-title">Tags</p>
+      <dl class="cl-legend" aria-labelledby="cl-legend-title">${Object.values(CL_TYPE).map((t) => `<div><dt><span class="badge badge-${t.tone}"><span class="dot" aria-hidden="true"></span>${t.label}</span></dt><dd>${t.blurb}</dd></div>`).join("")}</dl>
+      <p class="note">The developer-facing log lives in <a class="nowrap" href="https://github.com/jessysiete/js7/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" title="View changelog on GitHub (opens in a new tab)"><code>CHANGELOG.md</code>&nbsp;↗</a>.</p>
+    </div>
   </div></div>
   <div class="band"><div class="page">
     <div class="cl-feed">${clGroups(CHANGELOG).map(group).join("")}</div>
@@ -623,7 +599,7 @@ function changelogView(L) {
 </article>`;
 }
 
-const changelogMd = () => `# Changelog\n\nEvery update to jessysiete.com and the JS7 design system behind it, newest first.\n\n${clGroups(CHANGELOG).map((g) => `## ${g.month}\n\n${g.items.map((e) => `### v${e.version} — ${e.title}\n\n_${CL_TYPE[e.type]?.label || e.type} · ${e.tag} · ${e.date}_\n\n${e.summary}`).join("\n\n")}`).join("\n\n")}\n\nAuthor: ${SITE.name} · ${SITE.url}/changelog/\n`;
+const changelogMd = () => `# Changelog\n\nEvery update to jessysiete.com and the JS7 design system behind it, newest first.\n\n${clGroups(CHANGELOG).map((g) => `## ${g.month}\n\n${g.items.map((e) => `### v${e.version} — ${e.title}\n\n_${CL_TYPE[e.type]?.label || e.type} · ${e.tag} · ${e.date}_\n\n${paras(e.summary).join("\n\n")}`).join("\n\n")}`).join("\n\n")}\n\nAuthor: ${SITE.name} · ${SITE.url}/changelog/\n`;
 
 /* ───────────────────────────── /system/kit/ ───────────────────────────── */
 
@@ -798,11 +774,11 @@ Positioning: Product (user-centered solutions) · Systems (scalable processes an
 
 ## Case studies
 
-${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description} Headline: ${s.headline_metric} ${s.headline_label}.`).join("\n")}
+${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${s.headlines.length ? ` Headline: ${s.headlines[0].value} ${s.headlines[0].label}.` : ""}`).join("\n")}
 
 ## Site
 
-- [Home](${SITE.url}/): positioning, outcomes, selected work, approach, about and contact
+- [Home](${SITE.url}/): positioning, selected work, skills and technical stack, about and contact
 - [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual registers)
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
 
@@ -814,7 +790,7 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description} H
 `;
 }
 
-const studyMd = (s) => `# ${s.title}\n\n${s.subtitle} · ${s.type}\n\n${s.lede}\n\n## Impact\n\n${s.metrics.map((m) => `- **${m.value}** ${m.label}`).join("\n")}\n\n## Context\n\n${Object.entries(s.context).map(([k, v]) => `- **${k}:** ${v}`).join("\n")}\n\n## Key decisions\n\n${s.decisions.map((d) => `- **${d.title}.** ${d.body}`).join("\n")}\n\n${s.body.replace(/^::diagram.*$/gm, "").replace(/\n{3,}/g, "\n\n").trim()}\n\n---\n\n${s.disclosure}\n\nAuthor: ${SITE.name} · ${studyUrl(s)}\n`;
+const studyMd = (s) => `# ${s.title}\n\n${s.subtitle} · ${s.type}\n\n${paras(s.lede).join("\n\n")}${s.metrics.length ? `\n\n## Impact\n\n${s.metrics.map((m) => `- **${m.value}** ${m.label}`).join("\n")}` : ""}\n\n## Context\n\n${Object.entries(s.context).map(([k, v]) => `- **${k}:** ${v}`).join("\n")}\n\n## Key decisions\n\n${s.decisions.map((d) => `- **${d.title}.** ${d.body}`).join("\n")}\n\n${s.body.replace(/^::diagram.*$/gm, "").replace(/\n{3,}/g, "\n\n").trim()}${(s.related || []).length ? `\n\n## Related work\n\n${s.related.map((r) => `- [${r}](${SITE.url}/work/${r}/)`).join("\n")}` : ""}\n\n---\n\n${s.disclosure}\n\nAuthor: ${SITE.name} · ${studyUrl(s)}\n`;
 
 /* ───────────────────────────── main ───────────────────────────── */
 
@@ -836,8 +812,8 @@ async function main() {
   const siteCss = await readFile(p("src/site.css"), "utf8");
   // Inline the shared pure helper (strip its `export`) so both the served file and the
   // single-file artifact ship it without an import; it stays one source, tested separately.
-  const navActive = (await readFile(p("src/nav-active.mjs"), "utf8")).replace(/^export\s+/gm, "");
-  const siteJs = `${navActive}\n${await readFile(p("src/site.js"), "utf8")}`;
+  const inlineMod = async (f) => (await readFile(p(f), "utf8")).replace(/^export\s+/gm, "");
+  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
@@ -845,7 +821,7 @@ async function main() {
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
   };
   const ldHome = graph(ldWebsite(), ldPerson(), { "@type": "ProfilePage", "@id": `${SITE.url}/#profile`, url: `${SITE.url}/`, name: SITE.title, mainEntity: { "@id": PERSON_ID }, dateModified: today, isPartOf: { "@id": `${SITE.url}/#website` } }, { "@type": "ItemList", name: "Selected work", itemListElement: studies.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: studyUrl(s), name: s.title })) });
-  const ldStudy = (s) => graph(ldWebsite(), ldPerson(), { "@type": "Article", "@id": `${studyUrl(s)}#article`, headline: s.title, alternativeHeadline: s.subtitle, description: s.description, abstract: s.lede, url: studyUrl(s), author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, datePublished: today, dateModified: today, inLanguage: SITE.lang, genre: s.type, keywords: s.tags.join(", "), about: s.layers.map((l) => ({ "@type": "Thing", name: l })), isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Work", "/#work"], [s.title, `/work/${s.slug}/`]]));
+  const ldStudy = (s) => graph(ldWebsite(), ldPerson(), { "@type": "Article", "@id": `${studyUrl(s)}#article`, headline: s.title, alternativeHeadline: s.subtitle, description: s.description, abstract: paras(s.lede).join(" "), url: studyUrl(s), author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, datePublished: today, dateModified: today, inLanguage: SITE.lang, genre: s.type, keywords: s.tags.join(", "), about: s.layers.map((l) => ({ "@type": "Thing", name: l })), isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Work", "/#work"], [s.title, `/work/${s.slug}/`]]));
   const ldSystem = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7: the design system behind this site", description: pagesMeta.system.description, url: `${SITE.url}/system/`, author: { "@id": PERSON_ID }, dateModified: today, proficiencyLevel: "Expert" }, crumbs([["Home", "/"], ["System", "/system/"]]));
   const ldChangelog = graph(ldWebsite(), ldPerson(), { "@type": "CollectionPage", "@id": `${SITE.url}/changelog/#page`, url: `${SITE.url}/changelog/`, name: "Changelog", description: pagesMeta.changelog.description, dateModified: CHANGELOG[0].date, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Changelog", "/changelog/"]]));
 

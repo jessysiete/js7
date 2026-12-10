@@ -3,11 +3,13 @@
 import { readFile, readdir, access } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pageIntegrity } from "./page-integrity.mjs";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const files = (await readdir(DIST, { recursive: true })).filter((f) => f.endsWith(".html"));
 let errors = 0;
 const fail = (f, m) => { errors++; console.error(`✗ ${f}: ${m}`); };
+
 for (const f of files) {
   const html = await readFile(join(DIST, f), "utf8");
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) fail(f, "expected exactly one <h1>");
@@ -22,6 +24,7 @@ for (const f of files) {
     try { await access(target); } catch { fail(f, `broken link ${href}`); }
   }
   for (const [, frag] of html.matchAll(/href="#([^"]+)"/g)) if (!ids.has(frag)) fail(f, `missing anchor #${frag}`);
+  pageIntegrity(html, (m) => fail(f, m));
   // Nav links that scroll within the same page (href "#frag" or "/#frag") must target a real
   // section on it — guards the scrollspy pointing the active dot at a section that isn't there.
   for (const [, href] of html.matchAll(/<a[^>]*class="menu-link"[^>]*href="(\/?#[^"]+)"/g)) {
@@ -33,6 +36,24 @@ for (const f of files) {
 // Nav styling + scrollspy wiring (asset-level, checked once).
 const css = await readFile(join(DIST, "assets/site.css"), "utf8");
 const js = await readFile(join(DIST, "assets/site.js"), "utf8");
+// site.js runs every interactive feature; a syntax error silently kills all of them. Parse it.
+{
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, ["--check", join(DIST, "assets/site.js")], { encoding: "utf8" });
+  if (r.status !== 0) fail("assets/site.js", `syntax error:\n${r.stderr.trim()}`);
+  if (!/function filterCommands/.test(js) || !/function pickActive/.test(js)) fail("assets/site.js", "inlined helper modules (nav-active, palette-filter) are missing");
+}
+// sitemap.xml and llms.txt must only list pages that exist.
+{
+  const { SITE } = await import("../content/site.mjs");
+  const exists = async (u) => { const path = u.replace(SITE.url, "").split("#")[0]; const t = path.endsWith("/") ? join(DIST, path, "index.html") : join(DIST, path); try { await access(t); return true; } catch { return false; } };
+  const sm = await readFile(join(DIST, "sitemap.xml"), "utf8");
+  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (!locs.length) fail("sitemap.xml", "no <loc> entries");
+  for (const u of locs) if (!(await exists(u))) fail("sitemap.xml", `lists a missing page: ${u}`);
+  const llmsTxt = await readFile(join(DIST, "llms.txt"), "utf8");
+  for (const [, u] of llmsTxt.matchAll(/\]\((https?:[^)\s]+|\/[^)\s]*)\)/g)) if ((u.startsWith("/") || u.startsWith(SITE.url)) && !(await exists(u.startsWith("/") ? SITE.url + u : u))) fail("llms.txt", `links a missing page: ${u}`);
+}
 // The hover pill must be gated behind @media (hover: hover): on touch a bare :hover sticks on
 // the last-tapped link and two items look selected at once (the double-pill regression).
 const hovers = (css.match(/\.menu-link:hover/g) || []).length;
@@ -41,6 +62,95 @@ if (!/@media \(hover: hover\)\s*\{\s*\.menu-link:hover/.test(css)) fail("assets/
 // The scrollspy line must derive from scroll-padding-top (where anchor jumps land); a fixed
 // offset drifts from it and reintroduces the off-by-one that lit the previous section.
 if (!/scrollPaddingTop/.test(js)) fail("assets/site.js", "scrollspy must measure scrollPaddingTop, not a hardcoded offset");
+
+// ── 3.5.0 home/work regressions (rendered output) ──
+const { SKILLS } = await import("../content/site.mjs");
+const home = await readFile(join(DIST, "index.html"), "utf8");
+const skills = home.match(/<section[^>]*id="skills"[\s\S]*?<\/section>/)?.[0];
+if (!skills) fail("index.html", "missing Skills & technical stack section (#skills)");
+else {
+  const rows = (skills.match(/class="skill-row"/g) || []).length;
+  if (rows !== SKILLS.length) fail("index.html", `#skills renders ${rows} rows, SKILLS has ${SKILLS.length}`);
+  if (!/<h2[^>]*id="skills-title"/.test(skills)) fail("index.html", "#skills needs an h2#skills-title (aria-labelledby target)");
+  // Skills sits immediately after Selected work.
+  if (!/id="work"[\s\S]*?<\/section>\s*(?:<!--[\s\S]*?-->\s*)?<section[^>]*id="skills"/.test(home)) fail("index.html", "#skills must directly follow the Selected work section");
+}
+if (/id="approach"|data-section="approach"/.test(home)) fail("index.html", "archived Layers/Approach band or nav item is back on the page");
+const workHead = home.match(/<section[^>]*id="work"[\s\S]*?<\/div>/)?.[0] || "";
+if (!/class="jump-link[^"]*"[^>]*href="\/?#skills"/.test(workHead)) fail("index.html", "Selected work head is missing the “Jump to skills” link to #skills");
+if (!/class="about-tagline">Product thinking with technical range\.</.test(home)) fail("index.html", "About tagline missing");
+// Card metrics: one dot per slide; no empty metric shells for studies without metrics.
+for (const [rot] of home.matchAll(/<div class="metric-rotator"[\s\S]*?<\/div>\s*<\/div>/g)) {
+  const slides = (rot.match(/data-metric-slide/g) || []).length, dots = (rot.match(/data-metric-dot/g) || []).length;
+  if (slides < 2 || slides !== dots) fail("index.html", `metric rotator has ${slides} slides and ${dots} dots`);
+}
+for (const f of files) {
+  const html = await readFile(join(DIST, f), "utf8");
+  if (/<ul class="readouts"[^>]*><\/ul>/.test(html)) fail(f, "empty Impact at a glance list (study without metrics should omit it)");
+  if (/<span class="readout">\s*<\/span>/.test(html)) fail(f, "empty readout value");
+}
+const llms = await readFile(join(DIST, "llms.txt"), "utf8");
+if (/Headline:\s*(undefined|null)?\s*(undefined|null)?\s*\./.test(llms)) fail("llms.txt", "blank Headline clause for a study without metrics");
+if (/source-of-truth/.test(llms)) fail("llms.txt", "still references the retired source-of-truth study");
+// Scanlines paint behind content (z-index < 0), never over text.
+const after = css.match(/body::after\s*\{([^}]*)\}/)?.[1] || "";
+const z = Number(after.match(/z-index:\s*(-?\d+)/)?.[1]);
+if (!(z < 0)) fail("assets/site.css", `body::after (scanlines) must sit behind content (z-index < 0), found ${after ? z : "no rule"}`);
+// Changelog: every entry's type maps to a known badge (no neutral fallback), and the legend lists
+// all four types, Feature included.
+const cl = await readFile(join(DIST, "changelog/index.html"), "utf8");
+if (/badge-neutral/.test(cl)) fail("changelog/index.html", "an entry has an unknown type (neutral badge)");
+const legend = cl.match(/<dl class="cl-legend"[\s\S]*?<\/dl>/)?.[0] || "";
+for (const label of ["Release", "Feature", "Improvement", "Fix"]) if (!new RegExp(`</span>${label}</span></dt><dd>[^<]+</dd>`).test(legend)) fail("changelog/index.html", `tag legend is missing the ${label} tag or its meaning`);
+// Command palette: a real, labelled close button in its title bar; rows can't force sideways
+// scrolling; phones get a near-full-height palette.
+if (!/<dialog class="palette[^"]*"[\s\S]*?<button type="button" class="window-close[^"]*" data-close-palette aria-label="Close command palette"/.test(home)) fail("index.html", "command palette is missing its labelled close button");
+if (!/\[data-close-palette\]/.test(js)) fail("assets/site.js", "close button isn't wired to close the palette");
+if (!/\.palette-list \{[^}]*overflow-x: hidden/.test(css) || !/\.palette-list li \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(css)) fail("assets/site.css", "palette rows must wrap/truncate (no horizontal scroll)");
+if (!/@media \(max-width: 600px\)\s*\{[^@]*\.palette \{[^}]*height: (8\d|9\d)dvh/.test(css)) fail("assets/site.css", "palette must fill most of the viewport height on phones");
+// Palette, phones: bottom-sheet look with no keyboard instructions, and no on-screen keyboard on open.
+const pal = home.match(/<dialog class="palette[\s\S]*?<\/dialog>/)?.[0] || "";
+if (!/class="palette-hint[^"]*">[\s\S]*?<span class="when-desk">[^<]*esc[^<]*<\/span><span class="when-touch">Tap an item to open<\/span>/.test(pal)) fail("index.html", "palette hint must swap keyboard keys for a touch hint on phones");
+if (!/@media \(max-width: 600px\)\s*\{[^@]*\.palette \.when-desk \{ display: none; \}/.test(css)) fail("assets/site.css", "keyboard-only palette text must be hidden on phones");
+if (!/\.palette-btn kbd \{ display: none; \}/.test(css)) fail("assets/site.css", "⌘K hint on the Run button must hide on phones");
+if (!/if \(touch\(\)\)[^;]*\.focus\([^)]*\); else input\.focus\(\)/.test(js)) fail("assets/site.js", "palette must not focus the search field (keyboard) on touch screens");
+if (!/<ul id="palette-list"[^>]*tabindex="-1"/.test(pal)) fail("index.html", "palette list must be focusable so touch opens can park focus there");
+if (!/cmd-group[\s\S]*cmd-go/.test(js) || !/\.cmd-group \{ display: block;/.test(css)) fail("assets/site.*", "phone palette rows need their group eyebrow and chevron");
+// Palette, desktop: hover moves the one highlight; rows use the pointing-hand cursor.
+if (!/addEventListener\("mousemove"[^\n]*select\(i\)/.test(js)) fail("assets/site.js", "hovering a palette row must highlight it");
+if (!/\.palette-list li \{[^}]*cursor: pointer/.test(css)) fail("assets/site.css", "palette rows must use the pointer cursor");
+// Changelog legend: badge + meaning pairs share one grid so both columns line up.
+if (!/\.cl-legend > div \{ display: contents; \}/.test(css)) fail("assets/site.css", "legend pairs must sit on the shared grid");
+// Related work + pager: each study page shows its `related:` studies in order (full titles) and
+// labels prev/next with `short:` (falling back to the title).
+{
+  const { frontmatter } = await import("../src/frontmatter.mjs");
+  const dir = fileURLToPath(new URL("../content/case-studies", import.meta.url));
+  const recs = (await Promise.all((await readdir(dir)).filter((x) => x.endsWith(".md")).map(async (x) => frontmatter(await readFile(join(dir, x), "utf8")).data))).sort((a, b) => a.order - b.order);
+  const decode = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  for (const [i, r] of recs.entries()) {
+    const f = `work/${r.slug}/index.html`;
+    const page = await readFile(join(DIST, f), "utf8");
+    const rel = page.match(/<section class="cs-section related"[\s\S]*?<\/section>/)?.[0] || "";
+    const shown = [...rel.matchAll(/href="\/work\/([^/]+)\/"/g)].map((m) => m[1]);
+    if (JSON.stringify(shown) !== JSON.stringify(r.related || [])) fail(f, `Related work shows [${shown}] but related: is [${r.related || []}]`);
+    if ((r.related || []).length && !/<h2 id="[^"]+-related-h">Related work<\/h2>/.test(rel)) fail(f, "Related work section is missing its heading");
+    const pager = page.match(/<nav class="pager"[\s\S]*?<\/nav>/)?.[0] || "";
+    const labels = [...pager.matchAll(/<span>([^<]+)<\/span><\/a>/g)].map((m) => decode(m[1]));
+    const prev = recs[(i - 1 + recs.length) % recs.length], next = recs[(i + 1) % recs.length];
+    const want = [prev.short || prev.title, next.short || next.title];
+    if (JSON.stringify(labels) !== JSON.stringify(want)) fail(f, `pager labels ${JSON.stringify(labels)}, want ${JSON.stringify(want)}`);
+  }
+}
+// Study rail: only the TOC is sticky; the context window scrolls with the page (it can be taller
+// than the viewport, which hid its bottom and the TOC). No nested scroll region in the rail.
+const asideRule = css.match(/\.study-aside \{([^}]*)\}/)?.[1] || "";
+if (/position:\s*sticky/.test(asideRule)) fail("assets/site.css", ".study-aside must not be sticky (the context window would be clipped on desktop)");
+if (/overflow(-y)?:\s*(auto|scroll)/.test(asideRule)) fail("assets/site.css", ".study-aside must not be a nested scroll region");
+if (!/\.study-aside \.toc \{[^}]*position:\s*sticky/.test(css)) fail("assets/site.css", "the study TOC (.study-aside .toc) must be sticky on desktop");
+if (!/@media \(max-width: 1000px\)\s*\{[^@]*\.study-aside \.toc \{ position: static; \}/.test(css)) fail("assets/site.css", "the study TOC must be static on single-column (≤1000px) layouts");
+// Mobile: hero CTAs stack full-width.
+if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: column; \}\s*\.hero \.cta-row > \.btn \{ width: 100%; \}/.test(css)) fail("assets/site.css", "hero CTAs must stack full-width under 600px");
 
 console.log(errors ? `check: ${errors} problem(s) in ${files.length} pages` : `check: ${files.length} pages ok`);
 process.exit(errors ? 1 : 0);

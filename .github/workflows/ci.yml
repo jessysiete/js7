@@ -16,3 +16,5 @@ jobs:
           node-version: 24
       - run: npm run build
       - run: npm test
+      - name: Single-file artifact builds and its links resolve
+        run: npm run test:artifact

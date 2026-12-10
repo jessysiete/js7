@@ -127,7 +127,7 @@
     views.forEach((v) => (v.hidden = v !== view));
     $$("[data-status-path]").forEach((o) => (o.textContent = view.dataset.path));
     $$(".menu-link").forEach((a) => a.removeAttribute("aria-current"));
-    const section = view.dataset.view === "system" ? "system" : view.dataset.view === "top" ? (["work", "approach", "about"].includes(hash) ? hash : null) : "work";
+    const section = view.dataset.view === "system" ? "system" : view.dataset.view === "top" ? (["work", "skills", "about"].includes(hash) ? hash : null) : "work";
     if (section) $(`.menu-link[data-section="${section}"]`)?.setAttribute("aria-current", "page");
     const h1 = $("h1", view);
     document.title = view.dataset.view === "top" ? "Jessica Mendez Portfolio" : `${h1?.textContent || ""} · Jessica Mendez`;
@@ -138,9 +138,9 @@
 
   /* ── scrollspy: active nav dot on the multipage home page ──
      In bundle mode show() sets aria-current; the deployed site is multipage, so the home
-     sections (work/approach/about) need a scrollspy to light their nav dot like System's. */
+     sections (work/skills/about) need a scrollspy to light their nav dot like System's. */
   if (!bundle) {
-    const spied = ["work", "approach", "about"]
+    const spied = ["work", "skills", "about"]
       .map((id) => ({ id, el: document.getElementById(id), link: $(`.menu-link[data-section="${id}"]`) }))
       .filter((s) => s.el && s.link);
     const menu = $(".menubar");
@@ -173,46 +173,60 @@
   const go = (u) => { if (bundle || u.startsWith("#")) location.hash = u.replace(/^.*#/, ""); else location.href = u; };
   let workIndex = [];
   try { workIndex = JSON.parse($("#work-index")?.textContent || "[]"); } catch {}
+  // group = the eyebrow shown on touch screens; hint = the path shown on desktop
   const commands = [
-    { label: "open ~ (home)", hint: "cd ~", run: () => go(href("top")) },
-    ...workIndex.map((w) => ({ label: `open ${w.title}`, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
-    { label: "open design system", hint: "~/system", run: () => go(href("system")) },
-    ...(bundle ? [] : [{ label: "open changelog", hint: "/changelog/", run: () => go("/changelog/") }]),
-    { label: "theme: dark", hint: "set theme", run: () => setTheme("dark") },
-    { label: "theme: light", hint: "set theme", run: () => setTheme("light") },
-    { label: "copy email address", hint: "jessica@jessysiete.com", run: () => copy("jessica@jessysiete.com", "Email copied") },
+    { group: "Navigate", label: "Home", hint: "~", run: () => go(href("top")) },
+    ...workIndex.map((w) => ({ group: "Work", label: w.title, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
+    { group: "Navigate", label: "Design system", hint: "~/system", run: () => go(href("system")) },
+    ...(bundle ? [] : [{ group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") }]),
+    { group: "Theme", label: "Dark theme", hint: "set theme", run: () => setTheme("dark") },
+    { group: "Theme", label: "Light theme", hint: "set theme", run: () => setTheme("light") },
+    { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copy("jessica@jessysiete.com", "Email copied") },
   ];
   let matches = commands, active = 0;
   const render = () => {
-    const q = input.value.trim().toLowerCase();
-    matches = commands.filter((c) => (c.label + " " + c.hint).toLowerCase().includes(q));
-    active = Math.min(active, Math.max(matches.length - 1, 0));
+    matches = filterCommands(commands, input.value);
+    active = clampActive(active, matches.length);
     list.replaceChildren(...matches.map((c, i) => {
       const li = document.createElement("li");
       li.id = `cmd-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(i === active));
-      const a = document.createElement("span"); a.textContent = c.label;
-      const b = document.createElement("span"); b.textContent = c.hint;
-      li.append(a, b);
+      const part = (cls, text, hidden) => { const el = document.createElement("span"); el.className = cls; el.textContent = text; if (hidden) el.setAttribute("aria-hidden", "true"); return el; };
+      li.append(part("cmd-group", c.group), part("cmd-label", c.label), part("cmd-hint", c.hint), part("cmd-go", "›", true));
       li.addEventListener("click", () => run(i));
+      // hover moves the selection, so the mouse and the arrow keys share one highlight
+      li.addEventListener("mousemove", () => { if (active !== i) select(i); });
       return li;
     }));
     if (!matches.length) { const li = document.createElement("li"); li.textContent = "command not found"; list.append(li); }
     input.setAttribute("aria-activedescendant", matches.length ? `cmd-${active}` : "");
     $(`#cmd-${active}`, list)?.scrollIntoView({ block: "nearest" });
   };
+  const select = (i) => {
+    active = i;
+    $$("[role=option]", list).forEach((li, j) => li.setAttribute("aria-selected", String(j === i)));
+    input.setAttribute("aria-activedescendant", `cmd-${i}`);
+  };
+  // touch screens: don't summon the on-screen keyboard until the search field is tapped
+  const touch = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
   const run = (i) => { const c = matches[i]; dlg.close(); c?.run(); };
-  const open = () => { if (!dlg || dlg.open) return; input.value = ""; active = 0; render(); dlg.showModal(); input.focus(); };
+  const open = () => { if (!dlg || dlg.open) return; input.value = ""; active = 0; render(); dlg.showModal(); if (touch()) dlg.querySelector(".palette-list")?.focus({ preventScroll: true }); else input.focus(); };
   if (dlg) {
     $$("[data-open-palette]").forEach((b) => b.addEventListener("click", open));
     input.addEventListener("input", () => { active = 0; render(); });
     input.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown") { active = (active + 1) % Math.max(matches.length, 1); render(); e.preventDefault(); }
-      else if (e.key === "ArrowUp") { active = (active - 1 + matches.length) % Math.max(matches.length, 1); render(); e.preventDefault(); }
+      if (e.key === "ArrowDown") { active = stepActive(active, 1, matches.length); render(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { active = stepActive(active, -1, matches.length); render(); e.preventDefault(); }
       else if (e.key === "Enter") { e.preventDefault(); run(active); }
     });
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    $$("[data-close-palette]", dlg).forEach((b) => b.addEventListener("click", () => dlg.close()));
+    // phones: swipe the sheet's header down to dismiss it
+    const head = $(".palette-head", dlg);
+    let y0 = null;
+    head?.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+    head?.addEventListener("touchend", (e) => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60) dlg.close(); y0 = null; });
     document.addEventListener("keydown", (e) => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); open(); }

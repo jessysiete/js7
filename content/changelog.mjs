@@ -7,15 +7,30 @@
 // of this, and build.mjs refuses to build if the three ever disagree — so the
 // version in the footer always matches the top of the changelog.
 //
-// Newest first. `type` drives the badge: new-release | improvement | fix.
-// Write `summary` for a visitor, not a developer: say what changed and why it
+// Newest first. `type` drives the badge: new-release | feature | improvement | fix
+// (see dev-resources/CHANGELOG-GUIDE.md for which to use).
+// `summary` is a string, or an array of strings for several paragraphs (use one per
+// theme when an entry gets long). Write it for a visitor, not a developer: say what changed and why it
 // matters, no jargon, no implementation detail.
 
 export const CHANGELOG = [
   {
+    version: "3.5.0",
+    date: "2026-12-10",
+    type: "feature",
+    tag: "Home",
+    title: "Skills at a glance, two rewritten case studies, easier reading",
+    summary: [
+      "A new Skills & technical stack section right after the work lists the practices and tools behind it, from product delivery to AI, engineering, data and UX. A “Jump to skills” link next to Selected work takes you straight there.",
+      "Inbox Insight has been restructured into four clear steps, and the second case study is new: Zero to One, about building a wholesale sales platform from scratch along with the AI-assisted operations behind it. It replaces The Single Source of Truth. Each case study now ends with links to related work, and the previous/next links use shorter names.",
+      "Paragraphs are crisper on the dark theme, the About section opens with a one-line summary, the main buttons on phones are full-width and easier to tap, and this page now links to the technical log on GitHub.",
+      "The ⌘K command palette has plainer names, highlights what you hover, never scrolls sideways and has a close button. On phones it opens as a tall bottom sheet with no keyboard instructions, and the keyboard only appears when you tap the search box.",
+    ],
+  },
+  {
     version: "3.4.0",
     date: "2026-12-08",
-    type: "improvement",
+    type: "feature",
     tag: "Site",
     title: "See what's new, right here",
     summary:

@@ -6,7 +6,7 @@ export const SITE = {
   url: "https://jessysiete.com", // canonical origin; override with SITE_URL=… npm run build
   name: "Jessica Mendez",
   handle: "jessysiete",
-  version: "3.4.0",
+  version: "3.5.0",
   lang: "en",
   title: "Jessica Mendez · Technical Product Manager",
   jobTitle: "Technical Product Manager",
@@ -53,6 +53,16 @@ export const LAYERS = [
   { id: "Product", line: "Designing user-centered solutions to complex business problems." },
   { id: "Systems", line: "Building the processes and technical architecture that make delivery scale." },
   { id: "Intelligence", line: "Using automation, data and AI to improve how products and teams operate." },
+];
+
+// Skills & technical stack: the home band after Selected work (replaced the
+// archived Layers band, see archive/components/layers-section.mjs).
+export const SKILLS = [
+  { title: "Product delivery", line: "From ambiguity to an engineering-ready plan.", items: ["Product roadmaps", "Requirements engineering", "PRDs", "Backlog prioritization", "UAT", "Release management"] },
+  { title: "AI & automation", line: "Purpose-built systems with a human in the loop.", items: ["Custom AI agents", "Prompt engineering", "MCP", "n8n", "Jira automation", "Workflow orchestration"] },
+  { title: "Engineering", line: "Enough depth to collaborate in the implementation.", items: ["TypeScript", "JavaScript", "Python", "SQL", "React", "Node.js", "REST APIs", "Git"] },
+  { title: "Data & platforms", line: "The tools used to make work visible and measurable.", items: ["PostgreSQL", "MongoDB", "Power BI", "Tableau", "Metabase", "Datadog", "JQL", "Jira / JSM"] },
+  { title: "UX & prototyping", line: "Ideas made testable before they become expensive.", items: ["Figma", "Wireframing", "Interactive prototypes", "Component libraries", "User research", "Iterative design"] },
 ];
 
 // Role lenses: curated views over the same entries (portfolio_strategy.md).

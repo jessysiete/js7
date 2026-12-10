@@ -14,11 +14,13 @@ pipeline. It never ships to `dist/`. Treat it as a cold shelf, not a module.
 | `components/hero-window.mjs` | 2026-12-07 | The `~/work — top` terminal window from the home hero (layer meters, role-lens filter chips, and the `proc-table` of case studies). | Hidden from the frontend. The **Selected work** grid now sits where it used to be. |
 | `components/outcomes-section.mjs` | 2026-12-07 | The "Outcomes, stated plainly" home band (readout cards per headline metric). | Hidden from the frontend. Its disclosure note was moved to the foot of **Selected work**. |
 | `components/boardroom-style.md` | 2026-12-07 | The **Boardroom** register as a frontend style option (the register switch, default, and palette entries). | Removed from the live site, which now runs Nightshift-only (dark default). Boardroom tokens stay in the design system and are previewed at `/system`; this notes how to re-enable it on the frontend. |
+| `components/layers-section.mjs` | 2026-12-10 | The "Product. Systems. Intelligence." home band (`#approach`): section head, layer meters, and one window card per layer listing its studies. | Replaced in the same slot by **Skills & technical stack** (`#skills`, data in `SKILLS` in `content/site.mjs`). Nav item "Approach" became "Skills". |
 
 > **Note — partially re-homed.** Two pieces of the hero-window were later restored
 > elsewhere rather than left archived, so don't re-add them when restoring:
 > the **role-lens filter chips** now sit above the Selected work grid, and the
-> **layer meters** moved into the Approach section. Only the terminal shell,
+> **layer meters** moved into the Approach section (itself archived 2026-12-10 as
+> `layers-section.mjs`, so they are archived again there). Only the terminal shell,
 > the boot-typing line, and the `proc-table` are unique to the archive. The
 > command palette's per-study "open …" entries are now fed by a generated
 > `#work-index` JSON island (emitted in `build.mjs`), not the `proc-table`.
@@ -38,3 +40,19 @@ pipeline. It never ships to `dist/`. Treat it as a cold shelf, not a module.
    - The command palette no longer depends on this window: its per-study
      `open …` entries are built from the `#work-index` JSON island (see the
      note above), so restoring the terminal is not needed for those commands.
+
+## Restoring the Layers section
+
+1. Paste `layersSection()` from `components/layers-section.mjs` into
+   `build.mjs`, re-add `LAYERS` to the import from `./content/site.mjs`, and call
+   `${layersSection({ studies, chromeBar, esc, L, LAYERS })}` in `homeView()`
+   where the `archived 2026-12-10` HTML comment marks it.
+2. Put the nav item back (`item("approach", "Approach", L.anchor("home", "approach"))`
+   in the menubar) and add `"approach"` back to the two section-id lists in
+   `src/site.js` (bundle `show()` and the scrollspy `spied` array).
+3. Update the Home line in the `llms.txt` template in `build.mjs`.
+4. Nothing else is needed: `LAYERS` still lives in `content/site.mjs`, and the
+   CSS (`.layers`, `.layer`, `.layer-work`, `.meters`, `.approach .meters`) is
+   still in `src/site.css`.
+
+See `dev-resources/ARCHIVING.md` (local only) for the general archiving process.

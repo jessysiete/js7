@@ -284,7 +284,7 @@ _All required pairs meet their floor._
 - **Glass** depends on what is behind it. The matrix composites it over the page ground and the three blooms. A window placed over an image or a saturated block would need its own check. Glass turns opaque under `prefers-reduced-transparency`, `prefers-contrast: more`, and without `backdrop-filter` support.
 - **Gradient lettering** (Boardroom's hero name and readouts) is only used at ≥36px, so the floor is 3:1. Both stops pass on the ground, on windows and on every bloom. In `forced-colors` it falls back to `CanvasText`.
 - **Boardroom window rims** are decorative white edges and aren't held to 3:1. Every interactive boundary (inputs, chips, buttons, the Dark/Light switch) uses `border`, which is.
-- **Scanlines** add a 1px stripe every 3px at very low opacity, in dark Nightshift only. They're removed under `prefers-contrast: more`, in Boardroom and in print.
+- **Scanlines** add a 1px stripe every 3px at very low opacity, in dark Nightshift only. They paint **behind** content (page ground only), never over text, so every glyph keeps one solid, measurable color. They're removed under `prefers-contrast: more`, in Boardroom and in print.
 - **VT323 readouts** render optically small for their size. They are always ≥40px and always paired with a full-size text label.
 
 ## Commitments

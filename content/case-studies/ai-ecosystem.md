@@ -9,7 +9,7 @@ layers: ["Intelligence", "Systems"]
 lenses: ["ai-pm", "tpm"]
 tags: ["Applied AI", "Agents", "MCP", "Automation", "Governance"]
 description: A catalog of narrow, evaluable AI agents for product operations, built on a structured-work foundation, with a human approval gate on anything consequential.
-lede: A living system of focused AI agents that support product operations end to end (release documentation, knowledge upkeep, meeting prep and backlog analysis), built on the structured-work foundation from The Single Source of Truth. The point is leverage, not novelty. Every agent has a narrow job, and a person approves anything that ships.
+lede: A living system of focused AI agents that support product operations end to end (release documentation, knowledge upkeep, meeting prep and backlog analysis), built on the structured-work foundation from Zero to One. The point is leverage, not novelty. Every agent has a narrow job, and a person approves anything that ships.
 status: finalizing
 headline_metric: "9"
 headline_label: agents in the catalog, each with one narrow job

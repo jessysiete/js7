@@ -1,9 +1,78 @@
 # Changelog
 
-Semver; types follow the site framework (`new-release` = MAJOR/MINOR `.0`, `improvement` = MINOR, `fix` = PATCH).
+Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
-## 3.4.0 · 2026-12-08 · improvement
+## 3.5.0 · 2026-12-10 · feature
+
+**Home: Skills & technical stack replaces the Layers band; case studies 01 and 02 rewritten; flexible metrics; readability and mobile polish.**
+
+### Home
+
+- **Skills & technical stack band (`#skills`).** Five numbered capability rows (Product delivery, AI & automation, Engineering, Data & platforms, UX & prototyping), each with a one-line summary and keyword tags, rendered from `SKILLS` in `content/site.mjs`. It sits in the slot right after Selected work. Rows go from three columns (number · heading · tags) to two under 860px, with tags wrapping under the heading.
+- **Layers band archived.** "Product. Systems. Intelligence." (`#approach`, with the layer meters and per-layer study cards) moved to `archive/components/layers-section.mjs`, with a restore checklist in `archive/README.md`. `LAYERS` stays in `content/site.mjs` (it still feeds study `layers:` and Article JSON-LD) but is no longer imported by `build.mjs`; `.layers` / `.meters` CSS stays in `src/site.css`.
+- **Nav: Approach → Skills.** Menubar item, the bundle `show()` section ids and the scrollspy `spied` list in `src/site.js` now use `skills`. The `llms.txt` Home line was updated to match.
+- **"Jump to skills ↓" link** in the Selected work section head (`.section-head-link`, `.jump-link`): right-aligned on desktop, under the subtitle on mobile.
+- **About tagline:** "Product thinking with technical range." added under the About heading (`.about-tagline`, display face at h1 size).
+- **Mobile hero CTAs:** under 600px, "See the work" and "Copy email" stack and stretch to full width for larger tap targets.
+- **Scanlines no longer cross text.** The Nightshift CRT overlay (`body::after`) moved from `z-index: 100` (above everything) to `-1` (above the grid backdrop, below content). Body text was already a solid `--color-text-secondary` at 9.5:1, but the 24% black stripe every 3px dropped a third of each glyph's pixel rows to ~5.5:1 and made paragraphs look gradient-filled. `design-system/Accessibility.md` updated.
+
+### Work
+
+- **Related work and short pager labels.** Each study now renders its `related:` slugs as a "Related work" block of cards (type, full title, description, in listed order) above the prev/next pager, and `/work/<slug>.md` gains a Related work list. Prev/next links use the neighbour's `short:` name, falling back to the title. Both fields had been in the frontmatter since 3.1.0 without being rendered. The schema now rejects unknown or self-referencing `related` slugs and `short` over 40 characters; `check.mjs` verifies each page's Related work matches its frontmatter and the pager labels. New `dev-resources/ARTIFACT.md` documents the single-file build.
+- **Case study 01, Inbox Insight (`inbox-insight`), restructured.** The context block was split into separate `role`, `environment`, `stakeholders`, `engineering-team`, `responsibilities` and `case-study-scope` fields. Key decisions were reorganized into four numbered steps (centralizing stakeholder demand, a common language for work, connecting intake to engineering, AI-assisted requirements engineering). The technical deep dive was rewritten around the stakeholder-to-engineering information journey, deterministic automation vs. AI-assisted synthesis, and requirements transformation. The card now rotates two headline metrics (`+47%` throughput and `60→95%` first-attempt delivery success).
+- **Case study 02 replaced: `source-of-truth` → `zero-to-one`.** "The Single Source of Truth" (`content/case-studies/source-of-truth.md`) was removed and replaced by "0 → 1: Building a Product and Its AI-Augmented Product Operations Ecosystem" (`zero-to-one.md`, short name "Zero to One, Building a Product"). It covers the greenfield build of an internal national B2B wholesale sales platform, with its own context, scope and disclosure statement. **The route moved from `/work/source-of-truth/` to `/work/zero-to-one/`**; the old address intentionally falls through to the custom 404 page (no redirect).
+- **Cross-links updated** to the new slug: the Built in public paragraph on the home page, the AI ecosystem study's intro and `related:` list. `global-marketing`'s `related:` no longer lists `source-of-truth`.
+- **Flexible metrics.** New `studyMetrics()` in `build.mjs` normalizes each study's metrics and drops blank entries. Cards take a new `headline_metrics:` list of any length (0 → no card metric, 1 → static, 2+ → auto-rotating with one dot per metric); the legacy `headline_metric` / `_alt` pairs still work. The study page's Impact at a glance row, the `## Impact` section of the `.md` twin and the `llms.txt` "Headline:" clause are omitted when a study has no metrics. The empty metric placeholders were removed from `zero-to-one.md`.
+
+- **AI ecosystem lede** now credits the structured-work foundation to Zero to One instead of the retired Single Source of Truth.
+
+- **Study context rail no longer clips on desktop.** The whole left rail (context window + "on this page" TOC) was `position: sticky`, so a context window taller than the viewport hid its own bottom and the TOC until the end of the article. Now the context window scrolls with the page and only the TOC pins under the sticky chrome (`.study-aside` stretches to the row height with `align-content: start`; `.study-aside .toc` is sticky above 1000px, static below). A nested scroll region was considered and rejected (keyboard focusability, scroll trapping, hidden content).
+
+### Command palette
+
+- **Never scrolls sideways.** Rows are a two-column grid (`minmax(0, 1fr) auto`): long labels wrap, hints truncate with an ellipsis (max 16rem), and the list is `overflow-x: hidden` with `overscroll-behavior: contain`. Under 600px the hint drops under its label.
+- **Close button.** The decorative `[_] [▢] [x]` glyphs in the palette title bar are replaced by a real `[x]` button (`.window-close`, `aria-label="Close command palette"`, 44px tap target). Clicking outside and Esc still close it.
+- **Plain command names with hover highlight.** Rows now read Home / case-study title / Design system / Changelog / Dark theme / Light theme / Copy email address (placeholder "Search pages and projects…"), each tagged with a group (Navigate, Work, Theme, Contact). On desktop, hovering a row moves the single selection highlight (`mousemove` → `select(i)`, no re-render) and rows use the pointing-hand cursor.
+- **Phones get a bottom sheet.** Under 600px the palette is an 88dvh sheet anchored to the bottom (rounded top, grab handle, swipe the header down to dismiss, slide-in unless reduced motion): "Go somewhere" title with a round ✕ close, boxed search field, rows with a group eyebrow + title + pink chevron and dividers, footer "Tap an item to open". Keyboard instructions (↑↓/enter/esc, the Run button's ⌘K) are hidden on phones.
+- **No surprise keyboard on touch.** On touch screens (`hover: none` and `pointer: coarse`) opening the palette parks focus on the list (`tabindex="-1"`) instead of the search field, so the on-screen keyboard only appears when the search field is tapped.
+
+### Tests
+
+- **New `tools/content-test.mjs`** (in `npm test`): `studyMetrics()` unit cases (blanks dropped, list vs. legacy pairs, any length, YAML list parsing); every real study parses with the build's own parser, has no blank metric keys, and has well-formed metrics; `zero-to-one` stays metric-free and `inbox-insight` keeps two rotating headlines; every `related:` slug and bare-slug body link resolves, and no study mentions the retired Single Source of Truth; `SKILLS` is well-formed; `build.mjs` imports nothing from `archive/`, no longer imports `LAYERS`, and the nav/scrollspy use `skills`, not `approach`.
+- **Maintenance guards.**
+  - Case-study frontmatter schema (`src/study-schema.mjs`), enforced by both `build.mjs` (fails fast with a readable list of problems) and `content-test`:
+    - required fields and their shapes;
+    - lens ids from `LENSES`, and the status vocabulary;
+    - unique slugs and unique `order` values;
+    - the validator is itself tested against deliberately broken inputs.
+  - The palette's filtering and arrow-key logic moved to `src/palette-filter.mjs` (inlined into `site.js` like `nav-active.mjs`), with unit tests in the new `tools/palette-test.mjs`. Palette search now also matches the group name.
+  - `package.json` `version` (was stuck at 3.1.0) synced to 3.5.0, and `changelog-test` now asserts it.
+  - New `tools/page-integrity.mjs`, run on every built page:
+    - ids are unique;
+    - `aria-labelledby`, `aria-describedby`, `aria-controls` and `for` targets exist;
+    - no leaked `undefined`, `NaN` or `[object Object]`;
+    - every `target="_blank"` link has `rel="noopener"`.
+  - `check.mjs` also:
+    - parses `dist/assets/site.js` with `node --check`;
+    - confirms the inlined helpers are present;
+    - verifies every URL in `sitemap.xml` and every internal link in `llms.txt` exists.
+  - New `npm run test:artifact` (also in CI) builds the single-file artifact and runs `tools/artifact-check.mjs`:
+    - one view per page;
+    - every `#hash` link lands;
+    - no server-only `/…` links;
+    - the shared integrity rules;
+    - the inlined script parses.
+- **`tools/check.mjs` post-build checks:** `#skills` renders one row per `SKILLS` group and directly follows Selected work; no `#approach` band or nav item; the "Jump to skills" link and the About tagline are present; every metric rotator has 2+ slides and one dot per slide; no empty Impact at a glance list or readout; no blank `Headline:` clause or `source-of-truth` in `llms.txt`; scanlines (`body::after`) have a negative z-index; hero CTAs stack full-width under 600px; the study rail isn't sticky or a scroll region, and only its TOC sticks (desktop only); the changelog legend lists every tag with its meaning; the palette has a labelled, wired close button, can't scroll sideways, and fills the screen height on phones; phone palette hides keyboard instructions, shows group eyebrows and chevrons, and doesn't focus the search field on touch; hover moves the desktop highlight; legend pairs share one grid.
+- **Refactor for testability:** the frontmatter/YAML parser moved to `src/frontmatter.mjs` and metric normalization to `src/study-metrics.mjs`, both imported by `build.mjs` and the tests, so tests read content exactly as the build does.
+
+### Changelog
+
+- **New `feature` type (Feature badge).** For brand-new capabilities (sections, pages, components); `improvement` now means something existing made better and `new-release` is reserved for launches/redesigns (MAJOR). Pink `.badge-accent` tone (`--color-secondary-text`, already contrast-checked at 4.5:1). The `/changelog/` tag legend is now generated from `CL_TYPE` in `build.mjs`, so it can't drift from the badges. 3.4.0 and 3.5.0 retagged as `feature` in both logs. `tools/changelog-test.mjs` accepts the new type; `tools/check.mjs` asserts no entry falls back to a neutral badge and the legend lists all four types.
+- **Tag legend reformatted.** The run-on "Tags: … a launch · … a change · …" sentence is now a `<dl class="cl-legend">` on one shared grid (badge column + meaning column, `display: contents` pairs) so badges and meanings line up: one pair per row on phones, two from 600px, all four on one line from 1000px. The GitHub `CHANGELOG.md ↗` link sits on its own line and no longer wraps its arrow. The page lede now lists features too.
+- The "developer-facing log" note on `/changelog/` now links to `CHANGELOG.md` on GitHub (new tab, `rel="noopener noreferrer"`).
+
+## 3.4.0 · 2026-12-08 · feature
 
 **User-facing changelog at `/changelog/`, mirrored from the dev log.**
 
