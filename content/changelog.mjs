@@ -52,7 +52,7 @@ export const CHANGELOG = [
     tag: "Contact",
     title: "LinkedIn, and a clearer footer",
     summary:
-      "Added a LinkedIn link so it's easier to get in touch, turned on lightweight analytics to see which work people find useful, and relabeled the footer date to “updated” so it's clear what it means.",
+      "Added a LinkedIn link so it's easier to get in touch, turned on lightweight analytics to see which work people find useful, relabeled the footer date to “updated” so it's clear what it means, and made links to other sites in the case studies open in a new tab, marked with a small arrow.",
   },
   {
     version: "3.2.1",
