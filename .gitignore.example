@@ -13,6 +13,9 @@ node_modules/
 .env
 .env.*
 
+# agent prompts and per-project working files (local only, never public)
+project-agents/
+
 # editor, assistant and OS files
 .claude/
 **/.claude/
