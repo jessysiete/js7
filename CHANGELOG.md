@@ -94,6 +94,7 @@ Semver; types follow the site framework (`new-release` = MAJOR, a launch or rede
 - **Google Analytics** tag added to measure site events and performance.
 - **LinkedIn profile** added to the contact section.
 - **Footer timestamp relabelled** from "built" to "updated" — it reflects when the content was last changed rather than an opaque build moment.
+- **External links in case studies** (`inline()` in `build.mjs`) open in a new tab with `rel="noopener noreferrer"`, a `↗` marker (`aria-hidden`) and screen-reader text "(opens in a new tab)". Links with a scheme other than `http(s):`, `mailto:` or `tel:` (e.g. `javascript:`, `data:`) render as plain text. The study context panel's `tools` row now accepts links. Shipped in `fbf28b6`; backfilled into this entry on 2026-12-15.
 
 ## 3.2.1 · 2026-12-07 · fix
 
