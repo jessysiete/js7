@@ -13,6 +13,9 @@ node_modules/
 .env
 .env.*
 
+# dev-only notes and flags (local only, never public)
+dev-resources/
+
 # agent prompts and per-project working files (local only, never public)
 project-agents/
 
