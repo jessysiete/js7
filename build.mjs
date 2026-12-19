@@ -803,6 +803,10 @@ async function main() {
   }
 
   const { css: tokensCss, tokens } = await buildTokens();
+  const tokensVersion = tokens.$extensions?.["com.jessysiete"]?.version;
+  if (tokensVersion !== SITE.version) {
+    throw new Error(`Version mismatch — SITE.version=${SITE.version}, design-system/tokens.json=${tokensVersion}. The design-system version is bumped with the site (see tools/changelog-test.mjs).`);
+  }
   setRegisters(tokens);
   const { execFileSync } = await import("node:child_process");
   const contrastMd = execFileSync(process.execPath, [p("tools/contrast.mjs")], { encoding: "utf8" });
