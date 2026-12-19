@@ -9,6 +9,7 @@
 //   5. entries are ordered newest-first (strictly descending semver)
 //   6. package.json "version" matches too (npm tooling and anything reading it)
 //   7. design-system/tokens.json version matches (bumped with the site; Jessica, 2026-12-19)
+//   8. package-lock.json "version" (root and packages[""]) matches package.json (JS7-1204)
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { SITE } from "../content/site.mjs";
@@ -30,6 +31,12 @@ const mdEntries = [...mdRaw.matchAll(/^##\s+(\d+\.\d+\.\d+)\s+·\s+(\d{4}-\d{2}-
 // 6: package.json agrees (it drifted to 3.1.0 while the site reached 3.5.0).
 const pkg = JSON.parse(await readFile(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"));
 ok("package.json version matches SITE.version", pkg.version === SITE.version, `package.json=${pkg.version}, SITE.version=${SITE.version}`);
+
+// 8: package-lock.json agrees with package.json in both version fields, so a
+// fresh clone's `npm install` doesn't rewrite a tracked file (JS7-1204).
+const lock = JSON.parse(await readFile(fileURLToPath(new URL("../package-lock.json", import.meta.url)), "utf8"));
+ok("package-lock.json version matches package.json", lock.version === pkg.version, `package-lock.json=${lock.version}, package.json=${pkg.version}`);
+ok("package-lock.json packages[\"\"].version matches package.json", lock.packages?.[""]?.version === pkg.version, `package-lock.json packages[""]=${lock.packages?.[""]?.version}, package.json=${pkg.version}`);
 
 // 7: the design-system version is bumped with the site version.
 const tokens = JSON.parse(await readFile(fileURLToPath(new URL("../design-system/tokens.json", import.meta.url)), "utf8"));
