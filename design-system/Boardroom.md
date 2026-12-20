@@ -1,6 +1,6 @@
 # Boardroom
 
-> **Status: in progress.** Boardroom is an active build. The live site renders the Nightshift register only; Boardroom's tokens, specimens and component cards remain documented and previewable at `/system` and `/system/kit` while the library is finalized. See `archive/components/boardroom-style.md` for how it was removed from the frontend and how to re-enable it.
+> **Status: retired.** Boardroom left the site in 3.2.0. The live site renders the Nightshift register only; Boardroom's tokens, specimens and component cards stay documented and previewable at `/system` and `/system/kit` for reference until a second register, now planned, takes its place. See `archive/components/boardroom-style.md` for how it was removed from the frontend and how to re-enable it.
 
 Boardroom is the second register. It is selected with `data-style="boardroom"` on `<html>` or any element. It only overrides tokens and adds no markup.
 

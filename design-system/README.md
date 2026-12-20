@@ -13,7 +13,7 @@ One token set drives **two registers**, and each register ships a **light and a 
 | Register | Who uses it, and when | Light theme | Dark theme |
 |---|---|---|---|
 | **`nightshift`** (live) | The after-hours terminal, 2 a.m. in the server room. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
-| **`boardroom`** (in progress) | The glossy executive suite Corporate Barbie built, maintains and works in every day, 9 a.m. in the glass corner office. | **Pearl blush under a holographic mesh**: frosted glass, chrome tabs, Power Pink and lilac. | **After hours in the penthouse**: plum, smoked glass, hot pink and pale lilac. |
+| **`boardroom`** (retired) | The glossy executive suite Corporate Barbie built, maintains and works in every day, 9 a.m. in the glass corner office. | **Pearl blush under a holographic mesh**: frosted glass, chrome tabs, Power Pink and lilac. | **After hours in the penthouse**: plum, smoked glass, hot pink and pale lilac. |
 
 The two registers differ in **material, shape, type and motion**, not just colour:
 
@@ -28,7 +28,7 @@ The two registers differ in **material, shape, type and motion**, not just colou
 
 Full specs: [`Nightshift.md`](Nightshift.md) and [`Boardroom.md`](Boardroom.md).
 
-> **Frontend status:** the live portfolio renders **Nightshift** only (dark by default). **Boardroom** is an active build in progress — kept here and previewed at `/system` and `/system/kit`, but not enabled on the site. See `../archive/components/boardroom-style.md` for how it was removed from the frontend and how to re-enable it.
+> **Frontend status:** the live portfolio renders **Nightshift** only (dark by default). **Boardroom** is retired: it left the site in 3.2.0 and is kept here and previewed at `/system` and `/system/kit` for reference. A second register is planned. See `../archive/components/boardroom-style.md` for how it was removed from the frontend and how to re-enable it.
 
 ## Principles
 

@@ -3,7 +3,7 @@
 The **Boardroom** register was removed from the live portfolio. The site now runs
 on **Nightshift only, dark by default**. Boardroom was *not* deleted: its tokens
 stay in `design-system/tokens.json`, and it is still documented and previewed at
-`/system` and `/system/kit`, flagged as an active build in progress.
+`/system` and `/system/kit`, where it is now labelled retired and kept for reference.
 
 This file records what was unwired so it can be put back.
 
@@ -23,9 +23,13 @@ This file records what was unwired so it can be put back.
   `Live`, Boardroom `WIP`.
 - **System/kit pages:** unchanged in structure — both registers' specimens, the
   comparison table, colour roles and all four theme previews remain. Only copy
-  was added noting Nightshift is live and Boardroom is in progress.
+  was added about each register's status. Since 2026-12-19 it says Nightshift
+  is live and Boardroom is retired and kept for reference.
 
 ## How to re-enable Boardroom on the frontend
+
+Boardroom is retired, and a second register is planned in its place. These
+steps are kept for reference, not as a plan.
 
 Boardroom's tokens never left `tokens.json`, so there is nothing to restore
 there — `[data-style="boardroom"]` still resolves. To bring it back to the site:
