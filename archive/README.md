@@ -41,6 +41,23 @@ pipeline. It never ships to `dist/`. Treat it as a cold shelf, not a module.
      `open …` entries are built from the `#work-index` JSON island (see the
      note above), so restoring the terminal is not needed for those commands.
 
+## Restoring the Outcomes band
+
+1. Paste `outcomesSection()` from `components/outcomes-section.mjs` into
+   `build.mjs` and call `${outcomesSection({ L })}` in `homeView()` between the
+   Selected work band (`#work`) and the Skills band (`#skills`). It used to sit
+   between Selected work and Approach, and Skills replaced Approach in that slot.
+2. Rebuild its `outcomes` list from each study's `metrics:` frontmatter in
+   `content/case-studies/*.md` instead of using the frozen copy. The copy
+   predates later content changes, and some of its `source:` links point at a
+   study slug that no longer exists.
+3. Keep one disclosure note. The band carries its own copy of "Figures are
+   approximate…", and the same note now sits at the foot of Selected work.
+4. Nothing else is needed: the CSS (`.readouts`, `.readout-card`,
+   `.readout-label`) is still in `src/site.css`, shared with each study's
+   "Impact at a glance" grid. The band has no `id` or nav item, so `src/site.js`
+   doesn't change.
+
 ## Restoring the Layers section
 
 1. Paste `layersSection()` from `components/layers-section.mjs` into
