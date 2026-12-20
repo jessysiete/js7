@@ -502,7 +502,7 @@ function systemView(L, tokens, contrastMd) {
   <div class="band"><div class="page">
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
     <p class="lead">One token set, two registers, each with a light and a dark theme. <strong>Nightshift</strong> is the after-hours terminal: phosphor green and Hot Wire pink on tube black, pink LCD plastic by day, windows with title bars, mono labels and a status line. <strong>Boardroom</strong> is the glossy executive suite: frosted glass over a holographic mesh, chrome title tabs, pill controls and chrome numerals. Every component reads roles, never raw values, so a register can be applied to the whole page or to one panel.</p>
-    <p class="note"><strong>Nightshift is live</strong> — the portfolio currently renders the Nightshift register, dark by default. <strong>Boardroom is an active build in progress:</strong> its tokens, specimens and component cards are shown here for reference while the library is finalized, and it is not yet enabled on the site.</p>
+    <p class="note"><strong>Nightshift is live</strong> — the portfolio currently renders the Nightshift register, dark by default. <strong>Boardroom is retired:</strong> it left the site in 3.2.0. Its tokens, specimens and component cards stay here for reference until a second register, now planned, takes its place.</p>
     <div class="specimens">${specimen(v1, label(v1))}${specimen(v2, label(v2))}</div>
     ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in all four themes <span aria-hidden="true">→</span></a></p>` : ""}
   </div></div>
@@ -668,7 +668,7 @@ function kitView(L, kit) {
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li>`)}
   <div class="band"><div class="page">
     <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
-    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in all four themes; each card's contract is underneath it. The site ships the Nightshift themes; Boardroom is an in-progress register, previewable here while its library is finalized.</p>
+    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in all four themes; each card's contract is underneath it. The site ships the Nightshift themes; Boardroom, a retired register, stays previewable here for reference.</p>
     <div class="seg" role="group" aria-label="Preview theme">${KIT_THEMES.map(([id, label], i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
   </div></div>
   ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
