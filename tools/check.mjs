@@ -161,6 +161,21 @@ if (!/\.cl-legend > div \{ display: contents; \}/.test(css)) fail("assets/site.c
     if (JSON.stringify(labels) !== JSON.stringify(want)) fail(f, `pager labels ${JSON.stringify(labels)}, want ${JSON.stringify(want)}`);
   }
 }
+// External links in study text: a link to another site carries the external-link markup (page-integrity
+// checks its parts), and a link within this site doesn't. The footer sits outside <main>.
+{
+  const { SITE } = await import("../content/site.mjs");
+  const origin = new URL(SITE.url).origin;
+  for (const f of files) {
+    const main = (await readFile(join(DIST, f), "utf8")).match(/<main[\s\S]*<\/main>/)?.[0] || "";
+    if (!main) fail(f, "no <main> to check for external links");
+    for (const [a, href] of main.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>/g)) {
+      const marked = /class="[^"]*\bexternal-link(?![\w-])/.test(a), away = new URL(href, SITE.url).origin !== origin && /^https?:/i.test(href);
+      if (marked && !away) fail(f, `link within this site is marked as external: ${href}`);
+      if (away && !marked && f.startsWith("work")) fail(f, `external link without the external-link markup: ${href}`);
+    }
+  }
+}
 // Study rail: only the TOC is sticky; the context window scrolls with the page (it can be taller
 // than the viewport, which hid its bottom and the TOC). No nested scroll region in the rail.
 const asideRule = css.match(/\.study-aside \{([^}]*)\}/)?.[1] || "";

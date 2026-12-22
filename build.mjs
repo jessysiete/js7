@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import { studyMetrics } from "./src/study-metrics.mjs";
 import { frontmatter } from "./src/frontmatter.mjs";
 import { studyProblems, collectionProblems } from "./src/study-schema.mjs";
+import { esc, inlineMarkdown } from "./src/inline-markdown.mjs";
 import { SITE as SITE_BASE, SKILLS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
 import { CHANGELOG } from "./content/changelog.mjs";
 
@@ -30,28 +31,10 @@ const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", y
 
 /* ───────────────────────────── utilities ───────────────────────────── */
 
-const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const slugify = (s) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const json = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 
-/** Inline Markdown: code, strong, em, links. Escapes first; code spans are protected. */
-function inline(text, ctx) {
-  const codes = [];
-  let s = esc(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-  s = s
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[^\w*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
-      const href = ctx.href(u.replace(/&amp;/g, "&"));
-      // Strip unsupported protocols (javascript:, data:, …); allow relative paths and http/mailto/tel.
-      if (/^[a-z][a-z0-9+.-]*:/i.test(href) && !/^(https?:|mailto:|tel:)/i.test(href)) return t;
-      const ext = /^https?:\/\//i.test(href) && new URL(href, SITE.url).origin !== new URL(SITE.url).origin;
-      return ext
-        ? `<a href="${esc(href)}" class="external-link" target="_blank" rel="noopener noreferrer" title="Opens in a new tab">${t}<span class="external-link-icon" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>`
-        : `<a href="${esc(href)}">${t}</a>`;
-    });
-  return s.replace(/\u0000(\d+)\u0000/g, (_, n) => `<code>${codes[n]}</code>`);
-}
+const inline = (text, ctx) => inlineMarkdown(text, ctx, SITE.url);
 
 /** Block Markdown: h2/h3, p, ul/ol, blockquote, GFM tables, fenced code, ::diagram shortcodes. */
 function markdown(src, ctx) {

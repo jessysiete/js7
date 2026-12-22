@@ -7,7 +7,7 @@ The site is also a working demonstration of the method the four studies describe
 ```bash
 npm run build     # meta design system → design-system-export/, then tokens.json → tokens.css and content → dist/
 npm run artifact  # optional single-file build → artifact/index.html
-npm test        # unit tests (nav, palette, changelog + versions, content), contrast floors, page checks (one h1, meta, canonical, JSON-LD, links, no placeholders); run after a build
+npm test        # unit tests (nav, palette, changelog + versions, content, links), contrast floors, page checks (one h1, meta, canonical, JSON-LD, links, no placeholders); run after a build
 npm run serve   # http://localhost:4173 (dist/, clean URLs, 404 page)
 ```
 
@@ -30,18 +30,20 @@ src/
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
   frontmatter.mjs           frontmatter + YAML-subset parser, shared by build.mjs and the content tests
   study-schema.mjs          case-study frontmatter rules; the build stops with a readable message on a bad study
+  inline-markdown.mjs       inline Markdown for study text: link safety, external-link markup, escaping
   study-metrics.mjs         card headline and "Impact at a glance" metric normalization
 static/                     robots.txt, favicon.svg, favicon-boardroom.svg, humans.txt, site.webmanifest
 tools/
   contrast.mjs              WCAG matrix for all register × mode pairs (--check fails the build)
   check.mjs                 post-build page audit
-  page-integrity.mjs        page rules shared by check.mjs and artifact-check.mjs (unique ids, ARIA references, leaked values, noopener)
+  page-integrity.mjs        page rules shared by check.mjs and artifact-check.mjs (unique ids, ARIA references, leaked values, link safety)
   artifact-check.mjs        checks the single-file build's views and links (npm run test:artifact)
   nav-test.mjs              unit tests for src/nav-active.mjs
   palette-test.mjs          unit tests for src/palette-filter.mjs
   consent-test.mjs          unit tests for src/consent.mjs
   changelog-test.mjs        both changelogs agree, and site, package, lockfile and token versions match
   content-test.mjs          case-study schema, metrics, cross-links, skills and archive guards (no build needed)
+  link-test.mjs             unit tests for src/inline-markdown.mjs (unsafe, external and same-site links)
   serve.mjs                 tiny static server
   export-ds.mjs             writes the meta design system (tokens, bundle.css, docs) into design-system-export/; runs first in npm run build
 build.mjs                   the generator

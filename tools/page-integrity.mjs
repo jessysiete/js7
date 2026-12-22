@@ -4,6 +4,8 @@
 //   - no "undefined", "NaN" or "[object Object]" leaked into visible text or attributes
 //     (the symptom of a missing or mistyped content field)
 //   - every target="_blank" link carries rel="noopener"
+//   - every a.external-link keeps its new-tab attributes, icon and screen-reader text
+//   - no link uses a javascript:, data: or vbscript: address
 export function pageIntegrity(html, fail) {
   const all = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const ids = new Set(all);
@@ -19,4 +21,16 @@ export function pageIntegrity(html, fail) {
   for (const [word, re] of Object.entries(leaks)) if (re.test(visible)) fail(`"${word}" leaked into the page (a missing or mistyped field?)`);
 
   for (const [a] of html.matchAll(/<a\s[^>]*target="_blank"[^>]*>/g)) if (!/rel="[^"]*noopener/.test(a)) fail(`new-tab link without rel="noopener": ${a.slice(0, 80)}…`);
+
+  for (const [a, tag, inner] of html.matchAll(/(<a\s[^>]*class="[^"]*\bexternal-link(?![\w-])[^>]*>)([\s\S]*?)<\/a>/g)) {
+    const rel = (tag.match(/\srel="([^"]*)"/)?.[1] || "").split(/\s+/);
+    const lost = [
+      [/\starget="_blank"/.test(tag), 'target="_blank"'],
+      [rel.includes("noopener") && rel.includes("noreferrer"), 'rel="noopener noreferrer"'],
+      [/<span class="external-link-icon" aria-hidden="true">[^<]+<\/span>/.test(inner), "its aria-hidden icon"],
+      [/<span class="sr">\s*\(opens in a new tab\)<\/span>/.test(inner), 'the screen-reader text "(opens in a new tab)"'],
+    ].filter(([has]) => !has).map(([, what]) => what);
+    if (lost.length) fail(`external link is missing ${lost.join(", ")}: ${a.slice(0, 80)}…`);
+  }
+  for (const [a] of html.matchAll(/<a\s[^>]*href="\s*(?:javascript|data|vbscript):[^>]*>/gi)) fail(`link with an unsafe address: ${a.slice(0, 80)}…`);
 }
