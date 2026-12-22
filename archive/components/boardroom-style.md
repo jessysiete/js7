@@ -20,7 +20,7 @@ This file records what was unwired so it can be put back.
   default. The command palette's `style: …` entries were removed.
 - **`tokens.json` `registerMeta`:** labels dropped the `V1`/`V2` ordinals (they
   collided with the project's semver). `short` became a status chip: Nightshift
-  `Live`, Boardroom `WIP`.
+  `Live`, Boardroom `WIP`. Since 2026-12-22 Boardroom's chip reads `Retired`.
 - **System/kit pages:** unchanged in structure — both registers' specimens, the
   comparison table, colour roles and all four theme previews remain. Only copy
   was added about each register's status. Since 2026-12-19 it says Nightshift
