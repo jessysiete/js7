@@ -567,7 +567,9 @@
   body:has(.consent:not([hidden])) .toasts { bottom: calc(var(--consent-h, 0px) + var(--space-xs)); }
 
   /* command palette — a centred window on desktop, a bottom sheet on phones */
-  .palette { width: min(40rem, calc(100% - 2rem)); max-height: min(32rem, 80dvh); margin: 12dvh auto auto; padding: 0; color: var(--color-text); overflow: hidden; }
+  /* fixed is restated: .window's position: relative beats the browser's own fixed for modal dialogs, which
+     would anchor the palette to the top of the page and scroll the visitor there */
+  .palette { position: fixed; width: min(40rem, calc(100% - 2rem)); max-height: min(32rem, 80dvh); margin: 12dvh auto auto; padding: 0; color: var(--color-text); overflow: hidden; }
   .palette[open] { display: flex; flex-direction: column; }
   .palette .when-touch { display: none; }
   /* real close control in the title bar, styled like a window's [x] */

@@ -127,6 +127,12 @@ if (!/<dialog class="palette[^"]*"[\s\S]*?<button type="button" class="window-cl
 if (!/\[data-close-palette\]/.test(js)) fail("assets/site.js", "close button isn't wired to close the palette");
 if (!/\.palette-list \{[^}]*overflow-x: hidden/.test(css) || !/\.palette-list li \{[^}]*grid-template-columns: minmax\(0, 1fr\)/.test(css)) fail("assets/site.css", "palette rows must wrap/truncate (no horizontal scroll)");
 if (!/@media \(max-width: 600px\)\s*\{[^@]*\.palette \{[^}]*height: (8\d|9\d)dvh/.test(css)) fail("assets/site.css", "palette must fill most of the viewport height on phones");
+// The palette stays on screen wherever the page is scrolled. It is also a .window (position: relative), which
+// overrides the browser's fixed position for a modal dialog, so .palette must set fixed, after .window.
+{
+  const at = css.search(/\.palette \{[^}]*position:\s*fixed/), windowAt = css.search(/\.window \{[^}]*position:/);
+  if (at < 0 || at < windowAt || /\.palette(?:\[open\])? \{[^}]*position:\s*(?!fixed)[a-z]/.test(css)) fail("assets/site.css", ".palette must be position: fixed, after .window, or opening it scrolls the page to the top and cuts it off on phones");
+}
 // Palette, phones: bottom-sheet look with no keyboard instructions, and no on-screen keyboard on open.
 const pal = home.match(/<dialog class="palette[\s\S]*?<\/dialog>/)?.[0] || "";
 if (!/class="palette-hint[^"]*">[\s\S]*?<span class="when-desk">[^<]*esc[^<]*<\/span><span class="when-touch">Tap an item to open<\/span>/.test(pal)) fail("index.html", "palette hint must swap keyboard keys for a touch hint on phones");
