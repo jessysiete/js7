@@ -138,6 +138,22 @@ if (!/cmd-group[\s\S]*cmd-go/.test(js) || !/\.cmd-group \{ display: block;/.test
 // Palette, desktop: hover moves the one highlight; rows use the pointing-hand cursor.
 if (!/addEventListener\("mousemove"[^\n]*select\(i\)/.test(js)) fail("assets/site.js", "hovering a palette row must highlight it");
 if (!/\.palette-list li \{[^}]*cursor: pointer/.test(css)) fail("assets/site.css", "palette rows must use the pointer cursor");
+// Palette: every page has a command, and every command opens a page that exists. The command list is run
+// here with a stand-in for location, so a new page that nobody adds to the palette fails.
+{
+  const { runInNewContext } = await import("node:vm");
+  const code = js.match(/const href = \(id\)[\s\S]*?const commands = \[[\s\S]*?\n  \];/)?.[0];
+  if (!code) fail("assets/site.js", "can't find the palette's command list");
+  else {
+    const workIndex = home.match(/<script[^>]*id="work-index"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+    const location = {}, opened = new Set();
+    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), setTheme() {}, copyAndTrack() {} });
+    for (const c of commands) { delete location.href; c.run(); if (location.href) opened.add(location.href); }
+    const pages = files.filter((f) => /(^|[\\/])index\.html$/.test(f)).map((f) => `/${f.replace(/\\/g, "/").replace(/index\.html$/, "")}`);
+    for (const page of pages) if (!opened.has(page)) fail("assets/site.js", `the command palette has no entry for ${page}`);
+    for (const page of opened) if (!pages.includes(page)) fail("assets/site.js", `a command palette entry opens a missing page: ${page}`);
+  }
+}
 // Changelog legend: badge + meaning pairs share one grid so both columns line up.
 if (!/\.cl-legend > div \{ display: contents; \}/.test(css)) fail("assets/site.css", "legend pairs must sit on the shared grid");
 // Related work + pager: each study page shows its `related:` studies in order (full titles) and

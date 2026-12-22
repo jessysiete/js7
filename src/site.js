@@ -231,7 +231,12 @@
     { group: "Navigate", label: "Home", hint: "~", run: () => go(href("top")) },
     ...workIndex.map((w) => ({ group: "Work", label: w.title, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
     { group: "Navigate", label: "Design system", hint: "~/system", run: () => go(href("system")) },
-    ...(bundle ? [] : [{ group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") }]),
+    // pages the single-file build doesn't include
+    ...(bundle ? [] : [
+      { group: "Navigate", label: "Design system kit", hint: "~/system/kit", run: () => go("/system/kit/") },
+      { group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") },
+      { group: "Navigate", label: "Privacy", hint: "/privacy/", run: () => go("/privacy/") },
+    ]),
     { group: "Theme", label: "Dark theme", hint: "set theme", run: () => setTheme("dark") },
     { group: "Theme", label: "Light theme", hint: "set theme", run: () => setTheme("light") },
     { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copyAndTrack("jessica@jessysiete.com", "Email copied", "copy_email", "palette") },
