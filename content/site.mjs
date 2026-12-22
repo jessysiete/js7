@@ -90,10 +90,11 @@ export const AGENTS = [
   { name: "Backlog intelligence", job: "Finds duplicates, gaps and stale work", status: "proposed" },
 ];
 
-// Built in public: this portfolio's own, unsanitized numbers.
+// Built in public: this portfolio's own numbers. The release count is computed in
+// build.mjs. The epics and tickets aren't in this repo, so those counts are set by hand.
+// Source: the JS7 epic boards. Checked 2026-12-22. Check both again at every release.
 export const BUILT_IN_PUBLIC = {
-  epics: 11, // EPIC-01 … EPIC-11 in the V3 roadmap
-  tickets: 36, // unique JS7-#### ids in the V3 roadmap
-  releases: 9, // changelog entries reconciled against git history
-  registers: 2, // Nightshift (live) + Boardroom (retired, kept for reference); see JS7-1200
+  epics: 7, // epics with status Done
+  tickets: 64, // Done tickets whose change is in this repo; excludes local-only work, spikes and setup with no code
+  agents: 4, // the agents listed in README.md › "How the repo is maintained"; tools/check.mjs compares them
 };

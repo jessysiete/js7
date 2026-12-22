@@ -79,6 +79,27 @@ if (/id="approach"|data-section="approach"/.test(home)) fail("index.html", "arch
 const workHead = home.match(/<section[^>]*id="work"[\s\S]*?<\/div>/)?.[0] || "";
 if (!/class="jump-link[^"]*"[^>]*href="\/?#skills"/.test(workHead)) fail("index.html", "Selected work head is missing the “Jump to skills” link to #skills");
 if (!/class="about-tagline">Product thinking with technical range\.</.test(home)) fail("index.html", "About tagline missing");
+// "Built in public" stats match their sources, and nothing there names a retired register (JS7-1200).
+{
+  const { BUILT_IN_PUBLIC } = await import("../content/site.mjs");
+  const { CHANGELOG } = await import("../content/changelog.mjs");
+  const meta = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
+  const live = meta.registers.filter((r) => meta.registerMeta[r].short === "Live");
+  const built = home.match(/<section[^>]*id="built-in-public"[\s\S]*?<\/section>/)?.[0] || "";
+  const stats = Object.fromEntries([...built.matchAll(/<dt>([^<]+)<\/dt><dd class="readout">([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]]));
+  // The agents this repo is run with: the rows of the README's maintenance table, minus its header.
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
+  const agents = (readme.split("## How the repo is maintained")[1]?.split("\n## ")[0].match(/^\| (?!Agent \|)/gm) || []).length;
+  const expected = {
+    "epics completed": BUILT_IN_PUBLIC.epics,
+    "tickets shipped": BUILT_IN_PUBLIC.tickets,
+    "releases in the changelog": CHANGELOG.length,
+    "AI agents with human approval": agents,
+  };
+  for (const [label, n] of Object.entries(expected)) if (stats[label] !== String(n)) fail("index.html", `Built in public: "${label}" shows ${stats[label]}, expected ${n}`);
+  for (const r of meta.registers) if (!live.includes(r) && built.includes(meta.registerMeta[r].label)) fail("index.html", `Built in public names ${meta.registerMeta[r].label}, which isn't live`);
+  if (/\b(two|\d+) registers\b/i.test(built)) fail("index.html", "Built in public copy must not hard-code a register count");
+}
 // Card metrics: one dot per slide; no empty metric shells for studies without metrics.
 for (const [rot] of home.matchAll(/<div class="metric-rotator"[\s\S]*?<\/div>\s*<\/div>/g)) {
   const slides = (rot.match(/data-metric-slide/g) || []).length, dots = (rot.match(/data-metric-dot/g) || []).length;

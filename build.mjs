@@ -364,16 +364,16 @@ function homeView(L, studies) {
     <div>
       <h2 id="built-title" class="h2">Built in public</h2>
       <p>This site runs on the method the case studies describe. Its backlog is drafted by a similar custom ticket-writing agent profiled in <a href="${L.page("zero-to-one")}">Zero to One</a>, pointed to this project using only its context. I approve, cut and sequence every ticket after the dedicated AI agent drafts the content according to my personal writing style provided as a project context file.</p>
-      <p>The pages are generated from structured Markdown records by a small build script, styled by a token-driven design system with two registers, and shipped as static HTML with machine-readable summaries for search engines and AI crawlers.</p>
+      <p>The pages are generated from structured Markdown records by a small build script, styled by a token-driven design system in light and dark, and shipped as static HTML with machine-readable summaries for search engines and AI crawlers.</p>
       <p><a class="btn btn-secondary" href="${L.page("system")}">Open the design system</a></p>
     </div>
     <div class="window">
       ${chromeBar("~/portfolio — stats")}
       <dl class="stats window-body">
-        <div><dt>epics in the V3 backlog</dt><dd class="readout">${B.epics}</dd></div>
-        <div><dt>agent-drafted tickets</dt><dd class="readout">${B.tickets}</dd></div>
-        <div><dt>releases in the changelog</dt><dd class="readout">${B.releases}</dd></div>
-        <div><dt>style registers, one token set</dt><dd class="readout">${B.registers}</dd></div>
+        <div><dt>epics completed</dt><dd class="readout">${B.epics}</dd></div>
+        <div><dt>tickets shipped</dt><dd class="readout">${B.tickets}</dd></div>
+        <div><dt>releases in the changelog</dt><dd class="readout">${CHANGELOG.length}</dd></div>
+        <div><dt>AI agents with human approval</dt><dd class="readout">${B.agents}</dd></div>
       </dl>
       <div class="window-body pipeline-mini">${flow(["Context file", "Ticket agent", "Backlog", "Build", "This site"])}</div>
     </div>
