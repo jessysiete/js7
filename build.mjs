@@ -264,7 +264,7 @@ function footer(L, path) {
     <span>${L.mode === "site" ? `<a href="/changelog/">v${SITE.version}</a>` : `v${SITE.version}`} · updated <time datetime="${today}">${today}</time></span>
   </div>
   <div class="footer-grid">
-    <p class="footer-note">Jessica Mendez · Technical product manager. Built in public with the method the case studies describe. Static HTML, no trackers, no runtime dependencies.</p>
+    <p class="footer-note">Jessica Mendez · Technical product manager. Built in public with the method the case studies describe. Static HTML, ${L.mode === "site" ? "Google Analytics only, " : ""}no runtime dependencies.</p>
     <ul class="footer-links mono" role="list">
       <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
       <li><a href="${SITE.sameAs[0]}" rel="me noopener">github.com/${SITE.handle}</a></li>
@@ -273,7 +273,7 @@ function footer(L, path) {
     </ul>
     <ul class="b88" role="list" aria-label="Site badges">
       <li class="b88-i"><b>BUILT IN</b><span>PUBLIC</span></li>
-      <li class="b88-i"><b>NO</b><span>TRACKERS</span></li>
+      <li class="b88-i"><b>NO</b><span>ADS</span></li>
       <li class="b88-i"><b>LLMS</b><span>.TXT</span></li>
       <li class="b88-i"><b>0 DEPS</b><span>STATIC</span></li>
     </ul>
@@ -780,7 +780,7 @@ function llmsTxt(studies) {
 
 > ${SITE.jobTitle}: ${SITE.focus}. ${SITE.headline}
 
-Contact: ${SITE.email} · GitHub: ${SITE.sameAs[0]}
+Contact: ${SITE.email} · GitHub: ${SITE.sameAs[0]} · LinkedIn: ${SITE.sameAs[1]}
 Open to: ${SITE.seekingRoles.join(", ")}.
 Positioning: Product (user-centered solutions) · Systems (scalable processes and architecture) · Intelligence (automation, data and AI).
 

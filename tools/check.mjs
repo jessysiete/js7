@@ -90,6 +90,10 @@ for (const f of files) {
   if (/<span class="readout">\s*<\/span>/.test(html)) fail(f, "empty readout value");
 }
 const llms = await readFile(join(DIST, "llms.txt"), "utf8");
+{
+  const { SITE } = await import("../content/site.mjs");
+  for (const u of SITE.sameAs) if (!llms.includes(u)) fail("llms.txt", `is missing the profile ${u}`);
+}
 if (/Headline:\s*(undefined|null)?\s*(undefined|null)?\s*\./.test(llms)) fail("llms.txt", "blank Headline clause for a study without metrics");
 if (/source-of-truth/.test(llms)) fail("llms.txt", "still references the retired source-of-truth study");
 // Scanlines paint behind content (z-index < 0), never over text.
@@ -170,6 +174,8 @@ if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: col
     const html = await readFile(join(DIST, f), "utf8");
     if (/gtm\.js/.test(html)) fail(f, "loads gtm.js; GA4 must use the documented gtag/js snippet");
     if (/<script[^>]*src="[^"]*googletagmanager/.test(html)) fail(f, "loads the GA4 tag without the host check");
+    // Tags become spaces so the footer badge ("<b>NO</b><span>TRACKERS</span>") is caught too.
+    if (/no\s+trackers/i.test(html.replace(/<[^>]+>/g, " "))) fail(f, 'says "no trackers" but loads Google Analytics');
     const loader = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((c) => c.includes("googletagmanager"));
     if (loader.length !== 1) { fail(f, `expected one GA4 loader, found ${loader.length}`); continue; }
     for (const host of [live, `www.${live}`]) {

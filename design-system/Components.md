@@ -56,7 +56,7 @@ Layer-3 technical evidence in a native `<details class="deep window">`. Collapse
 On `/system/kit/`, the exported sources (`tokens.json`, `bundle.css`, `README.md`) as a table-headed list (`.kit-files`) whose rows are native `<details class="kit-file-d">` accordions. The summary row aligns to the header (File · Role · Format · size) with a `+` / `−` cue; expanding reveals the file in a `.code` window with its language label, a `data-copy-code` button and an "Open raw" link. The source is **lazy-loaded on first expand** (`site.js` `fetch`es the raw file into the `<pre>`, which is capped at `60vh`), so the page stays light. Without JavaScript the row still expands to its description and the "Open raw" link. No syntax highlighting — the same plain, language-labelled `.code` block used everywhere else.
 
 ## 88×31 badge
-Y2K web buttons for site facts ("built in public", "no trackers", "llms.txt", "0 deps static"). Real text. Nightshift: VT323 pixel buttons with an outset border. Boardroom: holographic stickers (mesh gradient, white rim, rounded). Every badge must be true.
+Y2K web buttons for site facts ("built in public", "no ads", "llms.txt", "0 deps static"). Real text. Nightshift: VT323 pixel buttons with an outset border. Boardroom: holographic stickers (mesh gradient, white rim, rounded). Every badge must be true.
 
 ## Diagrams
 Original HTML diagrams (not images) so they theme, reflow and stay readable by crawlers: `.flow` station rows (wrap on desktop, stack with ↓ under 600px), branch lanes, the agent catalog grid with status badges, and the rollout board (flex bars with hatched buffers). Every diagram has a `<figcaption>` stating that it is original and what it does not claim.
