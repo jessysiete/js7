@@ -53,7 +53,6 @@ const slugs = new Set(studies.map((s) => s.slug));
 ok("case studies found", studies.length > 0);
 for (const s of studies) {
   const fm = s.raw.match(/^---\n([\s\S]*?)\n---/)?.[1] || "";
-  ok(`${s.file}: slug matches filename`, `${s.slug}.md` === s.file, `slug "${s.slug}"`);
   // Empty placeholders imply numbers that don't exist; METRICS.md says delete the keys instead.
   const blanks = [...fm.matchAll(/^\s*(?:- )?(headline_metrics?|headline_label|headline_metric_alt|headline_label_alt|value|label):[ \t]*$/gm)].map((m) => m[1]).filter((k) => k !== "headline_metrics");
   ok(`${s.file}: no blank metric keys`, blanks.length === 0, blanks.join(", "));
@@ -74,9 +73,10 @@ for (const p of collectionProblems(studies)) ok("schema", false, p);
 // The validator must actually catch things (a validator that passes everything is worse than none).
 const good = studies.find((s) => s.slug === "inbox-insight");
 if (good) {
-  const bad = (patch) => studyProblems({ ...good, ...patch }, { lensIds, file: "x.md" });
+  const bad = (patch) => studyProblems({ ...good, ...patch }, { lensIds, file: good.file });
   const missing = { ...good }; delete missing.disclosure;
   ok("schema catches a missing field", studyProblems(missing, { lensIds }).some((p) => p.includes('"disclosure"')));
+  ok("schema catches a slug that doesn't match the file name", bad({ slug: "other" }).some((p) => p.includes('"slug" is "other"')));
   ok("schema catches a blank title", bad({ title: "  " }).length > 0);
   ok("schema catches a short description", bad({ description: "Too short." }).length > 0);
   ok("schema catches an unknown lens", bad({ lenses: ["tpm", "astronaut"] }).some((p) => p.includes("astronaut")));

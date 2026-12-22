@@ -30,6 +30,7 @@ const REQUIRED = {
 export function studyProblems(d, { lensIds = [], file = `${d?.slug}.md` } = {}) {
   const out = [];
   for (const [k, [check, hint]] of Object.entries(REQUIRED)) if (!check(d[k])) out.push(`${file}: "${k}" is missing or invalid — expected ${hint}`);
+  if (typeof d.slug === "string" && d.slug !== file.replace(/^.*\//, "").replace(/\.md$/, "")) out.push(`${file}: "slug" is "${d.slug}" but the file is ${file}; they must match`);
   if (d.status != null && !STATUSES.includes(d.status)) out.push(`${file}: "status" must be one of ${STATUSES.join(", ")} (or removed)`);
   if (lensIds.length && Array.isArray(d.lenses)) for (const l of d.lenses) if (!lensIds.includes(l)) out.push(`${file}: lens "${l}" isn't in LENSES (${lensIds.join(", ")})`);
   if (d.related != null && !(Array.isArray(d.related) && d.related.every(str))) out.push(`${file}: "related" must be a list of slugs`);
