@@ -1,6 +1,6 @@
 {
   "name": "jessysiete-js7",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "description": "Portfolio for Jessica Mendez: JS7 design system (Nightshift, an after-hours terminal) and a zero-dependency static site generator.",
   "type": "module",

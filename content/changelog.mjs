@@ -15,6 +15,17 @@
 
 export const CHANGELOG = [
   {
+    version: "3.6.0",
+    date: "2026-12-22",
+    type: "feature",
+    tag: "Site",
+    title: "A new Privacy page, and your say on analytics",
+    summary: [
+      "Visitors in Europe, including the UK and Switzerland, are now asked before the site uses analytics cookies, and Reject is as easy to pick as Accept. Everywhere else, analytics is on from the start. Wherever you are, you can turn it on or off with “Cookie settings” at the bottom of every page.",
+      "A new Privacy page explains what's collected, how long it's kept and who to write to with questions. The footer now carries a “No ads” badge and says plainly that the site uses Google Analytics.",
+    ],
+  },
+  {
     version: "3.5.0",
     date: "2026-12-10",
     type: "feature",

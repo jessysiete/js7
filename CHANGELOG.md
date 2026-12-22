@@ -3,6 +3,41 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
+## 3.6.0 · 2026-12-22 · feature
+
+**Analytics asks first in the EEA, the UK and Switzerland; new `/privacy/` page; the footer is accurate about Google Analytics; Boardroom is described as retired.**
+
+### Privacy and analytics
+
+- **Visitors in the EEA, the UK and Switzerland are asked before analytics runs.** New `src/consent.mjs` (`needsConsent()`, `CONSENT_REGIONS`) decides from the browser's time zone, and asks when it can't tell (UTC, a missing or unknown zone). The loader in `build.mjs` › `analytics()` sets Google's consent defaults first and doesn't request the tag until analytics is allowed ("basic" consent mode), so for a visitor who has to be asked, nothing reaches Google Analytics before Accept. Elsewhere analytics is on from the start and can be turned off. The choice is stored in `localStorage` as `js7-consent`; rejecting switches the tag off and clears the `_ga` cookies. Ad storage and ad signals are denied for everyone. **Why:** EU and UK rules require opt-in before analytics cookies are set, and a static site gets no country signal. **Weighed:** a server-side geo lookup (accurate, but it needs an IP database and breaks the zero-dependency rule) and showing the banner to everyone (simplest, but it loses data where consent isn't required). The time zone misclassifies some travelers and VPN users; `/privacy/` says so. (JS7-1119)
+- **The consent banner.** `consentBanner` in `build.mjs`, with its behavior in `src/site.js` and `.consent` in `src/site.css`. It comes right after the skip link, so the keyboard reaches it first. Reject and Accept share one button class (`.consent-btn`), and closing the banner without choosing counts as Reject on a first visit. It wears the opposite theme to the page (`color-scheme` flipped on `.consent`) with a pink title bar. At `max-height: 600px` it moves from the bottom of the screen into the page flow at the top. **Why:** in the page's own theme it could be mistaken for one of the page's windows, and pinned on a short screen it would cover the heading. (JS7-1119)
+- **New `/privacy/` page** (`privacyView()` in `build.mjs`), listed in `sitemap.xml` and `llms.txt`. It covers what's collected, cookies and browser storage, retention, the services that see a visitor's IP address (Heroku and Google Fonts), and a contact address (`SITE.privacyEmail`). Every page's footer gains "Privacy · Cookie settings"; the second reopens the banner with the current state. The single-file artifact has no tag, so it gets neither the banner nor these links. (JS7-1119)
+- **GA4 loads on the live site only, through Google's documented snippet.** `gtag/js` plus `gtag('config', …)` replaces `gtm.js` called with a GA4 ID. The loader checks the hostname in the browser (`jessysiete.com` and its `www.` form), and the single-file artifact carries no tag. **Why:** the old tag sat in every build, so local previews counted as visits, and it relied on behavior Google doesn't document. A build-time check alone was rejected because `npm run serve` serves the same `dist/` as production. (JS7-1216)
+- **"Copy email" clicks are counted.** A successful copy sends a `copy_email` event with `location` (`hero`, `contact` or `palette`), from `data-track` attributes on the two buttons and the palette command in `src/site.js`. A blocked copy sends nothing, and neither does a visitor whose analytics is off. **Why:** it's the main contact action, but it's a button, so GA4's automatic link tracking can't see it. (JS7-1157)
+
+### Content
+
+- **The footer is accurate about analytics.** The note now reads "Static HTML, Google Analytics only, no runtime dependencies." (the artifact's note leaves out the analytics part), and the "NO TRACKERS" badge is now "NO ADS" (`footer()` in `build.mjs`, `design-system/Components.md`). `llms.txt` lists LinkedIn next to GitHub. **Why:** "no trackers" stopped being true when Google Analytics shipped in 3.3.0. (JS7-1136)
+- **Boardroom is described as retired, not in progress.** `/system/` (`build.mjs`), `design-system/README.md` and `design-system/Boardroom.md` now say it left the site in 3.2.0, stays for reference, and that a second register is planned; `/system/kit/` calls it retired and still previews it. Its status chip (`registerMeta.boardroom.short` in `design-system/tokens.json`) reads `Retired` instead of `WIP`, and `static/humans.txt` and the archive notes match. **Why:** Boardroom is being replaced, not restored, so "in progress" was no longer true. (JS7-1213, JS7-1214)
+
+### Tests
+
+- **Analytics and consent checks.** New `tools/consent-test.mjs` (in `npm test`) covers which time zones are asked and the region list. `tools/check.mjs` runs each page's loader against fake hosts, time zones and stored choices, and checks that both banner buttons share a style, that the footer has both privacy links, that every email copy button carries its tracking attributes, that `llms.txt` lists every profile, and that no page says "no trackers". `tools/artifact-check.mjs` fails if the artifact contains the tag or the banner. (JS7-1119, JS7-1136, JS7-1157, JS7-1216)
+- **The design-system version moves with the site version.** `design-system/tokens.json` was still at `3.1.0` when the site reached 3.5.0. `tools/changelog-test.mjs` now compares it with `SITE.version`, and `build.mjs` throws on a mismatch. **Why:** nothing checked it. (JS7-1212)
+- **The lockfile version is asserted too.** Both `version` fields in `package-lock.json` were also stuck at `3.1.0`; `tools/changelog-test.mjs` now fails if either differs from `package.json`. **Why:** in a fresh clone, `npm install` rewrote the tracked lockfile, so the tree was dirty right after setup. (JS7-1204)
+- **The build fails when a study's `slug` doesn't match its file name.** The rule moved from `tools/content-test.mjs` into `studyProblems()` in `src/study-schema.mjs`, which both the build and the tests use, and the schema self-test gained a mismatch case. **Why:** only `npm test` caught it, and Heroku runs the build, not the tests, so a wrong URL could ship. (JS7-1215)
+
+### Tooling
+
+- **`project-agents/` is kept out of the repo.** It joins `dev-resources/` in the paths blocked by the pre-commit hook (`.githooks/pre-commit`) and the CI check (`.github/workflows/ci.yml`), and `.gitignore.example` now lists both. **Why:** it holds agent prompts and working files that are local only. (JS7-1169, JS7-1202)
+- **The private-path guards ignore case** (`grep -iE`). **Why:** a path such as `Project-Agents/` got past both, and on a case-insensitive file system (the macOS default) it's the same folder. (JS7-1202)
+- **The pre-commit hook is executable again.** The commit that blocked `project-agents/` had also changed its mode to `100644`, so Git skipped it silently; it's back to `100755`. (JS7-1170)
+
+### Docs
+
+- **Root `README.md` brought up to date.** It lists every `src/` module and `tools/` script with its role, describes the build and `npm test` correctly, adds `/changelog/` and `/privacy/` to the page list, fixes a case-study link that was a 404, and gains a section on the AI agents that maintain the docs. (JS7-1201, JS7-1119)
+- **Restore steps for the archived Outcomes band**, plus a pointer for Boardroom, in `archive/README.md`. **Why:** the Outcomes band was archived without any. (JS7-1214)
+
 ## 3.5.0 · 2026-12-10 · feature
 
 **Home: Skills & technical stack replaces the Layers band; case studies 01 and 02 rewritten; flexible metrics; readability and mobile polish.**
