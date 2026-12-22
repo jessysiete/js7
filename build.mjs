@@ -705,6 +705,24 @@ const setRegisters = (t) => {
 const prefs = () => `<script>{try{const d=document.documentElement;localStorage.removeItem("js7-style");const t=localStorage.getItem("js7-theme");d.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}}</script>`;
 const themeColor = (mode) => `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${REG.bg[REG.list[0]]?.[mode]}"${REG.list.map((r) => ` data-${r}="${REG.bg[r][mode]}"`).join("")}>`;
 
+// GA4, live site only. Local previews serve the same dist/ as production, so the host check runs in
+// the browser. It uses the canonical host, not a SITE_URL override, so test deploys never count as
+// visits. dataLayer and gtag() always exist, so a gtag("event", …) call off production does nothing.
+const GA_ID = "G-26TQ409RVG";
+const GA_HOST = new URL(SITE_BASE.url).hostname;
+const analytics = () => `<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  if (${JSON.stringify([GA_HOST, `www.${GA_HOST}`])}.includes(location.hostname)) {
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";
+    document.head.append(s);
+    gtag('js', new Date());
+    gtag('config', '${GA_ID}');
+  }
+</script>`;
+
 function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "website" }) {
   const url = `${SITE.url}${path}`;
   const site = L.mode === "site";
@@ -712,13 +730,7 @@ function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "we
 <html lang="${SITE.lang}" data-style="${REG.list[0]}" data-theme="dark" data-mode="${L.mode}">
 <head>
 <meta charset="utf-8">
-<script async src="https://www.googletagmanager.com/gtm.js?id=G-26TQ409RVG"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+${site ? `${analytics()}\n` : ""}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="${SITE.name}">

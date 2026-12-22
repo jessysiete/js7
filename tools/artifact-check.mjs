@@ -4,6 +4,7 @@
 //   - one view per page (home, each study, system) and the inlined script parses
 //   - every href="#…" lands on an element or a data-view
 //   - no "/…" site-relative links that only resolve on the server (they 404 from a file)
+//   - no analytics tag (opening the file must not count as a visit)
 //   - the shared page-integrity rules (unique ids, ARIA references, leaked "undefined", noopener)
 import { readFile, readdir, writeFile, mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
@@ -25,6 +26,8 @@ for (const v of ["top", "system", ...studies]) if (!views.has(v)) fail(`missing 
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 for (const [, frag] of html.matchAll(/href="#([^"]*)"/g)) if (frag && !ids.has(frag) && !views.has(frag)) fail(`link to #${frag} lands nowhere`);
 for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) fail(`site-relative link "${href}" won't resolve in a single file`);
+
+if (/googletagmanager/.test(html)) fail("contains the GA4 tag; analytics belongs on the live site only");
 
 pageIntegrity(html, fail);
 

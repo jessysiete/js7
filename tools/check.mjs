@@ -152,5 +152,38 @@ if (!/@media \(max-width: 1000px\)\s*\{[^@]*\.study-aside \.toc \{ position: sta
 // Mobile: hero CTAs stack full-width.
 if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: column; \}\s*\.hero \.cta-row > \.btn \{ width: 100%; \}/.test(css)) fail("assets/site.css", "hero CTAs must stack full-width under 600px");
 
+// GA4: every page carries the host-guarded loader, and it only loads the tag on the live site.
+// The loader is run here against fake hosts, so a broken guard fails even if the text looks right.
+{
+  const { runInNewContext } = await import("node:vm");
+  const { SITE } = await import("../content/site.mjs");
+  const GA_ID = "G-26TQ409RVG";
+  const live = new URL(SITE.url).hostname;
+  const run = (code, hostname) => {
+    const added = [];
+    const ctx = { location: { hostname }, document: { createElement: () => ({}), head: { append: (s) => added.push(s) } } };
+    ctx.window = ctx;
+    runInNewContext(code, ctx);
+    return { added, calls: ctx.dataLayer.map((a) => [...a]), stub: typeof ctx.gtag === "function" };
+  };
+  for (const f of files) {
+    const html = await readFile(join(DIST, f), "utf8");
+    if (/gtm\.js/.test(html)) fail(f, "loads gtm.js; GA4 must use the documented gtag/js snippet");
+    if (/<script[^>]*src="[^"]*googletagmanager/.test(html)) fail(f, "loads the GA4 tag without the host check");
+    const loader = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((c) => c.includes("googletagmanager"));
+    if (loader.length !== 1) { fail(f, `expected one GA4 loader, found ${loader.length}`); continue; }
+    for (const host of [live, `www.${live}`]) {
+      const { added, calls } = run(loader[0], host);
+      if (added.length !== 1 || added[0].src !== `https://www.googletagmanager.com/gtag/js?id=${GA_ID}` || !added[0].async) fail(f, `GA4 loader must add one async gtag/js script on ${host}`);
+      if (calls.length !== 2 || calls[0][0] !== "js" || calls[1][0] !== "config" || calls[1][1] !== GA_ID) fail(f, `GA4 loader must call gtag js, then config ${GA_ID}, on ${host}`);
+    }
+    for (const host of ["localhost", "127.0.0.1", "", "jessysiete-js7.herokuapp.com", `${live}.example.com`]) {
+      const { added, calls, stub } = run(loader[0], host);
+      if (added.length || calls.length) fail(f, `GA4 loader must do nothing on "${host}"`);
+      if (!stub) fail(f, `gtag() must exist on "${host}" so event calls are safe`);
+    }
+  }
+}
+
 console.log(errors ? `check: ${errors} problem(s) in ${files.length} pages` : `check: ${files.length} pages ok`);
 process.exit(errors ? 1 : 0);
