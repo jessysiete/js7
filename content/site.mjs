@@ -16,6 +16,8 @@ export const SITE = {
   description:
     "Portfolio of Jessica Mendez, a technical product manager who designs products and the systems behind them: product operations, delivery architecture, workflow automation and applied AI.",
   email: "jessica@jessysiete.com",
+  privacyEmail: "hello@jessysiete.com", // shown on /privacy/ only
+  privacyUpdated: "2026-12-22", // date of the last change to what /privacy/ says
   sameAs: ["https://github.com/jessysiete", "https://www.linkedin.com/in/jessysiete/"],
   knowsAbout: [
     "Technical Product Management",

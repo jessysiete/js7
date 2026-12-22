@@ -60,8 +60,52 @@
   syncStatus();
 
   /* ── analytics events ── */
-  // gtag() is defined in the page head (build.mjs, analytics()); the single-file artifact has none.
-  const track = (event, params) => { if (typeof gtag === "function") gtag("event", event, params); };
+  // gtag() and analyticsConsent are defined in the page head (build.mjs, analytics()); the single-file
+  // artifact has neither. Without consent nothing is queued, so a later Accept can't send old clicks.
+  const track = (event, params) => { if (window.analyticsConsent?.granted && typeof gtag === "function") gtag("event", event, params); };
+
+  /* ── analytics consent banner ── */
+  // Opens by itself only when this visitor has to be asked and hasn't chosen; "Cookie settings" reopens it.
+  const consent = window.analyticsConsent;
+  const banner = $("#consent");
+  if (consent && banner) {
+    const now = $("[data-consent-now]", banner);
+    let opener = null;
+    // Pinned to the bottom, except on short screens, where it sits at the top of the page (site.css).
+    const pinned = () => getComputedStyle(banner).position === "fixed";
+    // Reserve the banner's height so it never hides the focused element or the end of the page.
+    const reserve = () => root.style.setProperty("--consent-h", banner.hidden || !pinned() ? "0px" : `${Math.ceil(innerHeight - banner.getBoundingClientRect().top)}px`);
+    const close = () => {
+      const hadFocus = banner.contains(document.activeElement), preventScroll = pinned();
+      banner.hidden = true;
+      reserve();
+      if (hadFocus) (opener || $("#main"))?.focus({ preventScroll: preventScroll || !opener });
+      opener = null;
+    };
+    const choose = (v) => {
+      consent.set(v);
+      close();
+      toast(v === "granted" ? "Analytics on" : "Analytics off", "Change it anytime in Cookie settings.");
+    };
+    document.addEventListener("click", (e) => {
+      const open = e.target.closest("[data-consent-open]");
+      if (!open) return;
+      opener = open;
+      now.textContent = `Analytics is ${consent.granted ? "on" : "off"} now.`;
+      now.hidden = false;
+      banner.hidden = false;
+      reserve();
+      banner.focus({ preventScroll: pinned() });
+    });
+    $$("[data-consent]", banner).forEach((b) => b.addEventListener("click", () => choose(b.dataset.consent)));
+    // Closing without choosing never turns analytics on: it's a reject the first time, no change after that.
+    const dismiss = () => (consent.granted || consent.choice ? close() : choose("denied"));
+    $("[data-consent-close]", banner).addEventListener("click", dismiss);
+    banner.addEventListener("keydown", (e) => { if (e.key === "Escape") dismiss(); });
+    addEventListener("consentchange", close); // chosen in another tab, or before this page was shown
+    addEventListener("resize", reserve);
+    if (!consent.choice && !consent.granted) { banner.hidden = false; reserve(); }
+  }
 
   /* ── copy ── */
   // Resolves to true only when the text reached the clipboard, so a blocked copy is never counted.

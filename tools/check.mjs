@@ -156,39 +156,97 @@ if (!/@media \(max-width: 1000px\)\s*\{[^@]*\.study-aside \.toc \{ position: sta
 // Mobile: hero CTAs stack full-width.
 if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: column; \}\s*\.hero \.cta-row > \.btn \{ width: 100%; \}/.test(css)) fail("assets/site.css", "hero CTAs must stack full-width under 600px");
 
-// GA4: every page carries the host-guarded loader, and it only loads the tag on the live site.
-// The loader is run here against fake hosts, so a broken guard fails even if the text looks right.
+// GA4 and consent: every page carries one loader. It loads the tag only on the live site, and only for
+// a visitor who accepted, or who is outside the consent regions and hasn't rejected. The loader is run
+// here against fake hosts, time zones and stored choices, so a broken guard fails even if the text looks right.
 {
   const { runInNewContext } = await import("node:vm");
   const { SITE } = await import("../content/site.mjs");
   const GA_ID = "G-26TQ409RVG";
   const live = new URL(SITE.url).hostname;
-  const run = (code, hostname) => {
-    const added = [];
-    const ctx = { location: { hostname }, document: { createElement: () => ({}), head: { append: (s) => added.push(s) } } };
+  const run = (code, hostname, { zone = "America/New_York", choice = null, cookies = "" } = {}) => {
+    const added = [], cleared = [], store = new Map(choice ? [["js7-consent", choice]] : []);
+    const document = { createElement: () => ({}), head: { append: (s) => added.push(s) }, addEventListener() {}, get cookie() { return cookies; }, set cookie(v) { cleared.push(v); } };
+    const ctx = {
+      location: { hostname }, document, addEventListener() {}, dispatchEvent() {}, Event: class {},
+      Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }) },
+      localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    };
     ctx.window = ctx;
     runInNewContext(code, ctx);
-    return { added, calls: ctx.dataLayer.map((a) => [...a]), stub: typeof ctx.gtag === "function" };
+    // JSON round trip: objects from the other context don't share this one's prototypes.
+    const calls = () => JSON.parse(JSON.stringify(ctx.dataLayer.map((a) => [...a])));
+    return { added, cleared, store, calls, consent: ctx.analyticsConsent, stub: typeof ctx.gtag === "function", disabled: () => ctx[`ga-disable-${GA_ID}`] };
   };
+  const tagSrc = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
   for (const f of files) {
     const html = await readFile(join(DIST, f), "utf8");
     if (/gtm\.js/.test(html)) fail(f, "loads gtm.js; GA4 must use the documented gtag/js snippet");
-    if (/<script[^>]*src="[^"]*googletagmanager/.test(html)) fail(f, "loads the GA4 tag without the host check");
+    if (/<script[^>]*src="[^"]*googletagmanager/.test(html)) fail(f, "loads the GA4 tag without the host and consent checks");
     // Tags become spaces so the footer badge ("<b>NO</b><span>TRACKERS</span>") is caught too.
     if (/no\s+trackers/i.test(html.replace(/<[^>]+>/g, " "))) fail(f, 'says "no trackers" but loads Google Analytics');
     const loader = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((c) => c.includes("googletagmanager"));
     if (loader.length !== 1) { fail(f, `expected one GA4 loader, found ${loader.length}`); continue; }
+    if (html.indexOf(loader[0]) > html.indexOf("</head>")) fail(f, "the GA4 loader must sit in <head>");
+    const defaults = (calls) => calls.filter((c) => c[0] === "consent" && c[1] === "default").map((c) => c[2]);
     for (const host of [live, `www.${live}`]) {
-      const { added, calls } = run(loader[0], host);
-      if (added.length !== 1 || added[0].src !== `https://www.googletagmanager.com/gtag/js?id=${GA_ID}` || !added[0].async) fail(f, `GA4 loader must add one async gtag/js script on ${host}`);
-      if (calls.length !== 2 || calls[0][0] !== "js" || calls[1][0] !== "config" || calls[1][1] !== GA_ID) fail(f, `GA4 loader must call gtag js, then config ${GA_ID}, on ${host}`);
+      for (const [who, opts, on] of [
+        ["a US visitor", {}, true],
+        ["a US visitor who rejected", { choice: "denied" }, false],
+        ["an EU visitor who hasn't chosen", { zone: "Europe/Paris" }, false],
+        ["an EU visitor who accepted", { zone: "Europe/Paris", choice: "granted" }, true],
+        ["an EU visitor who rejected", { zone: "Europe/Paris", choice: "denied" }, false],
+        ["a visitor with no time zone", { zone: undefined }, false],
+        ["a visitor with a corrupt stored choice", { zone: "Europe/London", choice: "yes" }, false],
+      ]) {
+        const r = run(loader[0], host, "zone" in opts && opts.zone === undefined ? { zone: "" } : opts);
+        const calls = r.calls(), names = calls.map((c) => c[0]);
+        if (r.added.length !== (on ? 1 : 0)) fail(f, `GA4 tag must ${on ? "load once" : "not load"} for ${who} on ${host}`);
+        if (r.consent.granted !== on || r.disabled() !== !on) fail(f, `analytics must be ${on ? "on" : "off"} for ${who} on ${host}`);
+        const d = defaults(calls);
+        if (d.length !== 2 || calls[0][1] !== "default" || calls[1][1] !== "default") fail(f, "the two consent defaults must come before everything else");
+        else {
+          if (d[0].analytics_storage !== "denied" || !["FR", "NO", "GB", "CH"].every((c) => d[0].region?.includes(c))) fail(f, "analytics_storage must default to denied in the EEA, the UK and Switzerland");
+          if (d[1].analytics_storage !== "granted" || d[1].region) fail(f, "analytics_storage must default to granted elsewhere");
+          for (const x of d) for (const k of ["ad_storage", "ad_user_data", "ad_personalization"]) if (x[k] !== "denied") fail(f, `${k} must default to denied everywhere`);
+        }
+        if (on) {
+          if (r.added[0]?.src !== tagSrc || !r.added[0]?.async) fail(f, `GA4 loader must add one async gtag/js script on ${host}`);
+          if (names.slice(-2).join() !== "js,config" || calls.at(-1)[1] !== GA_ID) fail(f, `GA4 loader must call gtag js, then config ${GA_ID}, after the consent calls`);
+        } else if (names.includes("js") || names.includes("config")) fail(f, `GA4 must not be configured for ${who}`);
+      }
+      // Accept loads the tag once; a later Reject switches it off, is stored, and clears GA's cookies.
+      const r = run(loader[0], host, { zone: "Europe/Paris", cookies: "_ga=1; _ga_26TQ409RVG=2; other=3" });
+      r.consent.set("granted"); r.consent.set("denied"); r.consent.set("granted");
+      if (r.added.length !== 1 || r.store.get("js7-consent") !== "granted" || r.disabled()) fail(f, "accepting must load the tag once and store the choice");
+      r.cleared.length = 0;
+      r.consent.set("denied");
+      if (!r.disabled() || r.store.get("js7-consent") !== "denied" || r.calls().at(-1)[2].analytics_storage !== "denied") fail(f, "rejecting after accepting must switch analytics off and store the choice");
+      if (!r.cleared.some((c) => c.startsWith("_ga=;")) || !r.cleared.some((c) => c.startsWith("_ga_26TQ409RVG=;")) || r.cleared.some((c) => c.startsWith("other"))) fail(f, "rejecting must clear Google Analytics cookies, and only those");
     }
     for (const host of ["localhost", "127.0.0.1", "", "jessysiete-js7.herokuapp.com", `${live}.example.com`]) {
-      const { added, calls, stub } = run(loader[0], host);
-      if (added.length || calls.length) fail(f, `GA4 loader must do nothing on "${host}"`);
+      const { added, calls, stub, consent } = run(loader[0], host);
+      consent.set("granted");
+      if (added.length || calls().some((c) => c[0] !== "consent")) fail(f, `GA4 loader must load nothing on "${host}"`);
       if (!stub) fail(f, `gtag() must exist on "${host}" so event calls are safe`);
     }
+    // Banner: hidden until site.js decides, both choices present and styled the same, reachable from the footer.
+    const banner = html.match(/<section class="consent[^"]*" id="consent"[^>]*>[\s\S]*?<\/section>/)?.[0] || "";
+    if (!/^<section[^>]*\shidden>/.test(banner)) fail(f, "the consent banner is missing, or isn't hidden by default");
+    const cls = (v) => banner.match(new RegExp(`<button type="button" class="([^"]+)" data-consent="${v}">`))?.[1];
+    if (!cls("granted") || cls("granted") !== cls("denied")) fail(f, "the consent banner needs Accept and Reject buttons with the same style");
+    if (!/data-consent-close aria-label="[^"]+"/.test(banner)) fail(f, "the consent banner needs a labelled close button");
+    const foot = html.match(/<footer class="statusbar"[\s\S]*?<\/footer>/)?.[0] || "";
+    if (!/<a href="\/privacy\/">/.test(foot) || !/data-consent-open/.test(foot)) fail(f, "the footer needs the Privacy link and the Cookie settings button");
   }
+  // The banner wears the opposite theme so it stands out from the page's own windows.
+  for (const [page, own] of [["dark", "light"], ["light", "dark"]]) if (!css.includes(`[data-theme="${page}"] .consent { color-scheme: ${own}; }`)) fail("assets/site.css", `the consent banner must use the ${own} palette on the ${page} theme`);
+  // /privacy/ gives the privacy contact, and that address appears nowhere else.
+  const privacy = await readFile(join(DIST, "privacy/index.html"), "utf8");
+  if (!privacy.includes(`href="mailto:${SITE.privacyEmail}"`)) fail("privacy/index.html", `must give ${SITE.privacyEmail} as the contact`);
+  if (!/expires after 2 months/.test(privacy) || !/Summary reports[^.]*kept longer/.test(privacy)) fail("privacy/index.html", "must state the 2-month retention and that summary reports are kept longer");
+  for (const f of files) if (f !== join("privacy", "index.html") && (await readFile(join(DIST, f), "utf8")).includes(SITE.privacyEmail)) fail(f, `${SITE.privacyEmail} belongs on /privacy/ only`);
+  if (!(await readFile(join(DIST, "sitemap.xml"), "utf8")).includes(`${SITE.url}/privacy/<`)) fail("sitemap.xml", "is missing /privacy/");
 }
 
 // "Copy email" is the main contact action, and a button, so GA4 can't see it without an event.

@@ -4,7 +4,7 @@
 //   - one view per page (home, each study, system) and the inlined script parses
 //   - every href="#…" lands on an element or a data-view
 //   - no "/…" site-relative links that only resolve on the server (they 404 from a file)
-//   - no analytics tag (opening the file must not count as a visit)
+//   - no analytics tag (opening the file must not count as a visit) and no consent banner
 //   - the shared page-integrity rules (unique ids, ARIA references, leaked "undefined", noopener)
 import { readFile, readdir, writeFile, mkdtemp } from "node:fs/promises";
 import { join } from "node:path";
@@ -28,6 +28,7 @@ for (const [, frag] of html.matchAll(/href="#([^"]*)"/g)) if (frag && !ids.has(f
 for (const [, href] of html.matchAll(/href="(\/[^"]*)"/g)) fail(`site-relative link "${href}" won't resolve in a single file`);
 
 if (/googletagmanager/.test(html)) fail("contains the GA4 tag; analytics belongs on the live site only");
+if (/id="consent"|<button[^>]*data-consent-open/.test(html)) fail("contains the consent banner or its button; there's no analytics here to consent to");
 
 pageIntegrity(html, fail);
 

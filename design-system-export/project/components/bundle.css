@@ -873,6 +873,30 @@
   .toast { display: grid; gap: 0.1rem; padding: var(--space-sm) var(--space-md); background: var(--window-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: var(--border-width) solid var(--window-border); border-left: 4px solid var(--color-success); border-radius: var(--radius-sm); box-shadow: var(--shadow-raised); font-size: var(--text-body-sm); animation: toast-in var(--duration-standard) var(--ease-standard); }
   @keyframes toast-in { from { opacity: 0; translate: 0 0.5rem; } }
 
+  /* analytics consent: a small window pinned to the bottom, below the palette and above the page.
+     site.js measures it into --consent-h so toasts, focus and the page end stay clear of it.
+     It wears the opposite theme (light on the dark site, dark on the light one) with a pink title bar,
+     so it can't be mistaken for one of the page's windows. Every pair is one contrast.mjs checks. */
+  [data-theme="dark"] .consent { color-scheme: light; }
+  [data-theme="light"] .consent { color-scheme: dark; }
+  .consent { position: fixed; left: var(--space-md); bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(28rem, calc(100% - 2 * var(--space-md))); max-height: calc(100dvh - 2 * var(--space-md)); overflow-y: auto; color: var(--color-text); border: var(--border-strong) solid var(--color-secondary); box-shadow: 0 0 0 1px var(--color-surface), 0 0.75rem 2.5rem rgb(0 0 0 / 0.45); }
+  .consent[hidden], .consent-now[hidden] { display: none; }
+  .consent .chrome-title { margin: 0; font: 500 var(--text-label)/1.4 var(--font-ui); letter-spacing: normal; text-transform: none; }
+  .consent .chrome { background: var(--color-secondary); color: var(--color-text-on-secondary); border-bottom: 0; }
+  .consent .window-close:hover { background: color-mix(in srgb, var(--color-text-on-secondary) 18%, transparent); color: inherit; }
+  .consent .window-close:focus-visible { outline-color: var(--color-text-on-secondary); outline-offset: -4px; }
+  .consent-btn, .consent-btn:hover { background: var(--color-text); border-color: var(--color-text); color: var(--color-surface); }
+  .consent-btn:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  @media (prefers-reduced-motion: no-preference) { .consent { animation: toast-in var(--duration-standard) var(--ease-standard); } }
+  .consent-body { display: grid; gap: var(--space-sm); padding: var(--space-sm) var(--space-md) var(--space-md); font-size: var(--text-body-sm); line-height: 1.5; }
+  .consent-now { font-size: var(--text-label); color: var(--color-text-secondary); }
+  .consent-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); }
+  /* short screens (small or sideways phones): in the page flow at the top, or it would cover the heading */
+  @media (max-height: 600px) { .consent { position: relative; left: auto; bottom: auto; width: auto; max-height: none; margin: var(--space-sm); } }
+  html:has(.consent:not([hidden])) { scroll-padding-bottom: calc(var(--consent-h, 0px) + var(--space-sm)); }
+  body:has(.consent:not([hidden])) { padding-bottom: var(--consent-h, 0px); }
+  body:has(.consent:not([hidden])) .toasts { bottom: calc(var(--consent-h, 0px) + var(--space-xs)); }
+
   /* command palette — a centred window on desktop, a bottom sheet on phones */
   .palette { width: min(40rem, calc(100% - 2rem)); max-height: min(32rem, 80dvh); margin: 12dvh auto auto; padding: 0; color: var(--color-text); overflow: hidden; }
   .palette[open] { display: flex; flex-direction: column; }
@@ -1080,5 +1104,5 @@
   [data-mode="bundle"] [data-view][hidden] { display: none; }
   main:focus { outline: none; }
   @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
-  @media print { .menubar, .statusbar, .palette, body::after, .toolbar { display: none !important; } details.deep::details-content { block-size: auto; content-visibility: visible; } }
+  @media print { .menubar, .statusbar, .palette, .consent, body::after, .toolbar { display: none !important; } details.deep::details-content { block-size: auto; content-visibility: visible; } }
 }

@@ -235,7 +235,7 @@ const locationBar = (items) => `<nav aria-label="Breadcrumb" class="crumbs locat
 
 function header(L, current) {
   const item = (id, label, href) => `<li><a href="${href}" class="menu-link" data-section="${id}"${current === id ? ' aria-current="page"' : ""}>${label}</a></li>`;
-  return `<a class="skip" href="#main">Skip to content</a>
+  return `<a class="skip" href="#main">Skip to content</a>${L.mode === "site" ? `\n${consentBanner}` : ""}
 <header class="menubar" id="top">
   <a class="wordmark" href="${L.page("home")}" aria-label="Jessica Mendez, home"><span class="wm-name">Jessica <span class="wm-at">[@]</span></span><span class="wm-domain mono">jessysiete.com</span></a>
   <nav aria-label="Primary"><ul class="menu" role="list">
@@ -269,7 +269,7 @@ function footer(L, path) {
       <li><a href="mailto:${SITE.email}">${SITE.email}</a></li>
       <li><a href="${SITE.sameAs[0]}" rel="me noopener">github.com/${SITE.handle}</a></li>
       <li><a href="${SITE.sameAs[1]}" rel="me noopener">linkedin.com/in/${SITE.handle}</a></li>
-      ${L.mode === "site" ? `<li><a href="/llms.txt">llms.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li>` : `<li><a href="${L.page("system")}">design system</a></li>`}
+      ${L.mode === "site" ? `<li><a href="/llms.txt">llms.txt</a></li><li><a href="/sitemap.xml">sitemap.xml</a></li><li><a href="/privacy/">Privacy</a> · <button type="button" class="linklike" data-consent-open>Cookie settings</button></li>` : `<li><a href="${L.page("system")}">design system</a></li>`}
     </ul>
     <ul class="b88" role="list" aria-label="Site badges">
       <li class="b88-i"><b>BUILT IN</b><span>PUBLIC</span></li>
@@ -601,6 +601,61 @@ function changelogView(L) {
 
 const changelogMd = () => `# Changelog\n\nEvery update to jessysiete.com and the JS7 design system behind it, newest first.\n\n${clGroups(CHANGELOG).map((g) => `## ${g.month}\n\n${g.items.map((e) => `### v${e.version} — ${e.title}\n\n_${CL_TYPE[e.type]?.label || e.type} · ${e.tag} · ${e.date}_\n\n${paras(e.summary).join("\n\n")}`).join("\n\n")}`).join("\n\n")}\n\nAuthor: ${SITE.name} · ${SITE.url}/changelog/\n`;
 
+/* ───────────────────────────── /privacy/ ───────────────────────────── */
+
+// Say only what's true of the live setup: GA4 with enhanced measurement and the copy_email event,
+// 2-month retention, no ad features. When any of that changes, change this and SITE.privacyUpdated.
+function privacyView(L) {
+  const ext = (href, text) => `<a href="${href}" class="external-link" target="_blank" rel="noopener noreferrer">${text}<span class="external-link-icon" aria-hidden="true">↗</span><span class="sr"> (opens in a new tab)</span></a>`;
+  return `<article class="privacy" aria-labelledby="privacy-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">privacy</li>`)}
+  <div class="band"><div class="page prose">
+    <header>
+      <h1 id="privacy-title" class="h1">Privacy</h1>
+      <p class="lead">This site uses Google Analytics to see which pages get read. There are no ads here.</p>
+      <p class="note">Last updated <time datetime="${SITE.privacyUpdated}">${SITE.privacyUpdated}</time></p>
+    </header>
+    <section class="cs-section" aria-labelledby="privacy-choice">
+      <h2 class="h2" id="privacy-choice">Your choice</h2>
+      <p>In the European Economic Area, the UK and Switzerland, analytics stays off until you accept it. This site goes by your browser's time zone, so if you're traveling or using a VPN, you may see the banner when you don't need it, or not see it when you should.</p>
+      <p>Everywhere else, analytics is on from the start. Wherever you are, you can turn it on or off here or at the bottom of any page:</p>
+      <p><button type="button" class="btn btn-secondary" data-consent-open>Cookie settings</button></p>
+      <p>Turning it off also deletes the analytics cookies. Google offers a ${ext("https://tools.google.com/dlpage/gaoptout", "browser add-on")} that blocks Google Analytics on every site.</p>
+    </section>
+    <section class="cs-section" aria-labelledby="privacy-collected">
+      <h2 class="h2" id="privacy-collected">What's collected</h2>
+      <p>When analytics is on, Google Analytics records:</p>
+      <ul>
+        <li>the pages you open, when, and the site or link that brought you here</li>
+        <li>how you use them: scrolling to the end, time on the page, clicks on links to other sites, and use of the “Copy email” button (that it was used and where, not who you are)</li>
+        <li>your browser, device type, screen size and language</li>
+        <li>your approximate location, such as your city. Google works it out from your IP address and says it doesn't keep the address itself.</li>
+      </ul>
+      <p>Reports show totals and patterns, not names. Google explains ${ext("https://policies.google.com/technologies/partner-sites", "how it uses information from sites like this one")}. It may process this data outside your country, including in the United States.</p>
+    </section>
+    <section class="cs-section" aria-labelledby="privacy-cookies">
+      <h2 class="h2" id="privacy-cookies">Cookies and browser storage</h2>
+      <ul>
+        <li><code>_ga</code> and <code>_ga_${GA_ID.replace("G-", "")}</code>: Google Analytics cookies that tell one visitor and one visit from another. They last up to two years, and they're set only when analytics is on.</li>
+        <li>Your cookie choice and your light or dark theme are saved in your browser. They stay there and aren't sent to this site or to Google.</li>
+      </ul>
+    </section>
+    <section class="cs-section" aria-labelledby="privacy-kept">
+      <h2 class="h2" id="privacy-kept">How long it's kept</h2>
+      <p>Detailed visit data expires after 2 months, and Google deletes expired data once a month. Summary reports, such as total page views, are kept longer, and copies may be saved.</p>
+    </section>
+    <section class="cs-section" aria-labelledby="privacy-services">
+      <h2 class="h2" id="privacy-services">Services that run the site</h2>
+      <p>Two services see your IP address on every visit, whatever you choose above, because your browser contacts them to show the page: Heroku, which hosts the site, and Google Fonts, which supplies the typefaces.</p>
+    </section>
+    <section class="cs-section" aria-labelledby="privacy-contact">
+      <h2 class="h2" id="privacy-contact">Questions and requests</h2>
+      <p>To ask a question, or to see or delete data about you, write to <a href="mailto:${SITE.privacyEmail}">${SITE.privacyEmail}</a>. In the European Economic Area, the UK and Switzerland, you can also complain to your data protection authority.</p>
+    </section>
+  </div></div>
+</article>`;
+}
+
 /* ───────────────────────────── /system/kit/ ───────────────────────────── */
 
 const KIT_GROUPS = ["Cover", "Containers", "Actions", "Forms", "Status", "Data", "Navigation", "Feedback"];
@@ -705,23 +760,69 @@ const setRegisters = (t) => {
 const prefs = () => `<script>{try{const d=document.documentElement;localStorage.removeItem("js7-style");const t=localStorage.getItem("js7-theme");d.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}}</script>`;
 const themeColor = (mode) => `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${REG.bg[REG.list[0]]?.[mode]}"${REG.list.map((r) => ` data-${r}="${REG.bg[r][mode]}"`).join("")}>`;
 
-// GA4, live site only. Local previews serve the same dist/ as production, so the host check runs in
-// the browser. It uses the canonical host, not a SITE_URL override, so test deploys never count as
-// visits. dataLayer and gtag() always exist, so a gtag("event", …) call off production does nothing.
+// GA4, live site only, and only with consent where the law asks for it (src/consent.mjs).
+// Local previews serve the same dist/ as production, so the host check runs in the browser. It uses
+// the canonical host, not a SITE_URL override, so test deploys never count as visits.
+// The tag isn't requested until analytics is allowed ("basic" consent mode): Google's tag would
+// otherwise send cookieless hits while consent is denied. window.analyticsConsent is the page's one
+// switch: src/site.js runs the banner on it, and events are sent only while it's granted.
 const GA_ID = "G-26TQ409RVG";
 const GA_HOST = new URL(SITE_BASE.url).hostname;
+let consentJs = ""; // src/consent.mjs without exports or comments, set in main()
 const analytics = () => `<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  if (${JSON.stringify([GA_HOST, `www.${GA_HOST}`])}.includes(location.hostname)) {
-    const s = document.createElement("script");
-    s.async = true;
-    s.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";
-    document.head.append(s);
-    gtag('js', new Date());
-    gtag('config', '${GA_ID}');
-  }
+  window.analyticsConsent = (() => {
+    ${consentJs.trim().replace(/\n/g, "\n    ")}
+    const KEY = "js7-consent", ads = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+    const live = ${JSON.stringify([GA_HOST, `www.${GA_HOST}`])}.includes(location.hostname);
+    let zone; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
+    const ask = needsConsent(zone);
+    const saved = () => { try { const v = localStorage.getItem(KEY); return v === "granted" || v === "denied" ? v : null; } catch { return null; } };
+    let choice = saved(), loaded = false;
+    const state = { get choice() { return choice; }, get granted() { return choice ? choice === "granted" : !ask; } };
+    gtag('consent', 'default', { ...ads, analytics_storage: 'denied', region: CONSENT_REGIONS });
+    gtag('consent', 'default', { ...ads, analytics_storage: 'granted' });
+    const apply = () => {
+      window["ga-disable-${GA_ID}"] = !state.granted;
+      if (choice) gtag('consent', 'update', { analytics_storage: choice });
+      if (!state.granted) {
+        // Rejected or withdrawn: clear the cookies an earlier yes may have left.
+        for (const c of document.cookie.split("; ")) {
+          const name = c.split("=")[0];
+          if (/^_ga(_|$)/.test(name)) for (const d of ["", "; domain=${GA_HOST}", "; domain=www.${GA_HOST}"]) document.cookie = name + "=; path=/; max-age=0" + d;
+        }
+      } else if (live && !loaded) {
+        loaded = true;
+        const s = document.createElement("script");
+        s.async = true;
+        s.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";
+        document.head.append(s);
+        gtag('js', new Date());
+        gtag('config', '${GA_ID}');
+      }
+    };
+    state.set = (v) => { choice = v; try { localStorage.setItem(KEY, v); } catch {} apply(); };
+    // A prerendered, restored or second tab may predate the choice: read it again.
+    const sync = () => { const v = saved(); if (v && v !== choice) { choice = v; apply(); dispatchEvent(new Event("consentchange")); } };
+    document.addEventListener("prerenderingchange", sync);
+    addEventListener("pageshow", sync);
+    addEventListener("storage", sync);
+    apply();
+    return state;
+  })();
 </script>`;
+
+// The banner ships hidden and src/site.js shows it, so without JavaScript (no analytics either)
+// nobody is asked. It sits right after the skip link, so the keyboard reaches it first.
+const consentBanner = `<section class="consent window" id="consent" aria-labelledby="consent-title" tabindex="-1" hidden>
+  <div class="chrome"><h2 class="chrome-title mono" id="consent-title">Analytics cookies</h2><button type="button" class="window-close mono" data-consent-close aria-label="Close without accepting"><span aria-hidden="true">[x]</span></button></div>
+  <div class="consent-body">
+    <p>Can this site use Google Analytics cookies to see which pages get read? No ads. <a href="/privacy/">What's collected</a></p>
+    <p class="consent-now mono" data-consent-now hidden></p>
+    <div class="consent-actions"><button type="button" class="btn consent-btn" data-consent="denied">Reject</button><button type="button" class="btn consent-btn" data-consent="granted">Accept</button></div>
+  </div>
+</section>`;
 
 function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "website" }) {
   const url = `${SITE.url}${path}`;
@@ -793,6 +894,7 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${
 - [Home](${SITE.url}/): positioning, selected work, skills and technical stack, about and contact
 - [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual registers)
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
+- [Privacy](${SITE.url}/privacy/): what Google Analytics collects, cookies, retention and how to opt out
 
 ## Notes for agents
 
@@ -829,17 +931,21 @@ async function main() {
   // Inline the shared pure helper (strip its `export`) so both the served file and the
   // single-file artifact ship it without an import; it stays one source, tested separately.
   const inlineMod = async (f) => (await readFile(p(f), "utf8")).replace(/^export\s+/gm, "");
+  consentJs = (await inlineMod("src/consent.mjs")).replace(/^\s*\/\/.*\n/gm, "").replace(/\n{2,}/g, "\n");
   const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
     system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set with two registers, Nightshift (an after-hours terminal in phosphor green and hot pink) and Boardroom (glossy chrome and glass), each in light and dark, with computed contrast and documented components.", path: "/system/" },
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
+    privacy: { title: "Privacy · Jessica Mendez", description: "What jessysiete.com collects with Google Analytics, which cookies it uses, how long the data is kept, how to turn analytics off, and who to contact.", path: "/privacy/" },
   };
   const ldHome = graph(ldWebsite(), ldPerson(), { "@type": "ProfilePage", "@id": `${SITE.url}/#profile`, url: `${SITE.url}/`, name: SITE.title, mainEntity: { "@id": PERSON_ID }, dateModified: today, isPartOf: { "@id": `${SITE.url}/#website` } }, { "@type": "ItemList", name: "Selected work", itemListElement: studies.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: studyUrl(s), name: s.title })) });
   const ldStudy = (s) => graph(ldWebsite(), ldPerson(), { "@type": "Article", "@id": `${studyUrl(s)}#article`, headline: s.title, alternativeHeadline: s.subtitle, description: s.description, abstract: paras(s.lede).join(" "), url: studyUrl(s), author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, datePublished: today, dateModified: today, inLanguage: SITE.lang, genre: s.type, keywords: s.tags.join(", "), about: s.layers.map((l) => ({ "@type": "Thing", name: l })), isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Work", "/#work"], [s.title, `/work/${s.slug}/`]]));
   const ldSystem = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7: the design system behind this site", description: pagesMeta.system.description, url: `${SITE.url}/system/`, author: { "@id": PERSON_ID }, dateModified: today, proficiencyLevel: "Expert" }, crumbs([["Home", "/"], ["System", "/system/"]]));
   const ldChangelog = graph(ldWebsite(), ldPerson(), { "@type": "CollectionPage", "@id": `${SITE.url}/changelog/#page`, url: `${SITE.url}/changelog/`, name: "Changelog", description: pagesMeta.changelog.description, dateModified: CHANGELOG[0].date, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Changelog", "/changelog/"]]));
+
+  const ldPrivacy = graph(ldWebsite(), ldPerson(), { "@type": "WebPage", "@id": `${SITE.url}/privacy/#page`, url: `${SITE.url}/privacy/`, name: "Privacy", description: pagesMeta.privacy.description, dateModified: SITE.privacyUpdated, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Privacy", "/privacy/"]]));
 
   /* production site */
   const S = linker("site");
@@ -860,6 +966,7 @@ async function main() {
   await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
   await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("changelog", changelogView(S), "~/changelog") }));
   await write("changelog/index.md", changelogMd());
+  await write("privacy/index.html", doc({ L: S, ...pagesMeta.privacy, alt: "/llms.txt", ld: ldPrivacy, body: shell("privacy", privacyView(S), "~/privacy") }));
   await write("404.html", doc({ L: S, title: "Not found · Jessica Mendez", description: "This path does not exist on jessysiete.com. Head back to the home page to see the work and the design system.", path: "/404.html", alt: "/llms.txt", ld: "", body: shell("", `<section class="band"><div class="page"><div class="window">${chromeBar("bash")}<div class="window-body term"><p class="mono">jessica@jessysiete:~$ cd <span data-404-path></span></p><p class="mono error-text">bash: no such file or directory</p><h1 class="h1">404</h1><p><a class="btn btn-primary" href="/">cd ~</a></p></div></div></div></section>`, "~/404") }).replace('content="index, follow', 'content="noindex, follow'));
 
   await write("assets/site.css", siteCss);
@@ -869,7 +976,7 @@ async function main() {
   for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Nightshift.md", "Boardroom.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
   await cp(p("static"), out, { recursive: true });
 
-  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"], ["/changelog/", "0.4"]];
+  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join("\n")}\n</urlset>\n`);
   await write("llms.txt", llmsTxt(studies));
   await write("llms-full.txt", `# ${SITE.name}: full case studies\n\n${SITE.headline}\n\n${studies.map(studyMd).join("\n\n")}`);

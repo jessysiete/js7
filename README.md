@@ -25,6 +25,7 @@ design-system/              JS7: README, Components, Accessibility, Motion, Hand
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
   site.js                   progressive enhancement: Nightshift light/dark theme, lens filter, ⌘K palette, copy, router
+  consent.mjs               who is asked before analytics runs (time zone → banner), inlined into every page head
   nav-active.mjs            scrollspy selection, inlined into site.js at build
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
   frontmatter.mjs           frontmatter + YAML-subset parser, shared by build.mjs and the content tests
@@ -38,6 +39,7 @@ tools/
   artifact-check.mjs        checks the single-file build's views and links (npm run test:artifact)
   nav-test.mjs              unit tests for src/nav-active.mjs
   palette-test.mjs          unit tests for src/palette-filter.mjs
+  consent-test.mjs          unit tests for src/consent.mjs
   changelog-test.mjs        both changelogs agree, and site, package, lockfile and token versions match
   content-test.mjs          case-study schema, metrics, cross-links, skills and archive guards (no build needed)
   serve.mjs                 tiny static server
@@ -78,7 +80,7 @@ The live site renders **Nightshift only, dark by default**; the menu-bar control
 | Concern | How |
 |---|---|
 | Readable without JS | Every page is complete static HTML; JS only enhances |
-| One page per URL | `/`, `/work/<slug>/`, `/system/`, `/system/kit/`, `/changelog/`, `404.html`; canonical on each |
+| One page per URL | `/`, `/work/<slug>/`, `/system/`, `/system/kit/`, `/changelog/`, `/privacy/`, `404.html`; canonical on each |
 | Structured data | JSON-LD `@graph`: `WebSite`, `Person` (jobTitle, knowsAbout, sameAs, email, roles sought), `ProfilePage` + `ItemList` (home), `Article` + `BreadcrumbList` (studies), `TechArticle` (system) |
 | Snippets & sharing | Meta description per page, Open Graph, Twitter card, `theme-color` per scheme |
 | Discovery | `sitemap.xml`, `robots.txt` that explicitly welcomes GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others |
