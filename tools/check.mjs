@@ -100,6 +100,21 @@ if (/source-of-truth/.test(llms)) fail("llms.txt", "still references the retired
 const after = css.match(/body::after\s*\{([^}]*)\}/)?.[1] || "";
 const z = Number(after.match(/z-index:\s*(-?\d+)/)?.[1]);
 if (!(z < 0)) fail("assets/site.css", `body::after (scanlines) must sit behind content (z-index < 0), found ${after ? z : "no rule"}`);
+// Backdrop flicker (3.2.1): the grid must stay on its own fixed layer, body::before. Painted on the page
+// itself with a fixed background, it repaints on every scroll frame and flickers during section jumps.
+{
+  const flicker = (m) => fail("assets/site.css", `${m} (this brings back the backdrop flicker on section jumps)`);
+  // Comments go first: the one above body::before names the old declaration.
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{};]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sels: sel.split(",").map((x) => x.trim()), body }));
+  if (rules.some((r) => /(?:^|[;\s])(?:background(?:-attachment)?|--page-backdrop)\s*:[^;]*\bfixed\b/.test(r.body))) flicker("no background may be fixed (background-attachment: fixed, or fixed in the shorthand)");
+  if (rules.some((r) => r.sels.some((x) => /^(html|body|:root)(?![\w-])(?!.*(::|\s))/.test(x)) && /(?:^|[;\s])background(?:-image)?\s*:[^;]*var\(--page-backdrop\)/.test(r.body))) flicker("the page itself must not paint --page-backdrop; body::before does");
+  const layer = rules.filter((r) => r.sels.includes("body::before")).map((r) => r.body).join(";");
+  const values = (prop) => [...layer.matchAll(new RegExp(`(?:^|[;\\s])${prop}\\s*:\\s*([^;]+)`, "g"))].map((m) => m[1].trim());
+  const every = (list, test) => list.length > 0 && list.every(test);
+  if (!every(values("position"), (v) => v === "fixed")) flicker("body::before must be position: fixed");
+  if (!every(values("z-index"), (v) => Number(v) < 0)) flicker("body::before must have a negative z-index");
+  if (!every(values("background"), (v) => v.includes("var(--page-backdrop)"))) flicker("body::before must paint --page-backdrop");
+}
 // Changelog: every entry's type maps to a known badge (no neutral fallback), and the legend lists
 // all four types, Feature included.
 const cl = await readFile(join(DIST, "changelog/index.html"), "utf8");
