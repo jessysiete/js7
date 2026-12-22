@@ -59,14 +59,23 @@
   });
   syncStatus();
 
+  /* ── analytics events ── */
+  // gtag() is defined in the page head (build.mjs, analytics()); the single-file artifact has none.
+  const track = (event, params) => { if (typeof gtag === "function") gtag("event", event, params); };
+
   /* ── copy ── */
+  // Resolves to true only when the text reached the clipboard, so a blocked copy is never counted.
   const copy = async (text, label = "Copied") => {
-    try { await navigator.clipboard.writeText(text); toast(label, text); }
-    catch { toast("Copy blocked by the browser", text); }
+    try { await navigator.clipboard.writeText(text); }
+    catch { toast("Copy blocked by the browser", text); return false; }
+    toast(label, text);
+    return true;
   };
+  const copyAndTrack = async (text, label, event, location) => { if (await copy(text, label)) track(event, { location }); };
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-copy]");
-    if (b) copy(b.dataset.copy, b.dataset.copyLabel);
+    if (b?.dataset.track) copyAndTrack(b.dataset.copy, b.dataset.copyLabel, b.dataset.track, b.dataset.trackLocation);
+    else if (b) copy(b.dataset.copy, b.dataset.copyLabel);
     const c = e.target.closest("[data-copy-code]");
     if (c) copy(c.closest(".code").querySelector("code").textContent, "Code copied");
   });
@@ -181,7 +190,7 @@
     ...(bundle ? [] : [{ group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") }]),
     { group: "Theme", label: "Dark theme", hint: "set theme", run: () => setTheme("dark") },
     { group: "Theme", label: "Light theme", hint: "set theme", run: () => setTheme("light") },
-    { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copy("jessica@jessysiete.com", "Email copied") },
+    { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copyAndTrack("jessica@jessysiete.com", "Email copied", "copy_email", "palette") },
   ];
   let matches = commands, active = 0;
   const render = () => {

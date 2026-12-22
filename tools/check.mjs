@@ -191,5 +191,23 @@ if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: col
   }
 }
 
+// "Copy email" is the main contact action, and a button, so GA4 can't see it without an event.
+// Every email copy button must say which event to send and where it sits on the page.
+{
+  const { SITE } = await import("../content/site.mjs");
+  const locations = [];
+  for (const f of files) {
+    const html = await readFile(join(DIST, f), "utf8");
+    for (const [tag] of html.matchAll(/<button[^>]*\sdata-copy="[^"]*"[^>]*>/g)) {
+      if (!tag.includes(`data-copy="${SITE.email}"`)) continue;
+      const location = tag.match(/data-track-location="([^"]+)"/)?.[1];
+      if (!/data-track="copy_email"/.test(tag) || !location) fail(f, `email copy button must carry data-track="copy_email" and a data-track-location: ${tag}`);
+      else if (f === "index.html") locations.push(location);
+    }
+  }
+  if (locations.join() !== "hero,contact") fail("index.html", `expected tracked "Copy email" buttons in hero and contact, found [${locations}]`);
+  if (!/label: "Copy email address"[^\n]*"copy_email", "palette"/.test(js)) fail("assets/site.js", 'palette "Copy email address" must send copy_email with location "palette"');
+}
+
 console.log(errors ? `check: ${errors} problem(s) in ${files.length} pages` : `check: ${files.length} pages ok`);
 process.exit(errors ? 1 : 0);

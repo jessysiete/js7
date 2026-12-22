@@ -354,7 +354,7 @@ function homeView(L, studies) {
     <div class="hero-side">
       <p class="role mono"><span class="prompt-glyph" aria-hidden="true">›</span> ${esc(SITE.jobTitle)} · ${esc(SITE.focus)}</p>
       <p class="lead">${esc(SITE.headline)}</p>
-      <p class="cta-row"><a class="btn btn-primary" href="${L.anchor("home", "work")}">See the work</a><button type="button" class="btn btn-secondary" data-copy="${SITE.email}" data-copy-label="Email copied">Copy email</button></p>
+      <p class="cta-row"><a class="btn btn-primary" href="${L.anchor("home", "work")}">See the work</a><button type="button" class="btn btn-secondary" data-copy="${SITE.email}" data-copy-label="Email copied" data-track="copy_email" data-track-location="hero">Copy email</button></p>
     </div>
   </div>
 </section>
@@ -412,7 +412,7 @@ function homeView(L, studies) {
         <p class="mono small muted">open to</p>
         <ul class="tags" role="list">${SITE.seekingRoles.map((r) => `<li class="tag">${esc(r)}</li>`).join("")}</ul>
         <p class="contact-mail"><a href="mailto:${SITE.email}" class="mono">${SITE.email}</a></p>
-        <p class="cta-row"><button type="button" class="btn btn-primary" data-copy="${SITE.email}" data-copy-label="Email copied">Copy email</button><a class="btn btn-secondary" href="${SITE.sameAs[0]}" rel="me noopener">GitHub</a><a class="btn btn-secondary" href="${SITE.sameAs[1]}" rel="me noopener">LinkedIn</a></p>
+        <p class="cta-row"><button type="button" class="btn btn-primary" data-copy="${SITE.email}" data-copy-label="Email copied" data-track="copy_email" data-track-location="contact">Copy email</button><a class="btn btn-secondary" href="${SITE.sameAs[0]}" rel="me noopener">GitHub</a><a class="btn btn-secondary" href="${SITE.sameAs[1]}" rel="me noopener">LinkedIn</a></p>
       </div>
     </div>
   </div>
