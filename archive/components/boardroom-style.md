@@ -23,11 +23,12 @@ This file records what was unwired in 3.2.0.
   default. The command palette's `style: …` entries were removed.
 - **`tokens.json` `registerMeta`:** labels dropped the `V1`/`V2` ordinals (they
   collided with the project's semver). `short` became a status chip: Nightshift
-  `Live`, Boardroom `WIP`. Since 2026-12-22 Boardroom's chip reads `Retired`.
-- **System/kit pages:** unchanged in structure — both registers' specimens, the
-  comparison table, colour roles and all four theme previews remain. Only copy
-  was added about each register's status. Since 2026-12-19 it says Nightshift
-  is live and Boardroom is retired and kept for reference.
+  `Live`, Boardroom `WIP`. Boardroom's chip was changed to `Retired` on
+  2026-12-22, shortly before JS7-1162 removed it.
+- **System/kit pages:** unchanged in structure in 3.2.0. Both registers'
+  specimens, the comparison table, colour roles and all four theme previews
+  stayed, and only copy was added about each register's status. JS7-1162 later
+  removed Boardroom from both pages, which now show Nightshift in dark and light.
 
 ## How to re-enable Boardroom on the frontend
 
