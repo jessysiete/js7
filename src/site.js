@@ -1,5 +1,5 @@
 // site.js — progressive enhancement only. Every page is complete without it.
-// Teletype light/dark theme · role-lens filter · command palette · copy + toasts ·
+// dark/light mode · role-lens filter · command palette · copy + toasts ·
 // boot typing · hash router for the single-file bundle.
 {
   const root = document.documentElement;
@@ -31,30 +31,30 @@
     arm();
   };
 
-  /* ── theme ── */
-  // The site runs on the single Teletype register. The segmented control toggles its
-  // light/dark themes; dark is the default.
+  /* ── mode: dark or light ── */
+  // The site runs in one style, Teletype. The segmented control switches its mode; dark is the default.
+  // The choice is saved as js7-theme. That key keeps its old name so nobody's saved choice is lost.
   const STYLE = "teletype";
-  const THEMES = ["dark", "light"];
+  const MODES = ["dark", "light"];
   const syncStatus = () => {
-    const theme = root.dataset.theme || "dark";
-    $$("[data-set-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === theme)));
+    const mode = root.dataset.colorMode || "dark";
+    $$("[data-set-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setMode === mode)));
     $$("[data-status-style]").forEach((o) => (o.textContent = STYLE));
-    $$("[data-status-theme]").forEach((o) => (o.textContent = theme));
-    // browser chrome colour and favicon follow the register (values are data-* attributes from the build)
+    $$("[data-status-mode]").forEach((o) => (o.textContent = mode));
+    // browser chrome colour and favicon follow the style (values are data-* attributes from the build)
     $$('meta[name="theme-color"]').forEach((m) => { if (m.dataset[STYLE]) m.content = m.dataset[STYLE]; });
     $$('link[rel="icon"]').forEach((l) => { if (l.dataset[STYLE]) l.href = l.dataset[STYLE]; });
   };
-  const setTheme = (theme) => {
-    if (!THEMES.includes(theme)) return;
-    const apply = () => { root.dataset.theme = theme; store.set("js7-theme", theme); syncStatus(); };
+  const setMode = (mode) => {
+    if (!MODES.includes(mode)) return;
+    const apply = () => { root.dataset.colorMode = mode; store.set("js7-theme", mode); syncStatus(); };
     document.startViewTransition && !reduced ? document.startViewTransition(apply) : apply();
   };
-  const cycleTheme = () => setTheme(THEMES[(THEMES.indexOf(root.dataset.theme || "dark") + 1) % THEMES.length]);
+  const cycleMode = () => setMode(MODES[(MODES.indexOf(root.dataset.colorMode || "dark") + 1) % MODES.length]);
   document.addEventListener("click", (e) => {
-    const s = e.target.closest("[data-set-theme]");
-    if (s) setTheme(s.dataset.setTheme);
-    if (e.target.closest("[data-cycle-theme]")) { cycleTheme(); toast(`Theme: ${root.dataset.theme || "dark"}`); }
+    const s = e.target.closest("[data-set-mode]");
+    if (s) setMode(s.dataset.setMode);
+    if (e.target.closest("[data-cycle-mode]")) { cycleMode(); toast(`Mode: ${root.dataset.colorMode || "dark"}`); }
   });
   syncStatus();
 
@@ -236,8 +236,8 @@
       { group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") },
       { group: "Navigate", label: "Privacy", hint: "/privacy/", run: () => go("/privacy/") },
     ]),
-    { group: "Theme", label: "Dark theme", hint: "set theme", run: () => setTheme("dark") },
-    { group: "Theme", label: "Light theme", hint: "set theme", run: () => setTheme("light") },
+    { group: "Mode", label: "Dark mode", hint: "color theme", run: () => setMode("dark") },
+    { group: "Mode", label: "Light mode", hint: "color theme", run: () => setMode("light") },
     { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copyAndTrack("jessica@jessysiete.com", "Email copied", "copy_email", "palette") },
   ];
   let matches = commands, active = 0;
@@ -290,12 +290,12 @@
     });
   }
 
-  /* ── /system/kit/: preview theme for the live cards ── */
+  /* ── /system/kit/: the cards' theme, which is one style in one mode (teletype-dark) ── */
   const kitBtns = $$("[data-kit-theme]");
   if (kitBtns.length) {
     const frames = $$(".kit-frame");
     const root = document.documentElement;
-    const mode = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const mode = root.dataset.colorMode || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const valid = (t) => kitBtns.some((b) => b.dataset.kitTheme === t);
     const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/kit/?theme=teletype-light
     let current = valid(asked) ? asked : `${root.dataset.style || "teletype"}-${mode}`;

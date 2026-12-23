@@ -1,6 +1,6 @@
 # Geometric
 
-Geometric is a register in progress, selected with `data-style="geometric"` on any element. It has a dark theme only. You can preview it on `/system/` and in the kit; the rest of the site runs on [Teletype](Teletype.md).
+Geometric is a style in progress, selected with `data-style="geometric"` on any element. It has a dark mode only. You can preview it on `/system/` and in the kit; the rest of the site runs on [Teletype](Teletype.md).
 
 ## Brief
 
@@ -8,7 +8,7 @@ A near-black field creates a focused gallery atmosphere. Warm cream type and sma
 
 It should feel curious, precise and tactile: part study desk, part design archive, part construction kit.
 
-## The dark theme
+## Dark mode
 
 | Role | Value |
 |---|---|
@@ -21,7 +21,7 @@ It should feel curious, precise and tactile: part study desk, part design archiv
 | Links | Pale blue `#9bb7ff`, underlined |
 | Success | Green `#79b995` |
 
-There is no light theme yet. Until there is, each color repeats its dark value in both slots of `tokens.json`, and a Geometric panel stays dark whatever `data-theme` says.
+There is no light mode yet. Until there is, each color repeats its dark value in both slots of `tokens.json`, and a Geometric panel stays dark whatever `data-color-mode` says.
 
 ## What it looks like
 
@@ -45,14 +45,14 @@ There is no light theme yet. Until there is, each color repeats its dark value i
 
 ## What must not change
 
-- **Content and structure.** The HTML, reading order and headings are the same in every register.
+- **Content and structure.** The HTML, reading order and headings are the same in every style.
 - **Near-black dominates.** The primary colors are signals, never a rainbow wash.
 - **Red as text** goes through `primary-text`; the raw `primary` is for fills and UI. Red and green are never the only difference between two states.
 - **Shapes never sit over text** or get in the way of the reading order.
 
 ## Still to come
 
-- A light theme.
+- A light mode.
 - Circles, squares and triangles as decorative accents. They are accents, not a code: a shape never stands for a layer, role or category.
 - Assembly motion: shapes settle into place once, with nothing looping, and everything stays still under reduced motion.
 - A control for choosing the style on the live site.

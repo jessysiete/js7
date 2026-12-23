@@ -9,13 +9,13 @@
           that collapse to one column under 600px; status bar at the foot
 
    Layers: tokens (generated tokens.css) < reset < base < layout < components < diagrams < utilities.
-   Components read role tokens only; register differences come from tokens or the component
+   Components read role tokens only; style differences come from tokens or the component
    tokens below, never from [data-style] selectors inside components. */
 
 @layer tokens, reset, base, layout, components, diagrams, utilities;
 
-/* ── component tokens: per-register knobs that are too component-specific for tokens.json ──
-   Values that hold light-dark() resolve where they are used, so a data-theme subtree still works. */
+/* ── component tokens: per-style knobs that are too component-specific for tokens.json ──
+   Values that hold light-dark() resolve where they are used, so a data-color-mode subtree still works. */
 @layer tokens {
   :root, [data-style="teletype"] {
     --page-backdrop:
@@ -270,7 +270,7 @@
   /* statusbar footer */
   .statusbar { margin-top: var(--space-2xl); background: var(--bar-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--color-chrome-text); border-top: var(--border-width) solid var(--window-border); }
   .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-lg); padding: var(--space-xs) var(--space-gutter); font-size: var(--text-label); border-bottom: var(--rule); }
-  /* status fields: plain text in Teletype; the chip tokens let a register box them */
+  /* status fields: plain text in Teletype; the chip tokens let a style box them */
   .status-line > span { padding: var(--status-chip-pad); background: var(--status-chip-fill); border-radius: var(--radius-pill); }
   .status-ok { color: var(--color-primary-on-chrome); }
   .footer-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: var(--space-lg); align-items: start; padding: var(--space-lg) var(--space-gutter) var(--space-xl); }
@@ -346,7 +346,7 @@
   .cta-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
   .linklike { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline dotted; min-height: 1.5em; }
 
-  /* segmented control (Dark / Light theme toggle) */
+  /* segmented control (Dark / Light mode toggle) */
   .seg { display: inline-flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
   .seg-btn { min-height: 2.25rem; min-width: 2.75rem; padding: 0 var(--space-sm); border: 0; background: transparent; font: 600 var(--text-label)/1 var(--font-ui); }
   .seg-btn + .seg-btn { border-left: var(--border-width) solid var(--color-border); }
@@ -540,10 +540,10 @@
 
   /* analytics consent: a small window pinned to the bottom, below the palette and above the page.
      site.js measures it into --consent-h so toasts, focus and the page end stay clear of it.
-     It wears the opposite theme (light on the dark site, dark on the light one) with a pink title bar,
+     It wears the opposite mode (light on the dark site, dark on the light one) with a pink title bar,
      so it can't be mistaken for one of the page's windows. Every pair is one contrast.mjs checks. */
-  [data-theme="dark"] .consent { color-scheme: light; }
-  [data-theme="light"] .consent { color-scheme: dark; }
+  [data-color-mode="dark"] .consent { color-scheme: light; }
+  [data-color-mode="light"] .consent { color-scheme: dark; }
   .consent { position: fixed; left: var(--space-md); bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); z-index: 60; width: min(28rem, calc(100% - 2 * var(--space-md))); max-height: calc(100dvh - 2 * var(--space-md)); overflow-y: auto; color: var(--color-text); border: var(--border-strong) solid var(--color-secondary); box-shadow: 0 0 0 1px var(--color-surface), 0 0.75rem 2.5rem rgb(0 0 0 / 0.45); }
   .consent[hidden], .consent-now[hidden] { display: none; }
   .consent .chrome-title { margin: 0; font: 500 var(--text-label)/1.4 var(--font-ui); letter-spacing: normal; text-transform: none; }

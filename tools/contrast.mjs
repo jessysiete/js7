@@ -1,21 +1,21 @@
-// Computes the WCAG 2.x contrast matrix for every register × mode from
+// Computes the WCAG 2.x contrast matrix for every style × mode from
 // design-system/tokens.json. `node tools/contrast.mjs` prints Markdown;
 // `--check` exits 1 if any required pair misses its floor (used by `npm test`).
-// `--published` prints only what /system/ shows: no register marked `published: false`, and no
+// `--published` prints only what /system/ shows: no style marked `published: false`, and no
 // pair marked check-only. `--check` always covers everything.
 //
-// Registers, their labels, inheritance, fills and glass settings are read from
-// $extensions["com.jessysiete"] — nothing here names a register.
+// Styles, their labels, inheritance, fills and glass settings are read from
+// $extensions["com.jessysiete"] — nothing here names a style.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const tokens = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
 const META = tokens.$extensions["com.jessysiete"];
 const PUBLISHED = process.argv.includes("--published");
-const meta = (reg) => META.registerMeta?.[reg] || {};
-const REGISTERS = META.registers.filter((r) => !PUBLISHED || meta(r).published !== false);
-/** The modes a register has values for: all of them, unless registerMeta narrows it (`modes: ["dark"]`). */
-export const modesOf = (register) => meta(register).modes || META.modes;
+const meta = (style) => META.styleMeta?.[style] || {};
+const STYLES = META.styles.filter((r) => !PUBLISHED || meta(r).published !== false);
+/** The modes a style has values for: all of them, unless styleMeta narrows it (`modes: ["dark"]`). */
+export const modesOf = (style) => meta(style).modes || META.modes;
 
 const hex = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map((i) => (i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255)); };
 const toHex = (rgb) => "#" + rgb.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -25,11 +25,11 @@ export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => 
 /** `top` at `alpha` (0–1) composited over the opaque `under`. */
 export const over = (top, alpha, under) => { const t = hex(top), u = hex(under); return toHex(t.map((v, i) => v * alpha + u[i] * (1 - alpha))); };
 
-export function resolve(register, mode) {
+export function resolve(style, mode) {
   const chain = [];
-  for (let r = register; r; r = meta(r).inherits) chain.unshift(r);
+  for (let r = style; r; r = meta(r).inherits) chain.unshift(r);
   const out = {};
-  for (const reg of chain) for (const [k, t] of Object.entries(tokens.color[reg])) out[k] = mode === "dark" ? t.$extensions["com.jessysiete"].dark : t.$value;
+  for (const id of chain) for (const [k, t] of Object.entries(tokens.color[id])) out[k] = mode === "dark" ? t.$extensions["com.jessysiete"].dark : t.$value;
   return out;
 }
 
@@ -87,17 +87,17 @@ const row = (label, fg, bg, floor) => {
   if (r < floor) failures++;
   lines.push(`| ${label} | ${short(fg)} / ${short(bg)} | ${r.toFixed(1)}:1 | ${verdict(r, floor)} |`);
 };
-for (const register of REGISTERS) {
-  const m = meta(register);
-  // A one-mode register repeats its value in both slots. A different value in the unused slot is a
-  // theme nobody has declared, so nothing would check it.
-  if (modesOf(register).length === 1) for (const [k, t] of Object.entries(tokens.color[register])) {
-    if (t.$value !== t.$extensions["com.jessysiete"].dark) problems.push(`${register}: ${k} has separate light and dark values, but registerMeta.modes is [${modesOf(register)}]`);
+for (const style of STYLES) {
+  const m = meta(style);
+  // A one-mode style repeats its value in both slots. A different value in the unused slot is a
+  // mode nobody has declared, so nothing would check it.
+  if (modesOf(style).length === 1) for (const [k, t] of Object.entries(tokens.color[style])) {
+    if (t.$value !== t.$extensions["com.jessysiete"].dark) problems.push(`${style}: ${k} has separate light and dark values, but styleMeta.modes is [${modesOf(style)}]`);
   }
-  for (const mode of modesOf(register)) {
-    const c = resolve(register, mode);
-    lines.push(`\n### ${m.label || register} · ${mode}\n`, "| Pair | Values | Ratio | Verdict |", "|---|---|---|---|");
-    for (const k of new Set([...PAIRS.flatMap(([fg, bg]) => [fg, bg]), ...SECTIONS])) if (!c[k]) problems.push(`${register} · ${mode}: no value for ${k}, so its pairs can't be checked`);
+  for (const mode of modesOf(style)) {
+    const c = resolve(style, mode);
+    lines.push(`\n### ${m.label || style} · ${mode}\n`, "| Pair | Values | Ratio | Verdict |", "|---|---|---|---|");
+    for (const k of new Set([...PAIRS.flatMap(([fg, bg]) => [fg, bg]), ...SECTIONS])) if (!c[k]) problems.push(`${style} · ${mode}: no value for ${k}, so its pairs can't be checked`);
     for (const [fg, bg, floor, note, checkOnly] of PAIRS) if (c[fg] && c[bg] && !(PUBLISHED && checkOnly)) row(`\`${fg}\` on \`${bg}\` (${note})`, c[fg], c[bg], floor);
     for (const s of SECTIONS) if (c[s]) row(`\`${s}\` on \`bg\` (indicator)`, c[s], c.bg, 3);
     const stops = ["bg", "mesh-1", "mesh-2", "mesh-3"].filter((k, i, a) => c[k] && a.findIndex((j) => c[j] === c[k]) === i);
@@ -122,7 +122,7 @@ for (const register of REGISTERS) {
 if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   // imported
 } else if (process.argv.includes("--check")) {
-  console.log(failures ? `contrast: ${failures} pair(s) below floor` : problems.length ? "contrast: tokens can't be fully checked" : `contrast: all pairs pass (${REGISTERS.map((r) => `${r}: ${modesOf(r).join(" + ")}`).join(", ")})`);
+  console.log(failures ? `contrast: ${failures} pair(s) below floor` : problems.length ? "contrast: tokens can't be fully checked" : `contrast: all pairs pass (${STYLES.map((r) => `${r}: ${modesOf(r).join(" + ")}`).join(", ")})`);
   if (failures) console.log(lines.filter((l) => l.includes("✗")).join("\n"));
   if (problems.length) console.log(problems.join("\n"));
   process.exit(failures || problems.length ? 1 : 0);

@@ -79,12 +79,12 @@ if (/id="approach"|data-section="approach"/.test(home)) fail("index.html", "arch
 const workHead = home.match(/<section[^>]*id="work"[\s\S]*?<\/div>/)?.[0] || "";
 if (!/class="jump-link[^"]*"[^>]*href="\/?#skills"/.test(workHead)) fail("index.html", "Selected work head is missing the “Jump to skills” link to #skills");
 if (!/class="about-tagline">Product thinking with technical range\.</.test(home)) fail("index.html", "About tagline missing");
-// "Built in public" stats match their sources, and nothing there names a retired register (JS7-1200).
+// "Built in public" stats match their sources, and nothing there names a retired style (JS7-1200).
 {
   const { BUILT_IN_PUBLIC } = await import("../content/site.mjs");
   const { CHANGELOG } = await import("../content/changelog.mjs");
   const meta = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
-  const live = meta.registers.filter((r) => meta.registerMeta[r].short === "Live");
+  const live = meta.styles.filter((r) => meta.styleMeta[r].short === "Live");
   const built = home.match(/<section[^>]*id="built-in-public"[\s\S]*?<\/section>/)?.[0] || "";
   const stats = Object.fromEntries([...built.matchAll(/<dt>([^<]+)<\/dt><dd class="readout">([^<]*)<\/dd>/g)].map((m) => [m[1], m[2]]));
   // The agents this repo is run with: the rows of the README's maintenance table, minus its header.
@@ -97,29 +97,29 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     "AI agents with human approval": agents,
   };
   for (const [label, n] of Object.entries(expected)) if (stats[label] !== String(n)) fail("index.html", `Built in public: "${label}" shows ${stats[label]}, expected ${n}`);
-  for (const r of meta.registers) if (!live.includes(r) && built.includes(meta.registerMeta[r].label)) fail("index.html", `Built in public names ${meta.registerMeta[r].label}, which isn't live`);
-  if (/\b(two|\d+) registers\b/i.test(built)) fail("index.html", "Built in public copy must not hard-code a register count");
+  for (const r of meta.styles) if (!live.includes(r) && built.includes(meta.styleMeta[r].label)) fail("index.html", `Built in public names ${meta.styleMeta[r].label}, which isn't live`);
+  if (/\b(two|\d+) styles\b/i.test(built)) fail("index.html", "Built in public copy must not hard-code a style count");
 }
-// Registers (tokens.json). Links need a cue besides color: an underline, or 3:1 against body text (WCAG 1.4.1).
-// The repo's tokens.css has every register; one marked `published: false` reaches nothing the site serves.
+// Styles (tokens.json). Links need a cue besides color: an underline, or 3:1 against body text (WCAG 1.4.1).
+// The repo's tokens.css has every style; one marked `published: false` reaches nothing the site serves.
 {
   const { ratio, resolve, modesOf } = await import("./contrast.mjs");
   const tokens = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
-  const { registers, registerMeta } = tokens.$extensions["com.jessysiete"];
-  const underline = (r) => tokens.behavior[r]?.["link-underline"]?.$value ?? (registerMeta[r].inherits ? underline(registerMeta[r].inherits) : "none");
-  for (const r of registers) if (underline(r) === "none") for (const mode of modesOf(r)) {
+  const { styles, styleMeta } = tokens.$extensions["com.jessysiete"];
+  const underline = (r) => tokens.behavior[r]?.["link-underline"]?.$value ?? (styleMeta[r].inherits ? underline(styleMeta[r].inherits) : "none");
+  for (const r of styles) if (underline(r) === "none") for (const mode of modesOf(r)) {
     const c = resolve(r, mode), contrast = ratio(c.link, c.text);
     if (contrast < 3) fail("design-system/tokens.json", `${r} · ${mode}: links have no underline and are only ${contrast.toFixed(2)}:1 against body text (needs 3:1)`);
   }
   const source = await readFile(new URL("../design-system/tokens.css", import.meta.url), "utf8");
-  for (const r of registers) if (!source.includes(`[data-style="${r}"] {`)) fail("design-system/tokens.css", `has no [data-style="${r}"] block; run the build`);
+  for (const r of styles) if (!source.includes(`[data-style="${r}"] {`)) fail("design-system/tokens.css", `has no [data-style="${r}"] block; run the build`);
   const served = (await readdir(DIST, { recursive: true })).filter((f) => /\.(html|css|json)$/.test(f));
-  for (const r of registers.filter((x) => registerMeta[x].published === false)) {
+  for (const r of styles.filter((x) => styleMeta[x].published === false)) {
     const named = new RegExp(`["-]${r}["=-]`); // "id", data-id=, "id-dark"
-    for (const f of served) if (named.test(await readFile(join(DIST, f), "utf8"))) fail(f, `serves ${registerMeta[r].label}, which tokens.json marks published: false`);
+    for (const f of served) if (named.test(await readFile(join(DIST, f), "utf8"))) fail(f, `serves ${styleMeta[r].label}, which tokens.json marks published: false`);
   }
 }
-// Retired registers leave nothing behind in what the site serves. Published history may name them:
+// Retired styles leave nothing behind in what the site serves. Published history may name them:
 // the changelog, the launch note in the kit's design-system.json, and one line in Teletype.md saying what it was called.
 {
   const RETIRED = ["boardroom", "nightshift"];
@@ -128,33 +128,47 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     if (history.test(f)) continue;
     let text = /\.(html|css|js|json|md|txt|xml|svg|webmanifest)$/.test(f) ? await readFile(join(DIST, f), "utf8") : "";
     if (/(^|[\\/])Teletype\.md$/.test(f)) text = text.replace("Formerly Nightshift,", ""); // once: any other mention fails
-    for (const r of RETIRED) if (`${f}\n${text}`.toLowerCase().includes(r)) fail(f, `still carries the retired ${r} register`);
+    for (const r of RETIRED) if (`${f}\n${text}`.toLowerCase().includes(r)) fail(f, `still carries the retired ${r} style`);
+    // A look is a "style" and dark or light is a "mode" (JS7-1224).
+    if (/\bregister(s|meta)?\b/i.test(text)) fail(f, 'says "register"; the word is "style"');
   }
 }
-// /system/ and the kit show every register in tokens.json, in every mode it has, with its status (JS7-1163).
+// Dark or light: the early script in <head>, site.js and the CSS share one attribute, and one storage key that must
+// never change. Visitors' saved choices live under it, so renaming it would reset them (JS7-1224).
+{
+  const js = await readFile(join(DIST, "assets/site.js"), "utf8"), tokensCss = await readFile(join(DIST, "design-system/tokens.css"), "utf8");
+  for (const f of files) {
+    const html = await readFile(join(DIST, f), "utf8");
+    if (!html.includes('localStorage.getItem("js7-theme")') || !html.includes("d.dataset.colorMode=")) fail(f, "must restore the saved mode from js7-theme before first paint");
+    if (!/<html [^>]*data-color-mode="dark"/.test(html)) fail(f, "must start in dark mode");
+  }
+  if (!js.includes('store.set("js7-theme", mode)') || !js.includes("root.dataset.colorMode = mode")) fail("assets/site.js", "must save the mode as js7-theme and set data-color-mode");
+  for (const m of ["light", "dark"]) if (!tokensCss.includes(`[data-color-mode="${m}"] { color-scheme: ${m}; }`)) fail("design-system/tokens.css", `has no ${m} mode rule`);
+}
+// /system/ and the kit show every style in tokens.json, in every mode it has, with its status (JS7-1163).
 {
   const { modesOf } = await import("./contrast.mjs");
-  const { registers, registerMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
+  const { styles, styleMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
   const system = await readFile(join(DIST, "system/index.html"), "utf8"), kit = await readFile(join(DIST, "system/kit/index.html"), "utf8");
   const bundle = await readFile(join(DIST, "system/kit/components/bundle.css"), "utf8");
-  const concerns = system.match(/id="system-registers"[\s\S]*?<\/table>/)?.[0] || "";
-  // A panel in one register inside a page in another inherits any component token its own block leaves out.
+  const concerns = system.match(/id="system-styles"[\s\S]*?<\/table>/)?.[0] || "";
+  // A panel in one style inside a page in another inherits any component token its own block leaves out.
   const own = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const componentTokens = (r) => new Set([...(own.match(new RegExp(`\\[data-style="${r}"\\] \\{([^}]*)\\}`))?.[1] || "").matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
-  const wanted = componentTokens(registers[0]);
-  if (!wanted.size) fail("assets/site.css", `has no component tokens for ${registers[0]}`);
-  for (const r of registers) {
-    const { label, short, fonts } = registerMeta[r];
+  const wanted = componentTokens(styles[0]);
+  if (!wanted.size) fail("assets/site.css", `has no component tokens for ${styles[0]}`);
+  for (const r of styles) {
+    const { label, short, fonts } = styleMeta[r];
     for (const mode of modesOf(r)) {
-      const specimen = system.split(`<div class="specimen" data-style="${r}" data-theme="${mode}">`)[1]?.split('<div class="specimen"')[0] || "";
+      const specimen = system.split(`<div class="specimen" data-style="${r}" data-color-mode="${mode}">`)[1]?.split('<div class="specimen"')[0] || "";
       if (!specimen.includes(`<span class="chrome-pill">${short}</span>`)) fail("system/index.html", `must preview ${label} in ${mode} mode, with its status (${short})`);
       if (!kit.includes(`data-kit-theme="${r}-${mode}"`)) fail("system/kit/index.html", `must offer ${label} in ${mode} mode`);
       if (!bundle.includes(`[data-theme="${r}-${mode}"] {`)) fail("system/kit/components/bundle.css", `has no ${r}-${mode} tokens`);
     }
     if (!concerns.includes(`<th scope="col">${label}</th>`)) fail("system/index.html", `the styles table is missing ${label}`);
     if (!new RegExp(`<p class="note">[^<]*${label}`).test(kit)) fail("system/kit/index.html", `must state ${label}'s status`);
-    for (const name of wanted) if (!componentTokens(r).has(name)) fail("assets/site.css", `${label} has no ${name}, so its panels would inherit ${registerMeta[registers[0]].label}'s`);
-    // A register that isn't live doesn't cost the other pages its fonts.
+    for (const name of wanted) if (!componentTokens(r).has(name)) fail("assets/site.css", `${label} has no ${name}, so its panels would inherit ${styleMeta[styles[0]].label}'s`);
+    // A style that isn't live doesn't cost the other pages its fonts.
     if (fonts) for (const f of files) {
       const loads = (await readFile(join(DIST, f), "utf8")).includes(`<link rel="stylesheet" href="${fonts}">`), previews = /^system[\\/]index\.html$/.test(f);
       if (loads !== previews) fail(f, `${previews ? "must" : "must not"} load ${label}'s fonts`);
@@ -164,8 +178,8 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   // The cards are the same in every style, so one that names a style in its text needs a line for each.
   for (const [, doc] of kit.matchAll(/<iframe class="kit-frame"[^>]*srcdoc="([^"]*)"/g)) {
     const body = doc.split("&lt;body&gt;")[1]?.replace(/&lt;!--[\s\S]*?--&gt;/g, "").toLowerCase() || "";
-    const named = registers.filter((r) => body.includes(registerMeta[r].label.toLowerCase()));
-    if (named.length && named.length !== registers.length) fail("system/kit/index.html", `a card names ${named} but no other style`);
+    const named = styles.filter((r) => body.includes(styleMeta[r].label.toLowerCase()));
+    if (named.length && named.length !== styles.length) fail("system/kit/index.html", `a card names ${named} but no other style`);
   }
 }
 // Kit page: nothing in it scrolls sideways or gets cut off (JS7-1223). Cards fit their frame, and the file
@@ -253,7 +267,7 @@ if (!/\.palette-list li \{[^}]*cursor: pointer/.test(css)) fail("assets/site.css
   else {
     const workIndex = home.match(/<script[^>]*id="work-index"[^>]*>([\s\S]*?)<\/script>/)?.[1];
     const location = {}, opened = new Set();
-    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), setTheme() {}, copyAndTrack() {} });
+    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), setMode() {}, copyAndTrack() {} });
     for (const c of commands) { delete location.href; c.run(); if (location.href) opened.add(location.href); }
     const pages = files.filter((f) => /(^|[\\/])index\.html$/.test(f)).map((f) => `/${f.replace(/\\/g, "/").replace(/index\.html$/, "")}`);
     for (const page of pages) if (!opened.has(page)) fail("assets/site.js", `the command palette has no entry for ${page}`);
@@ -391,8 +405,8 @@ if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: col
     const foot = html.match(/<footer class="statusbar"[\s\S]*?<\/footer>/)?.[0] || "";
     if (!/<a href="\/privacy\/">/.test(foot) || !/data-consent-open/.test(foot)) fail(f, "the footer needs the Privacy link and the Cookie settings button");
   }
-  // The banner wears the opposite theme so it stands out from the page's own windows.
-  for (const [page, own] of [["dark", "light"], ["light", "dark"]]) if (!css.includes(`[data-theme="${page}"] .consent { color-scheme: ${own}; }`)) fail("assets/site.css", `the consent banner must use the ${own} palette on the ${page} theme`);
+  // The banner wears the opposite mode so it stands out from the page's own windows.
+  for (const [page, own] of [["dark", "light"], ["light", "dark"]]) if (!css.includes(`[data-color-mode="${page}"] .consent { color-scheme: ${own}; }`)) fail("assets/site.css", `the consent banner must use the ${own} palette in ${page} mode`);
   // /privacy/ gives the privacy contact, and that address appears nowhere else.
   const privacy = await readFile(join(DIST, "privacy/index.html"), "utf8");
   if (!privacy.includes(`href="mailto:${SITE.privacyEmail}"`)) fail("privacy/index.html", `must give ${SITE.privacyEmail} as the contact`);

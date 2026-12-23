@@ -1,10 +1,10 @@
 # Teletype
 
-Teletype is the default register. It is selected with `data-style="teletype"` on `<html>` or any element. It is a terminal: a phosphor-green workstation lit with **Hot Wire pink**.
+Teletype is the default style. It is selected with `data-style="teletype"` on `<html>` or any element. It is a terminal: a phosphor-green workstation lit with **Hot Wire pink**.
 
 ## Why the name
 
-Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML. Formerly Nightshift, a name that suited the dark theme but not the light one. The themes have no names of their own, only dark and light.
+Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML. Formerly Nightshift, a name that suited dark mode but not light mode. The modes have no names of their own, only dark and light.
 
 ## Why the look
 
@@ -16,7 +16,7 @@ The workstation metaphor argues *this person builds systems*. The pink comes fro
 
 Pink gives the terminal a second voice for selection and emphasis, so green can mean "go" (the call to action, meters, readouts) and nothing else.
 
-## The two themes
+## The two modes
 
 | | Light | Dark |
 |---|---|---|
@@ -46,6 +46,6 @@ Pink gives the terminal a second voice for selection and emphasis, so green can 
 
 ## What must not change
 
-- **Content and structure.** The HTML, reading order and headings are the same in every register.
+- **Content and structure.** The HTML, reading order and headings are the same in every style.
 - **Accessibility floors.** Pink and green are used as text only through their `-text` roles, which pass 4.5:1 on every ground they appear on.
 - **Motion budget.** There is one purposeful motion: the boot line types once, then the caret blinks. Scanlines are static.

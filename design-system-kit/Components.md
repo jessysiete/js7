@@ -1,6 +1,6 @@
 # Components
 
-Twelve families. Each reads role tokens only, so it renders in any register, light or dark, wherever it's placed. Live specimens are on `/system/`. The Teletype details below are the live look; for the other register see [Geometric](Geometric.md).
+Twelve families. Each reads role tokens only, so it renders in any style, light or dark, wherever it's placed. Live specimens are on `/system/`. The Teletype details below are the live look; for the other style see [Geometric](Geometric.md).
 
 ## Window
 The base container. A `.chrome` title bar (path-style title, optional pill, decorative glyphs) over a `.window-body`. Teletype: an opaque pane with a solid mono title bar. Cards, context panels, decisions, code blocks, dialogs and the deep-dive disclosure are all windows.
@@ -16,7 +16,7 @@ The base container. A `.chrome` title bar (path-style title, optional pill, deco
 - Text is an action verb; confirmation goes to a toast ("Copy email" → "Email copied").
 
 ## Segmented control
-The Dark / Light theme switch in the menu bar. Two `button`s with `aria-pressed`, inside `role="group"` with an `aria-label`. The pressed button takes `--chip-on-bg` (a pink bar in Teletype).
+The Dark / Light mode switch in the menu bar. Two `button`s with `aria-pressed`, inside `role="group"` with an `aria-label`. The pressed button takes `--chip-on-bg` (a pink bar in Teletype).
 
 ## Input
 Label above, 16px input (no iOS zoom), help text below via `aria-describedby`. Error: `aria-invalid="true"`, error-colored border, and a help line that states the fix in words.
@@ -38,13 +38,13 @@ The work index as `top` output. A real `<table>` with a caption and `scope="col"
 `button.chip[aria-pressed]` in a labelled `role="group"`. Filters the process table and the work grid together; an `<output aria-live="polite">` announces "2 of 4 shown". With JavaScript off, everything shows.
 
 ## Command palette
-A native modal `<dialog>`: ⌘K / Ctrl+K or `/` opens it, Esc closes it, focus returns to the trigger. The input is a `combobox` controlling a `listbox`; ↑/↓ move `aria-activedescendant`, Enter runs. Commands: open any page, switch theme, copy email. Values are written with `textContent`.
+A native modal `<dialog>`: ⌘K / Ctrl+K or `/` opens it, Esc closes it, focus returns to the trigger. The input is a `combobox` controlling a `listbox`; ↑/↓ move `aria-activedescendant`, Enter runs. Commands: open any page, switch mode, copy email. Values are written with `textContent`.
 
 ## Toast
 Polite live region, bottom-right. Auto-dismiss at 5s, paused on hover. Never the only place an outcome is stated for a destructive action (there are none on this site).
 
 ## Status bar
-The page footer: `● ready · path · style · theme · version · build date` (a terminal status line in Teletype), then contact, machine-readable links, and the 88×31 badges. The theme value is a button that cycles auto → dark → light.
+The page footer: `● ready · path · style · mode · version · build date` (a terminal status line in Teletype), then contact, machine-readable links, and the 88×31 badges. The mode value is a button that switches between dark and light.
 
 ## Location bar
 The breadcrumb trail (`nav.crumbs.locationbar`) rendered as the first child of a page's `<article>`, so it sticks under the menu bar for the whole scroll, not just the hero. Sits at `top: var(--menubar-h)` (measured by `site.js` into `--menubar-h` / `--chrome-offset`, with static fallbacks that grow under 760px where the menu bar wraps). The menu bar itself stays sticky at every breakpoint; the context rail (`.study-aside`) and anchor `scroll-padding-top` both offset by `--chrome-offset`. Translucent fill that goes opaque under reduced transparency / increased contrast / no `backdrop-filter`. Home has none (it is the root).
@@ -59,4 +59,4 @@ On `/system/kit/`, the exported sources (`tokens.json`, `bundle.css`, `README.md
 Y2K web buttons for site facts ("built in public", "no ads", "llms.txt", "0 deps static"). Real text. Teletype: VT323 pixel buttons with an outset border. Every badge must be true.
 
 ## Diagrams
-Original HTML diagrams (not images) so they theme, reflow and stay readable by crawlers: `.flow` station rows (wrap on desktop, stack with ↓ under 600px), branch lanes, the agent catalog grid with status badges, and the rollout board (flex bars with hatched buffers). Every diagram has a `<figcaption>` stating that it is original and what it does not claim.
+Original HTML diagrams (not images) so they follow the style and mode, reflow and stay readable by crawlers: `.flow` station rows (wrap on desktop, stack with ↓ under 600px), branch lanes, the agent catalog grid with status badges, and the rollout board (flex bars with hatched buffers). Every diagram has a `<figcaption>` stating that it is original and what it does not claim.

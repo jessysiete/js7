@@ -24,7 +24,7 @@ design-system/              JS7: README, Components, Accessibility, Motion, Hand
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
-  site.js                   progressive enhancement: Teletype light/dark theme, lens filter, ⌘K palette, copy, router
+  site.js                   progressive enhancement: dark/light mode, lens filter, ⌘K palette, copy, router
   consent.mjs               who is asked before analytics runs (time zone → banner), inlined into every page head
   nav-active.mjs            scrollspy selection, inlined into site.js at build
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
@@ -34,7 +34,7 @@ src/
   study-metrics.mjs         card headline and "Impact at a glance" metric normalization
 static/                     robots.txt, favicon.svg, humans.txt, site.webmanifest
 tools/
-  contrast.mjs              WCAG matrix for all register × mode pairs (--check fails the build)
+  contrast.mjs              WCAG matrix for all style × mode pairs (--check fails the build)
   check.mjs                 post-build page audit
   page-integrity.mjs        page rules shared by check.mjs and artifact-check.mjs (unique ids, ARIA references, leaked values, link safety)
   artifact-check.mjs        checks the single-file build's views and links (npm run test:artifact)
@@ -68,14 +68,14 @@ design-system-kit/          JS7 design system kit: hand-made component cards, pl
 Each page follows the evidence tiers from the strategy docs:
 **snapshot** (title, lede, readouts, context panel) → **narrative** (problem, approach, key decisions, artifact diagram, outcome, next) → **evidence** (an original HTML diagram) → **technical deep dive** (collapsed `<details>`, still in the HTML).
 
-## Visual registers
+## Visual styles
 
-Teletype is the only live register, with a light and a dark theme. Geometric is in progress, with a dark theme only.
+Teletype is the only live style, in dark and light mode. Geometric is in progress, in dark mode only.
 
 - **Teletype** (`teletype`, live): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
 - **Geometric** (`geometric`, in progress): a near-black gallery. Cream type, square flat panels, signal red, cobalt title bars and construction yellow. `/system/` and `/system/kit/` preview it.
 
-The live site renders **Teletype only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. An earlier register, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
+The live site renders **Teletype only, dark by default**; the menu-bar control and command palette switch between dark and light mode. An earlier style, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 
 ## Built for recruiters, search engines and AI crawlers
 
@@ -89,7 +89,7 @@ The live site renders **Teletype only, dark by default**; the menu-bar control a
 | LLM-native content | `/llms.txt` (index with per-study summaries and agent notes), `/llms-full.txt` (all studies), and a Markdown twin of every study at `/work/<slug>/index.md`, linked with `rel="alternate" type="text/markdown"` |
 | ATS / parsers | Semantic landmarks, one `<h1>`, sequential headings, real tables, plain-text email, `humans.txt` |
 | Speed | No framework, two small assets, `speculationrules` prerendering, cross-document view transitions |
-| Accessibility | WCAG 2.2 AA computed for every register × mode; keyboard palette; 44px targets; reduced motion and increased contrast honored |
+| Accessibility | WCAG 2.2 AA computed for every style × mode; keyboard palette; 44px targets; reduced motion and increased contrast honored |
 
 ## Honesty rules (from the workshop, enforced)
 

@@ -8,15 +8,15 @@ design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css 
         └──── tools/contrast.mjs reads the same JSON ────┘  npm test fails below any floor
 ```
 
-`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Register groups (`teletype` is the live one, `geometric` is in progress) share one role vocabulary. A register can leave a role out and inherit it from another (`registerMeta.<id>.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
+`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Style groups (`teletype` is the live one, `geometric` is in progress) share one role vocabulary. A style can leave a role out and inherit it from another (`styleMeta.<id>.inherits`). Styles, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].styleMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming styles.
 
-Three optional `registerMeta` fields cover a register that is still being built:
+Three optional `styleMeta` fields cover a style that is still being built:
 
 - `published: false` keeps it in this folder's `tokens.json` and `tokens.css`, but out of everything the site serves and the kit export.
-- `modes: ["dark"]` says it has one theme. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that theme only and fails if the slots differ. To add the other theme, fill in its values and remove `modes`.
-- `fonts` holds its own font URL. Only the pages that preview the register load it: `/system/` and the kit's cards. Move the families into the shared `fonts` URL when the register goes live.
+- `modes: ["dark"]` says it has one mode. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that mode only and fails if the slots differ. To add the other mode, fill in its values and remove `modes`.
+- `fonts` holds its own font URL. Only the pages that preview the style load it: `/system/` and the kit's cards. Move the families into the shared `fonts` URL when the style goes live.
 
-A register the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `REGISTER_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses `modes` and `fonts`; its `published` flag went when `/system/` first showed it.
+A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses `modes` and `fonts`; its `published` flag went when `/system/` first showed it.
 
 ## Token naming
 
@@ -40,20 +40,21 @@ A register the site serves also needs a `[data-style="…"]` block of component 
 
 Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `section-widgets`/`section-projects` → `section-builds`, `section-changelog` removed; added `chrome`, `chrome-text`, `glow`, `scanline`, the behavior tokens, and the layout space tokens.
 
-## Theme and register mechanics
+## Style and mode mechanics
 
 ```css
 /* generated */
 :root, [data-style="teletype"] { --color-bg: light-dark(#f3e1ea, #0b0912); /* … */ }
 [data-style="<another id>"]        { /* the same roles, other values */ }
-:root                 { color-scheme: light dark; }  /* no data-theme: follow the OS */
-[data-theme="light"]  { color-scheme: light; }
-[data-theme="dark"]   { color-scheme: dark; }
+:root                      { color-scheme: light dark; }  /* no data-color-mode: follow the OS */
+[data-color-mode="light"]  { color-scheme: light; }
+[data-color-mode="dark"]   { color-scheme: dark; }
 ```
 
 - `light-dark()` resolves against the element's `color-scheme`, so one declaration covers both modes and any subtree can switch mode.
-- A pre-paint inline script in `<head>` reads the stored theme (`js7-theme`) from `localStorage` and sets it before first paint, so there's no flash. It clears any stored register, because the site runs only one.
-- `<meta name="theme-color">` carries one `data-{register}` value per register (from `tokens.json`), and the favicon carries one per register too; `site.js` applies the live register's.
+- A pre-paint inline script in `<head>` reads the saved mode from `localStorage` and sets `data-color-mode` before first paint, so there's no flash. It clears any stored style, because the site runs only one.
+- The saved mode's key is `js7-theme`. It keeps its old name on purpose: visitors' choices are stored under it, and renaming it would reset them.
+- `<meta name="theme-color">` carries one `data-{style}` value per style (from `tokens.json`), and the favicon carries one per style too; `site.js` applies the live style's.
 - Browser support: `light-dark()` is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120). Older browsers get the light value only if you add a fallback; the current build does not, by choice.
 
 ## CSS architecture
@@ -64,15 +65,15 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 @layer tokens, reset, base, layout, components, diagrams, utilities;
 ```
 
-- **tokens**: generated tokens plus component tokens, with one value per register. They cover:
+- **tokens**: generated tokens plus component tokens, with one value per style. They cover:
   - surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`, `--chrome-title-fill`, `--glyph-fill`
   - buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`
   - lettering: `--display-*`, `--readout-*`
   - fills: `--meter-fill`, `--tag-fill`, `--b88-*`
   - strings: `--h2-prefix`, `--nav-*`, `--crumb-sep`, `--disclose-*`
   - fallbacks: the reduced-transparency / no-`backdrop-filter` rules that make glass opaque.
-  Values holding `light-dark()` stay unresolved until used, so a `data-theme` subtree still flips them.
-- **components** read roles only (`var(--color-primary)`), never hex and never `[data-style]`. That's what makes registers scopable.
+  Values holding `light-dark()` stay unresolved until used, so a `data-color-mode` subtree still flips them.
+- **components** read roles only (`var(--color-primary)`), never hex and never `[data-style]`. That's what makes styles scopable.
 - Modern features in use: cascade layers, `light-dark()`, `color-mix()`, `backdrop-filter`, `background-clip: text`, `prefers-reduced-transparency`, container queries (`.work-card`), `:has()`, `text-wrap: balance | pretty`, cross-document view transitions, `::details-content` with `interpolate-size`, CSS generated-content alt text, logical `dvh` units.
 
 ## Markup contracts
@@ -108,6 +109,6 @@ Case studies are Markdown with YAML frontmatter in `content/case-studies/`. Fron
 
 ## Figma
 
-Tokens Studio for Figma can import `tokens.json` directly. Map `$value` to a **Light** mode and the `$extensions` dark value to a **Dark** mode, using Tokens Studio's "themes" feature with one set per register. `color-mix()` values (`--grid-line`) can't live in Figma. Recreate them as layer styles instead.
+Tokens Studio for Figma can import `tokens.json` directly. Map `$value` to a **Light** mode and the `$extensions` dark value to a **Dark** mode, using Tokens Studio's "themes" feature with one set per style. `color-mix()` values (`--grid-line`) can't live in Figma. Recreate them as layer styles instead.
 
-The flattened export in `design-system-kit/tokens.json` is easier to map: one Figma mode per theme.
+The flattened export in `design-system-kit/tokens.json` is easier to map: one Figma mode per theme (a style in one mode, such as `teletype-dark`).

@@ -1,6 +1,6 @@
 # Status bar
 
-The page footer: `● ready · path · style · theme · version · build date`, then contact, machine-readable links and the 88×31 badges. The theme value is a button that cycles auto → dark → light.
+The page footer: `● ready · path · style · mode · version · build date`, then contact, machine-readable links and the 88×31 badges. The mode value is a button that switches between dark and light.
 
 - **Teletype:** a solid chrome terminal status line.
 - **Geometric:** a solid cobalt bar.

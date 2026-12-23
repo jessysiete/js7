@@ -16,7 +16,7 @@ Motion in JS7 is quick and functional: it confirms a change, it never decorates.
 |---|---|---|
 | `--duration-micro` | 90ms | Button press, segmented toggle |
 | `--duration-fast` | 140ms | Hover, focus, border color, window lift |
-| `--duration-standard` | 220ms | Toast in, theme cross-fade |
+| `--duration-standard` | 220ms | Toast in, mode cross-fade |
 | `--duration-complex` | 360ms | Evidence-tier expand, palette open |
 | `--duration-blink` | 1060ms | Caret period |
 | `--duration-type` | 22ms | Per-character typing in the boot line |
@@ -27,7 +27,7 @@ Motion in JS7 is quick and functional: it confirms a change, it never decorates.
 - **Caret.** A `--caret-color` block (Hot Wire pink in Teletype) that blinks with `steps(1)`. Static under reduced motion.
 - **Linked windows.** Teletype: the border switches to `--color-primary` over `fast`. Geometric also moves the window by `--lift`, with no shadow.
 - **Buttons.** Teletype nudges 1px on press.
-- **Theme swap (dark ↔ light).** Wrapped in `document.startViewTransition()` where supported, giving a cross-fade between themes. Skipped under reduced motion.
+- **Mode switch (dark ↔ light).** Wrapped in `document.startViewTransition()` where supported, giving a cross-fade between modes. Skipped under reduced motion.
 - **Page navigation.** Cross-document view transitions (`@view-transition { navigation: auto; }`) cross-fade between pages in supporting browsers.
 - **Evidence tier.** `details::details-content` animates `block-size` with `interpolate-size: allow-keywords`; content is in the DOM whether open or not.
 - **Command palette.** Native `<dialog>`; opens without animation so typing can start immediately.
@@ -47,4 +47,4 @@ Nothing is left at `opacity: 0` waiting for motion, and no information is convey
 
 Scanlines (`body::after`) are a fixed, non-animated overlay at `--scanlines` opacity. They are off in light mode by color, and removed entirely under `prefers-contrast: more` and in print.
 
-A register with glass surfaces gets a static blur too (`--glass-filter`; none in Teletype). It is replaced by opaque surfaces under `prefers-reduced-transparency: reduce` and `prefers-contrast: more`, and wherever `backdrop-filter` is unsupported.
+A style with glass surfaces gets a static blur too (`--glass-filter`; none in Teletype). It is replaced by opaque surfaces under `prefers-reduced-transparency: reduce` and `prefers-contrast: more`, and wherever `backdrop-filter` is unsupported.

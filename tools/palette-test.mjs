@@ -9,7 +9,7 @@ const C = [
   { group: "Navigate", label: "Home", hint: "~" },
   { group: "Work", label: "From Inbox Chaos to Structured Insight", hint: "~/work/inbox-insight" },
   { group: "Work", label: "0 → 1: Building a Product", hint: "~/work/zero-to-one" },
-  { group: "Theme", label: "Dark theme", hint: "set theme" },
+  { group: "Mode", label: "Dark mode", hint: "color theme" },
   { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com" },
 ];
 const labels = (q) => filterCommands(C, q).map((c) => c.label);
@@ -21,7 +21,8 @@ eq("null/undefined query → everything", [labels(null).length, labels(undefined
 eq("case-insensitive label match", labels("INBOX"), ["From Inbox Chaos to Structured Insight"]);
 eq("matches the hint (path)", labels("zero-to-one"), ["0 → 1: Building a Product"]);
 eq("matches the group", labels("work"), ["From Inbox Chaos to Structured Insight", "0 → 1: Building a Product"]);
-eq("query is trimmed", labels("  dark  "), ["Dark theme"]);
+eq("query is trimmed", labels("  dark  "), ["Dark mode"]);
+eq("\"theme\" still finds the modes, through the hint", labels("theme"), ["Dark mode"]);
 eq("non-ASCII characters match", labels("→"), ["0 → 1: Building a Product"]);
 eq("no match → empty list", labels("xyzzy"), []);
 eq("command without a group still filters", filterCommands([{ label: "A", hint: "b" }], "a").length, 1);

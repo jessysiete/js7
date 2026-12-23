@@ -8,15 +8,15 @@ Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futuri
 - the footer is a status line
 - the index of work is `top` output
 
-The live register, Teletype, comes in dark and light. A second register, Geometric, is in progress in dark only, so this system has **three themes**. The kit page calls a register a *style*, and dark or light a *mode*.
+A **style** is a whole look, and a **mode** is dark or light. In this kit, a **theme** is one style in one mode. The live style, Teletype, comes in both modes. A second style, Geometric, is in progress in dark mode only, so there are **three themes**.
 
-| Theme | Register | In one line |
+| Theme | Style | In one line |
 |---|---|---|
 | `teletype-dark` | Teletype (live) | Phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
 | `teletype-light` | Teletype | Pink LCD plastic `#f3e1ea` (after the Casio 3000): plum ink, deep phosphor `#0b6b3a`, magenta `#b0127a`. |
 | `geometric-dark` | Geometric (in progress) | Cream `#f1ead9` on near-black `#11100e`, signal red `#c72b24`, cobalt title bars `#264b98`, construction yellow `#f1b928`. |
 
-A register sets material, shape, type and motion as well as colour:
+A style sets material, shape, type and motion as well as colour:
 
 | | Teletype | Geometric |
 |---|---|---|
@@ -43,7 +43,7 @@ Every card in `components/` is rendered at **https://jessysiete.com/system/kit/*
 ## How to use this project
 
 - **Themes:** set `data-theme` to one of the three ids on any element. `components/bundle.css` defines every token per theme, plus all component CSS. With no `data-theme`, you get `teletype-dark`.
-- **Tokens:** `tokens.json` flattens the source DTCG tokens per theme: 38 colours, 5 font families per register, type groups, spacing, radius, shadow and border. Each colour's `usage` says what it is for.
+- **Tokens:** `tokens.json` flattens the source DTCG tokens per theme: 38 colours, 5 font families per style, type groups, spacing, radius, shadow and border. Each colour's `usage` says what it is for.
 - **Components:** `components/<Name>/preview.html` is a live card; `README.md` is its contract. Cards reuse the site's class names, so markup here is markup there.
 - **Assets:** `assets/Logos/` holds the favicon.
 - **Regenerate:** `npm run build` (or `npm run ds`) in the repo rewrites `tokens.json`, `components/bundle.css` and the copied docs. It never touches cards, assets, this README or `design-system.json`.
@@ -53,8 +53,8 @@ Every card in `components/` is rendered at **https://jessysiete.com/system/kit/*
 1. **Dense but readable.** Never below 13px (`label`); prose under 68 characters a line (`--space-measure`).
 2. **The machine is the metaphor, not the costume.** Window chrome, prompts and status lines carry real information.
 3. **Functional color.** Color means place, type or status. Status always pairs a color with a word.
-4. **Each register has one texture.** Teletype's is monospace; Geometric's is flat color.
-5. **Honest surfaces, per register.** Neither register floats.
+4. **Each style has one texture.** Teletype's is monospace; Geometric's is flat color.
+5. **Honest surfaces, per style.** Neither style floats.
 6. **Content first, then effects.** Scanlines and the caret's blink are additive. They turn off under increased contrast and reduced motion.
 
 ## Voice
@@ -71,7 +71,7 @@ Roles, not swatches. Each has a value in every theme.
   - `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`: green in Teletype; red in Geometric, cream on chrome.
   - `secondary`, `secondary-text`: Hot Wire pink in Teletype, yellow in Geometric.
 - **Interaction:** `link`, `link-hover`, `focus-ring`, `border`.
-- **Effects:** `glow`, `scanline`, `readout-hi`, `readout-lo` (two stops for gradient lettering; no register uses the gradient yet).
+- **Effects:** `glow`, `scanline`, `readout-hi`, `readout-lo` (two stops for gradient lettering; no style uses the gradient yet).
 - **Status and place:** `success`, `warning`, `error`, `info`, `section-*`.
 
 Every pair is computed (see `Accessibility.md`). They all meet their floor in every theme.
@@ -101,5 +101,5 @@ Plus a **Cover**: three windows (a terminal pane, a layer meter, the Dark/Light 
 
 ## More
 
-- `Teletype.md`, `Geometric.md`: what each register is and must not change.
+- `Teletype.md`, `Geometric.md`: what each style is and must not change.
 - `Components.md`, `Motion.md`, `Accessibility.md`, `Handoff.md`: copied from `design-system/`.

@@ -6,14 +6,14 @@ The design system behind **jessysiete.com**, Jessica Mendez's portfolio. Its loo
 - the footer is a status line
 - the work index is `top` output
 
-The live register, Teletype, has a **light and a dark theme**. A second, Geometric, is in progress with a dark theme only; `/system/` and the kit preview it. The site calls a register a *style*, and a light or dark theme a *mode*.
+A **style** is a whole look; a **mode** is dark or light. The live style, Teletype, has **both modes**. A second, Geometric, is in progress in dark mode only; `/system/` and the kit preview it.
 
-| Register | What it is | Light theme | Dark theme |
+| Style | What it is | Light mode | Dark mode |
 |---|---|---|---|
 | **`teletype`** (live) | A terminal, named for the machines that turned plain text into printed pages. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
 | **`geometric`** (in progress) | A flat gallery of square panels, exposed rules and primary-color signals. | Not built yet. | **Near-black**: cream type, signal red, cobalt title bars, construction yellow. |
 
-A register sets **material, shape, type and motion** as well as colour:
+A style sets **material, shape, type and motion** as well as colour:
 
 | | Teletype | Geometric |
 |---|---|---|
@@ -31,8 +31,8 @@ Full specs: [`Teletype.md`](Teletype.md), [`Geometric.md`](Geometric.md). The si
 1. **Dense but readable.** More content per screen than a marketing site. Text never goes below 13px, and prose stays under 70 characters a line.
 2. **The machine is the metaphor, not the costume.** Window chrome, prompts and status lines must carry real information: a path, a status, a count. A decoration with nothing to say is removed.
 3. **Functional color.** Color means place, type or status. Status always pairs a color with a word.
-4. **Each register has one texture.** Teletype's texture is monospace: IBM Plex Mono for chrome, labels and ids, with prose in Plex Sans. VT323 is for metrics only. Geometric's is flat color.
-5. **Honest surfaces, per register.** Teletype surfaces don't float: a hairline edge, no blur, no soft shadow. A register with glass surfaces has its contrast computed on the glass composite, never on the opaque swatch.
+4. **Each style has one texture.** Teletype's texture is monospace: IBM Plex Mono for chrome, labels and ids, with prose in Plex Sans. VT323 is for metrics only. Geometric's is flat color.
+5. **Honest surfaces, per style.** Teletype surfaces don't float: a hairline edge, no blur, no soft shadow. A style with glass surfaces has its contrast computed on the glass composite, never on the opaque swatch.
 6. **Content first, then effects.** Every page is complete static HTML. The following are all additive: scanlines, the caret and view transitions. Each switches off under reduced motion or increased contrast.
 
 ## Voice
@@ -47,14 +47,14 @@ Plain, technical, first-person, short sentences. Say what a control does and con
   - Interaction: `link`, `link-hover`, `focus-ring`.
   - Effects: `glow`, `scanline`, `readout-hi`, `readout-lo`, and the three backdrop blooms `mesh-1`–`mesh-3`.
   - Status and place: the status set and five `section-*` accents.
-  - See [Accessibility](Accessibility.md) for the computed contrast of every pair in both themes.
+  - See [Accessibility](Accessibility.md) for the computed contrast of every pair in every style and mode.
 - **Type.**
   - Faces: `--font-display` (Plex Mono), `--font-body` (Plex Sans), `--font-ui` (Plex Mono), `--font-mono` (Plex Mono, code only), `--font-readout` (VT323).
   - Fluid scale: `--text-display`, `h1`–`h3`, `body-lg`, `body`, `body-sm`, `label` (13px floor), `readout`.
 - **Space.** 4px base (`--space-3xs` → `--space-3xl`) plus layout tokens: `--space-section` (fluid band gap), `--space-gutter` (≥16px), `--space-measure` (68ch), `--space-page` (1240px), `--space-tap` (44px).
 - **Shape.** `--radius`, `--radius-sm`, `--radius-pill`, `--border-width`, `--border-strong`, `--shadow`, `--shadow-raised`.
   - Teletype: 3px corners, outline-only shadow. Geometric: square, no shadow.
-- **Behavior tokens.** These are register switches that would otherwise need `[data-style]` selectors in components:
+- **Behavior tokens.** These are style switches that would otherwise need `[data-style]` selectors in components:
   - Display type: `--display-transform`, `--display-weight`, `--display-stretch`, `--display-tracking`, `--display-leading`, `--display-scale`.
   - Labels and links: `--label-transform`, `--label-tracking`, `--link-underline`, `--link-thickness`.
   - Surfaces and effects: `--lift`, `--scanlines`, `--grid-line`, `--glass-filter`, `--glass-alpha`, `--chrome-glyphs`.
@@ -70,12 +70,12 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 ## Two axes, both scopable
 
 ```html
-<html data-style="teletype" data-theme="dark">   <!-- whole page -->
-<div data-style="teletype">…</div>                <!-- one panel in a given register -->
-<div data-theme="light">…</div>                     <!-- one panel in light mode -->
+<html data-style="teletype" data-color-mode="dark">   <!-- whole page -->
+<div data-style="teletype">…</div>                     <!-- one panel in a given style -->
+<div data-color-mode="light">…</div>                   <!-- one panel in light mode -->
 ```
 
-When `data-theme` is absent, the page follows the OS. Because components only read tokens, a register applied to a subtree reskins that subtree completely. A theme works the same way: the `/system/` page uses both to show every register and theme side by side.
+When `data-color-mode` is absent, the page follows the OS. Because components only read tokens, a style applied to a subtree reskins that subtree completely. A mode works the same way: the `/system/` page uses both to show every style and mode side by side.
 
 ## Signature elements
 
@@ -86,7 +86,7 @@ When `data-theme` is absent, the page follows the OS. Because components only re
 | Process table | The work index as `top` output, filterable by role lens | Pink selection edge on hover |
 | Layer meters | How many studies touch Product / Systems / Intelligence | Striped block characters |
 | Readouts | Headline metrics | VT323 phosphor |
-| Status bar | Path, style, theme, version, build date | Terminal status line |
+| Status bar | Path, style, mode, version, build date | Terminal status line |
 | Command palette | Navigation and settings by keyboard (⌘K, Ctrl+K, `/`) | Pink selection bar |
 | 88×31 badges | Site facts as Y2K web buttons | Pixel buttons, outset border |
 
@@ -104,7 +104,7 @@ Twelve families: **Window, Button, Input, Badge/Tag, Readout, Meter, Process tab
 
 ## More
 
-- [**Teletype**](Teletype.md) and [**Geometric**](Geometric.md): what each register is, what it looks like, what must not change.
+- [**Teletype**](Teletype.md) and [**Geometric**](Geometric.md): what each style is, what it looks like, what must not change.
 - [**Motion**](Motion.md): easing, durations, the caret, reduced-motion policy.
 - [**Accessibility**](Accessibility.md): the computed contrast matrix and the system's commitments.
 - [**Handoff**](Handoff.md): token pipeline, naming, CSS architecture, theming mechanics, Figma import.
@@ -113,8 +113,8 @@ Twelve families: **Window, Button, Input, Badge/Tag, Readout, Meter, Process tab
 
 | File | Role |
 |---|---|
-| `tokens.json` | **Source of truth.** DTCG-format tokens. The light value is in `$value` and the dark value in `$extensions["com.jessysiete"].dark`. Registers, labels, inheritance, fills and glass settings are in `$extensions["com.jessysiete"].registerMeta`. |
+| `tokens.json` | **Source of truth.** DTCG-format tokens. The light value is in `$value` and the dark value in `$extensions["com.jessysiete"].dark`. Styles, labels, inheritance, fills and glass settings are in `$extensions["com.jessysiete"].styleMeta`. |
 | `tokens.css` | Generated by `npm run build`. Never edit by hand. |
 | `../src/site.css` | Component and layout CSS, in cascade layers, reading roles only. |
-| `../tools/contrast.mjs` | Computes the contrast matrix from `registerMeta`; `npm test` fails below any floor. |
+| `../tools/contrast.mjs` | Computes the contrast matrix from `styleMeta`; `npm test` fails below any floor. |
 | `../tools/export-ds.mjs` | Writes the generated half of the design system kit (`design-system-kit/`) from the same tokens and CSS. |

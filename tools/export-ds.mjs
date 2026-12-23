@@ -2,7 +2,7 @@
 // export-ds.mjs — writes the generated half of the JS7 design system kit
 // into design-system-kit/ from the same sources the site is built from:
 //
-//   design-system/tokens.json ─┬─► design-system-kit/tokens.json       (one flattened theme per register × mode)
+//   design-system/tokens.json ─┬─► design-system-kit/tokens.json       (one flattened theme per style × mode)
 //   src/site.css ──────────────┴─► design-system-kit/components/bundle.css
 //   design-system/*.md ──────────► design-system-kit/*.md               (copied)
 //
@@ -19,45 +19,45 @@ const t = JSON.parse(await readFile(p("design-system/tokens.json"), "utf8"));
 const pkg = JSON.parse(await readFile(p("package.json"), "utf8"));
 const X = "com.jessysiete";
 const META = t.$extensions[X];
-const reg = (r) => META.registerMeta[r];
-// Registers marked `published: false` stay out of the kit.
-const REGISTERS = META.registers.filter((r) => reg(r).published !== false);
+const styleOf = (r) => META.styleMeta[r];
+// Styles marked `published: false` stay out of the kit.
+const STYLES = META.styles.filter((r) => styleOf(r).published !== false);
 // Pin to the author's timezone so CI (which runs in UTC) doesn't report a day ahead.
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-// The shared font URL, plus the one each previewed register still keeps to itself.
-const FONTS = [META.fonts, ...REGISTERS.map((r) => reg(r).fonts).filter(Boolean)];
+// The shared font URL, plus the one each previewed style still keeps to itself.
+const FONTS = [META.fonts, ...STYLES.map((r) => styleOf(r).fonts).filter(Boolean)];
 
-/* ── themes: each register's home mode first (teletype-dark, teletype-light) ── */
-const THEMES = REGISTERS.flatMap((r) => {
-  const home = reg(r).home || META.modes[0];
-  return [home, ...(reg(r).modes || META.modes).filter((m) => m !== home)].map((mode) => ({ id: `${r}-${mode}`, register: r, mode, name: `${reg(r).label} · ${mode}` }));
+/* ── themes: each style's home mode first (teletype-dark, teletype-light) ── */
+const THEMES = STYLES.flatMap((r) => {
+  const home = styleOf(r).home || META.modes[0];
+  return [home, ...(styleOf(r).modes || META.modes).filter((m) => m !== home)].map((mode) => ({ id: `${r}-${mode}`, style: r, mode, name: `${styleOf(r).label} · ${mode}` }));
 });
-const chain = (r) => { const c = []; for (let x = r; x; x = reg(x).inherits) c.unshift(x); return c; };
+const chain = (r) => { const c = []; for (let x = r; x; x = styleOf(x).inherits) c.unshift(x); return c; };
 const pick = (group, r) => Object.assign({}, ...chain(r).map((x) => t[group][x] || {}));
 const colorOf = (tok, mode) => (mode === "dark" ? tok.$extensions[X].dark : tok.$value);
-const colors = (th) => Object.fromEntries(Object.entries(pick("color", th.register)).map(([k, v]) => [k, colorOf(v, th.mode)]));
+const colors = (th) => Object.fromEntries(Object.entries(pick("color", th.style)).map(([k, v]) => [k, colorOf(v, th.mode)]));
 const resolveVars = (v, th) => { const c = colors(th); return String(v).replace(/var\(--color-([a-z0-9-]+)\)/g, (m, k) => c[k] || m); };
 const fontCss = (v) => v.map((f) => (/\s/.test(f) && !f.startsWith("-") ? `"${f}"` : f)).join(", ");
 
 /* ── tokens.json in the viewer's format ── */
-const roles = [...new Set(REGISTERS.flatMap((r) => Object.keys(pick("color", r))))];
+const roles = [...new Set(STYLES.flatMap((r) => Object.keys(pick("color", r))))];
 const usage = (k) => {
-  const d = REGISTERS.map((r) => [reg(r).label, t.color[r]?.[k]?.$description]).filter(([, s]) => s);
+  const d = STYLES.map((r) => [styleOf(r).label, t.color[r]?.[k]?.$description]).filter(([, s]) => s);
   return [...new Set(d.map(([, s]) => s))].length === 1 ? d[0][1] : d.map(([n, s]) => `${n}: ${s}`).join(" ");
 };
 const perTheme = (fn) => Object.fromEntries(THEMES.map((th) => [th.id, fn(th)]));
 const flat = (v) => { const vals = Object.values(v); return vals.every((x) => x === vals[0]) ? vals[0] : v; };
-const shapeTok = (k, use) => ({ name: k, value: flat(perTheme((th) => resolveVars(pick("shape", th.register)[k].$value, th))), usage: use || REGISTERS.map((r) => `${reg(r).label}: ${t.shape[r][k]?.$description || t.shape[r][k]?.$value}`).join(" ") });
+const shapeTok = (k, use) => ({ name: k, value: flat(perTheme((th) => resolveVars(pick("shape", th.style)[k].$value, th))), usage: use || STYLES.map((r) => `${styleOf(r).label}: ${t.shape[r][k]?.$description || t.shape[r][k]?.$value}`).join(" ") });
 
 const families = {};
-const famKey = (r, k) => (r === REGISTERS[0] ? k : `${r}-${k}`);
-for (const r of REGISTERS) for (const [k, v] of Object.entries(t.font[r])) families[famKey(r, k)] = fontCss(v.$value);
+const famKey = (r, k) => (r === STYLES[0] ? k : `${r}-${k}`);
+for (const r of STYLES) for (const [k, v] of Object.entries(t.font[r])) families[famKey(r, k)] = fontCss(v.$value);
 const typeStyle = (name, size, lh, weight, tracking, sample, use) => ({ name, fontSize: size, lineHeight: lh, fontWeight: weight, ...(tracking ? { letterSpacing: tracking } : {}), sample, usage: use });
 const max = (v) => v.match(/([\d.]+rem)\)?$/)?.[1] || v;
 const b = (r, k) => t.behavior[r][k].$value;
-const [V1, ...PREVIEWS] = REGISTERS; // the live register, then any that are only previewed
-/** Type samples for the previewed registers. A new one needs an entry here. */
+const [V1, ...PREVIEWS] = STYLES; // the live style, then any that are only previewed
+/** Type samples for the previewed styles. A new one needs an entry here. */
 const PREVIEW_TYPE = {
   geometric: {
     display: ["Jessica Mendez", "Heavy, tightly tracked, short lines. Flat: no glow, no gradient."],
@@ -71,7 +71,7 @@ const previewGroup = (r) => {
   const s = PREVIEW_TYPE[r];
   if (!s) throw new Error(`export-ds: PREVIEW_TYPE has no type samples for ${r}`);
   const heading = (name) => typeStyle(name, max(t.type[name].$value), +b(r, "display-leading"), +b(r, "display-weight"), b(r, "display-tracking"), ...s[name]);
-  const group = (part, family, styles) => ({ name: `${part} · ${reg(r).label}`, family: famKey(r, family), styles });
+  const group = (part, family, styles) => ({ name: `${part} · ${styleOf(r).label}`, family: famKey(r, family), styles });
   return [
     group("Display", "display", [heading("display"), heading("h2")]),
     group("Text", "body", [typeStyle("body", t.type.body.$value, 1.6, 400, null, ...s.body)]),
@@ -80,13 +80,13 @@ const previewGroup = (r) => {
   ];
 };
 const groups = [
-  { name: `Display · ${reg(V1).label}`, family: "display", styles: [
+  { name: `Display · ${styleOf(V1).label}`, family: "display", styles: [
     typeStyle("display", max(t.type.display.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "Jessica Mendez", `Hero name only. Fluid: ${t.type.display.$value}; the max is shown. Phosphor with a pink RGB-split shadow and green bloom in dark mode.`),
     typeStyle("h1", max(t.type.h1.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "~/work/inbox-insight", `Page title. Fluid: ${t.type.h1.$value}.`),
     typeStyle("h2", max(t.type.h2.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "## Selected work", "Section heading, prefixed '## ' in Hot Wire pink."),
     typeStyle("h3", t.type.h3.$value, 1.25, +b(V1, "display-weight"), b(V1, "display-tracking"), "Inbox Insight", "Card and window titles."),
   ] },
-  { name: `Text · ${reg(V1).label}`, family: "body", styles: [
+  { name: `Text · ${styleOf(V1).label}`, family: "body", styles: [
     typeStyle("body-lg", t.type["body-lg"].$value, 1.55, 400, null, "I design products and the systems behind them.", "Lead paragraphs, max 62ch."),
     typeStyle("body", t.type.body.$value, 1.6, 400, null, "Plain, technical, first-person, short sentences.", "Running prose, 17px, max 68ch."),
     typeStyle("body-sm", t.type["body-sm"].$value, 1.45, 400, null, "Captions, table cells, notes.", "Table cells, card ledes, readout labels, footer."),
@@ -129,9 +129,9 @@ const block = (th) => {
   const lines = [
     `  color-scheme: ${th.mode};`,
     ...Object.entries(c).map(([k, v]) => `  --color-${k}: ${v};`),
-    ...Object.entries(pick("font", th.register)).map(([k, v]) => `  --font-${k}: ${fontCss(v.$value)};`),
-    ...Object.entries(pick("shape", th.register)).map(([k, v]) => `  --${k}: ${v.$value};`),
-    ...Object.entries(pick("behavior", th.register)).filter(([k]) => !k.startsWith("$")).map(([k, v]) => `  --${k}: ${v.$value};`),
+    ...Object.entries(pick("font", th.style)).map(([k, v]) => `  --font-${k}: ${fontCss(v.$value)};`),
+    ...Object.entries(pick("shape", th.style)).map(([k, v]) => `  --${k}: ${v.$value};`),
+    ...Object.entries(pick("behavior", th.style)).filter(([k]) => !k.startsWith("$")).map(([k, v]) => `  --${k}: ${v.$value};`),
   ];
   return `${th.id === THEMES[0].id ? ":root, " : ""}[data-theme="${th.id}"] {\n${lines.join("\n")}\n}`;
 };
@@ -142,13 +142,13 @@ const shared = [
   ...Object.entries(t.motion).map(([k, v]) => `  --${k}: ${Array.isArray(v.$value) ? bez(v.$value) : v.$value};`),
 ].join("\n");
 let siteCss = await readFile(p("src/site.css"), "utf8");
-for (const r of REGISTERS) siteCss = siteCss.replaceAll(`[data-style="${r}"]`, `[data-theme^="${r}"]`);
+for (const r of STYLES) siteCss = siteCss.replaceAll(`[data-style="${r}"]`, `[data-theme^="${r}"]`);
 siteCss = siteCss.replaceAll("[data-style]", "[data-theme]");
 const bundle = `${FONTS.map((u) => `@import url("${u}");`).join("\n")}
 /* ${META.system} — component stylesheet for the design system kit. GENERATED by tools/export-ds.mjs; do not edit.
    Themes (data-theme on any element): ${THEMES.map((th) => th.id).join(", ")}.
    Layer "tokens" carries every theme's flattened tokens; the rest is src/site.css with its
-   [data-style="…"] register selectors retargeted to [data-theme^="…"]. */
+   [data-style="…"] style selectors retargeted to [data-theme^="…"]. */
 @layer tokens, reset, base, layout, components, diagrams, utilities;
 @layer tokens {
 :root, [data-theme] {
