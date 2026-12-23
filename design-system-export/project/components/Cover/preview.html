@@ -30,6 +30,18 @@
   .agenda { left: 770px; top: 152px; width: 166px; height: 108px; }
   .pill { display: inline-block; margin: 8px 6px 0 0; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--chip-on-bg); color: var(--chip-on-fg); font: 600 11px/1.2 var(--font-ui); }
   .pill.off { background: transparent; color: var(--color-text); border: 1px solid var(--color-border); }
+  /* narrower than the 960px composition: the text goes first, then the windows, and the card grows to fit */
+  @media (max-width: 959px) {
+    html, body { height: auto; overflow: visible; }
+    .cover { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: auto; height: auto; padding: 20px 16px; }
+    .text, .win { position: static; width: auto; height: auto; }
+    .text { order: -1; grid-column: 1 / -1; max-width: none; }
+    .term { grid-column: 1 / -1; }
+  }
+  @media (min-width: 600px) and (max-width: 959px) {
+    .cover { padding: 28px 32px; }
+    .term { grid-column: 1; grid-row: span 2; }
+  }
 </style></head>
 <body><div class="cover">
   <!-- composition: three windows right of x=500, gutters 20px, insets 28px; the name bottom-left.

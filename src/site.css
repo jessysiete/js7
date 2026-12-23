@@ -617,8 +617,7 @@
   .kit-grid { display: grid; gap: var(--space-lg); align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); margin-top: var(--space-md); }
   .kit-grid-wide { grid-template-columns: 1fr; }
   .kit-card { display: flex; flex-direction: column; min-width: 0; }
-  .kit-stage { overflow-x: auto; border-bottom: var(--border-width) solid var(--color-border); }
-  .kit-grid-wide .kit-frame { min-width: 960px; }
+  .kit-stage { border-bottom: var(--border-width) solid var(--color-border); }
   .kit-frame { display: block; width: 100%; border: 0; background: transparent; }
   .kit-contract { padding: var(--space-sm) var(--space-md); }
   .kit-contract > summary { min-height: var(--space-tap); display: flex; align-items: center; cursor: pointer; font: 600 var(--text-label)/1 var(--font-ui); }
@@ -643,7 +642,10 @@
   .kit-file-d[open] .kit-file-cue::before { content: "−"; }
   .kit-file-body { padding: var(--space-md); display: grid; gap: var(--space-sm); }
   .kit-file-desc { font-size: var(--text-body-sm); color: var(--color-text-secondary); max-width: var(--space-measure); }
-  .kit-file-body pre { max-height: 60vh; overflow: auto; }
+  /* long lines wrap here, as in an editor; the raw files are untouched */
+  .kit-file-body pre { max-height: 60vh; overflow: hidden auto; white-space: pre-wrap; }
+  .kit-file-body pre code { overflow-wrap: anywhere; }
+  .kit-file-body .code-line { display: block; padding-inline-start: var(--hang); text-indent: calc(var(--hang) * -1); }
   .kit-file-d::details-content { block-size: 0; overflow: clip; transition: block-size var(--duration-complex) var(--ease-emphasized), content-visibility var(--duration-complex) allow-discrete; }
   .kit-file-d[open]::details-content { block-size: auto; }
   .code-bar-actions { display: flex; align-items: center; gap: var(--space-2xs); padding-right: var(--space-2xs); }

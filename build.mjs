@@ -698,7 +698,7 @@ function kitView(L, kit) {
     const doc = c.html
       .replace(/<html([^>]*)>/i, `<html$1 data-theme="${previewThemes()[0].id}">`)
       .replace(/<head>/i, `<head><link rel="stylesheet" href="/system/kit/components/bundle.css">`);
-    return `<iframe class="kit-frame" title="${esc(kitLabel(c.name))} preview" loading="lazy"${c.group === "Cover" ? " data-fixed" : ""} style="height:${c.height}px" srcdoc="${esc(doc)}"></iframe>`;
+    return `<iframe class="kit-frame" title="${esc(kitLabel(c.name))} preview" loading="lazy" style="height:${c.height}px" srcdoc="${esc(doc)}"></iframe>`;
   };
   const groups = KIT_GROUPS.filter((g) => kit.cards.some((c) => c.group === g));
   const section = (g) => `<section class="kit-group" aria-labelledby="kit-${slugify(g)}">

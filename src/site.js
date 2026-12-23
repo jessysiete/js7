@@ -300,8 +300,9 @@
     const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/kit/?theme=teletype-light
     let current = valid(asked) ? asked : `${root.dataset.style || "teletype"}-${mode}`;
     if (!valid(current)) current = kitBtns[0].dataset.kitTheme;
-    // Fit each frame to its card; fixed-size cards (the Cover) keep their own height.
-    const fit = (f) => { const d = f.contentDocument; if (d?.body && !f.hasAttribute("data-fixed")) f.style.height = `${Math.ceil(d.documentElement.scrollHeight)}px`; };
+    // Fit each frame to its card. The html box is measured, not scrollHeight, which never drops below the
+    // frame's own height and would leave a gap when a card gets shorter (a phone turned sideways).
+    const fit = (f) => { const d = f.contentDocument; if (d?.body) f.style.height = `${Math.ceil(d.documentElement.getBoundingClientRect().height)}px`; };
     const paint = (f) => { const d = f.contentDocument?.documentElement; if (d) { d.dataset.theme = current; requestAnimationFrame(() => fit(f)); } };
     const set = (t) => { current = t; kitBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kitTheme === t))); frames.forEach(paint); };
     frames.forEach((f) => f.addEventListener("load", () => {
@@ -345,7 +346,15 @@
       try {
         const res = await fetch(code.dataset.fileSrc);
         if (!res.ok) throw new Error(res.status);
-        code.textContent = await res.text();
+        // One block per line, so a wrapped line continues under its own indent (plus 2) and doesn't read as a
+        // new line. Each keeps its line break: Copy reads textContent and gets the file unchanged.
+        code.replaceChildren(...(await res.text()).split(/(?<=\n)/).map((line) => {
+          const el = document.createElement("span");
+          el.className = "code-line";
+          el.style.setProperty("--hang", `${line.match(/^ */)[0].length + 2}ch`);
+          el.textContent = line;
+          return el;
+        }));
       } catch {
         loaded = false; // let a later expand retry
         code.textContent = "Couldn't load the file — use “Open raw” above.";
