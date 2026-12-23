@@ -1,5 +1,7 @@
 # Icons
 
+> Retired 2026-12-15 with Boardroom. Kept for reference; nothing on the site uses them.
+
 A small set of chrome and glass objects drawn for **Boardroom** artwork. They follow the `inspo-ui` board's chrome 3D icons and iridescent glass cursor and folders. Each of the 8 glyphs ships in two finishes on a 64×64 grid:
 
 | Finish | File | Drawing |

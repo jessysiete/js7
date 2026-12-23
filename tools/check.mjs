@@ -119,6 +119,17 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     for (const f of served) if (named.test(await readFile(join(DIST, f), "utf8"))) fail(f, `serves ${registerMeta[r].label}, which tokens.json marks published: false`);
   }
 }
+// Retired registers leave nothing behind in what the site serves. Published history may name them:
+// the changelog, and the launch note in the kit's design-system.json.
+{
+  const RETIRED = ["boardroom"];
+  const history = /^(changelog[\\/]|system[\\/]kit[\\/]design-system\.json$)/;
+  for (const f of await readdir(DIST, { recursive: true })) {
+    if (history.test(f)) continue;
+    const text = /\.(html|css|js|json|md|txt|xml|svg|webmanifest)$/.test(f) ? await readFile(join(DIST, f), "utf8") : "";
+    for (const r of RETIRED) if (`${f}\n${text}`.toLowerCase().includes(r)) fail(f, `still carries the retired ${r} register`);
+  }
+}
 // Card metrics: one dot per slide; no empty metric shells for studies without metrics.
 for (const [rot] of home.matchAll(/<div class="metric-rotator"[\s\S]*?<\/div>\s*<\/div>/g)) {
   const slides = (rot.match(/data-metric-slide/g) || []).length, dots = (rot.match(/data-metric-dot/g) || []).length;

@@ -132,7 +132,7 @@ ${motion}
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 ${[base, ...rest].filter((r) => meta.registerMeta[r].modes?.length === 1).map((r) => `[data-style="${r}"] { color-scheme: ${meta.registerMeta[r].modes[0]}; } /* one theme so far, whatever data-theme says */\n`).join("")}@media (prefers-reduced-motion: reduce) {
-  :root { --duration-micro: 0ms; --duration-fast: 0ms; --duration-standard: 0ms; --duration-complex: 0ms; --duration-type: 0ms; --duration-sheen: 0ms; }
+  :root { --duration-micro: 0ms; --duration-fast: 0ms; --duration-standard: 0ms; --duration-complex: 0ms; --duration-type: 0ms; }
 }
 }
 `;
@@ -455,62 +455,70 @@ function studyView(L, s, studies) {
 </article>`;
 }
 
+/** What /system/ says about each published register. A new one needs an entry here. */
+const REGISTER_NOTES = {
+  nightshift: {
+    readout: "VT323 phosphor numerals",
+    concerns: {
+      Mood: "10 p.m. in the server room",
+      Themes: "Tube black with a violet cast · pink LCD plastic",
+      Surfaces: "Opaque windows, 1px hairlines, scanlines at night",
+      Shape: "3px corners, square keys",
+      Type: "IBM Plex Mono / Sans, VT323 readouts",
+      Accent: "Phosphor green + Hot Wire pink",
+      Motion: "Blinking pink caret",
+    },
+  },
+};
+
 function systemView(L, tokens, contrastMd) {
   const t = tokens.color;
   const meta = tokens.$extensions["com.jessysiete"];
-  const [v1, v2] = meta.registers;
+  const registers = meta.registers;
   const label = (r) => meta.registerMeta[r].label;
   const sw = (reg) => Object.entries(t[reg]).map(([k, v]) => `<li class="swatch"><span class="chip-pair" aria-hidden="true"><i style="background:${v.$value}"></i><i style="background:${v.$extensions["com.jessysiete"].dark}"></i></span><code>--color-${k}</code><span class="mono small muted">${v.$value} / ${v.$extensions["com.jessysiete"].dark}</span></li>`).join("");
-  const specimen = (reg, label) => `<div class="specimen" data-style="${reg}">
+  const specimen = ({ id, register: reg, mode, label }) => `<div class="specimen" data-style="${reg}" data-theme="${mode}">
     <div class="window">${chromeBar(`register: ${reg}`, `<span class="chrome-pill">${meta.registerMeta[reg].short}</span>`)}<div class="window-body spec-body">
       <p class="mono small muted">${label}</p>
       <p class="spec-display">Inbox → Insight</p>
       <p>Body text in the register's reading face with an <a href="${L.page("inbox-insight")}">inline link</a> and <code>inline code</code>.</p>
       <p class="cta-row"><button type="button" class="btn btn-primary">Publish</button><button type="button" class="btn btn-secondary">Save draft</button><button type="button" class="btn btn-ghost">Cancel</button></p>
       <p class="badges">${badge("built")} ${badge("verifying")} ${badge("proposed")} <span class="badge badge-error"><span class="dot" aria-hidden="true"></span>Failed</span></p>
-      <div class="field"><label for="f-${reg}">Request title</label><input id="f-${reg}" type="text" value="Add TikTok Shop" aria-describedby="h-${reg}"><p id="h-${reg}" class="help">Short and specific. Shown in the queue.</p></div>
-      <div class="field"><label for="e-${reg}">Priority</label><input id="e-${reg}" type="text" value="urgent!!" aria-invalid="true" aria-describedby="x-${reg}"><p id="x-${reg}" class="help error">Pick high or critical; criteria are in the framework.</p></div>
-      <p class="card-metric"><span class="readout">+47%</span><span>readout · ${reg === v1 ? "VT323 phosphor numerals" : "chrome Unbounded numerals"}</span></p>
+      <div class="field"><label for="f-${id}">Request title</label><input id="f-${id}" type="text" value="Add TikTok Shop" aria-describedby="h-${id}"><p id="h-${id}" class="help">Short and specific. Shown in the queue.</p></div>
+      <div class="field"><label for="e-${id}">Priority</label><input id="e-${id}" type="text" value="urgent!!" aria-invalid="true" aria-describedby="x-${id}"><p id="x-${id}" class="help error">Pick high or critical; criteria are in the framework.</p></div>
+      <p class="card-metric"><span class="readout">+47%</span><span>readout · ${REGISTER_NOTES[reg].readout}</span></p>
       <div class="meter-row"><span class="meter-label mono">systems</span><span class="meter" role="meter" aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-label="Systems: 3 of 4"><span style="--v:75%"></span></span><span class="meter-val mono">3/4</span></div>
       <ul class="tags" role="list"><li class="tag">Product Ops</li><li class="tag">Taxonomy</li><li class="tag">MCP</li></ul>
       <div class="toast-demo toast toast-success" role="status"><strong>Published</strong><span>v${SITE.version} is live.</span></div>
     </div></div>
   </div>`;
   const comps = [
-    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Nightshift: opaque, hairline edge. Boardroom: frosted glass with a chrome title tab and three gem dots."],
-    ["Button", "Primary (one per view), secondary, ghost; sm and default sizes. Nightshift: square mono keys, the border lights on hover, a 1px nudge on press. Boardroom: glossy pills with a chrome rim and a sheen that sweeps across on hover."],
+    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Nightshift: opaque, hairline edge."],
+    ["Button", "Primary (one per view), secondary, ghost; sm and default sizes. Nightshift: square mono keys, the border lights on hover, a 1px nudge on press."],
     ["Input", "Label above, 16px text, help below; error state sets aria-invalid and states the fix in words."],
     ["Badge / Tag", "Status badges always pair a dot with a word. Tags are mono, lowercase-friendly, non-interactive."],
-    ["Readout", "Metric numerals with a plain-language label underneath: VT323 phosphor in Nightshift, chrome-gradient Unbounded in Boardroom."],
+    ["Readout", "Metric numerals with a plain-language label underneath: VT323 phosphor in Nightshift."],
     ["Meter", "role=meter bar with a mono label and an n/total value."],
     ["Process table", "A real table; on phones each row stacks with its column names as labels."],
     ["Command palette", "A native modal dialog: ⌘K / Ctrl+K or /. Filter, arrow, enter. Focus returns to the trigger on close."],
     ["Toast", "Polite live region, auto-dismiss after 5s, paused on hover or focus."],
-    ["Status bar", "Page footer: path, style, theme, version, build date. A terminal status line in Nightshift, a glass agenda ribbon of chips in Boardroom."],
+    ["Status bar", "Page footer: path, style, theme, version, build date. A terminal status line in Nightshift."],
     ["Evidence tier", "Technical deep dives in a native details element: collapsed for skimmers, present in the HTML for crawlers."],
-    ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Nightshift, holographic stickers in Boardroom. Decorative grid, real text."],
+    ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Nightshift. Decorative grid, real text."],
   ];
   return `<article class="system" aria-labelledby="system-title">
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li>`)}
   <div class="band"><div class="page">
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
-    <p class="lead">One token set, two registers, each with a light and a dark theme. <strong>Nightshift</strong> is the after-hours terminal: phosphor green and Hot Wire pink on tube black, pink LCD plastic by day, windows with title bars, mono labels and a status line. <strong>Boardroom</strong> is the glossy executive suite: frosted glass over a holographic mesh, chrome title tabs, pill controls and chrome numerals. Every component reads roles, never raw values, so a register can be applied to the whole page or to one panel.</p>
-    <p class="note"><strong>Nightshift is live</strong> — the portfolio currently renders the Nightshift register, dark by default. <strong>Boardroom is retired:</strong> it left the site in 3.2.0. Its tokens, specimens and component cards stay here for reference until a second register, now planned, takes its place.</p>
-    <div class="specimens">${specimen(v1, label(v1))}${specimen(v2, label(v2))}</div>
-    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in all four themes <span aria-hidden="true">→</span></a></p>` : ""}
+    <p class="lead">One token set, with a light and a dark theme. <strong>Nightshift</strong>, the style this site runs on, is the after-hours terminal: phosphor green and Hot Wire pink on tube black, pink LCD plastic by day, windows with title bars, mono labels and a status line. Every component reads roles, never raw values, so a theme can be applied to the whole page or to one panel.</p>
+    <p class="note"><strong>Nightshift is live</strong> — the portfolio currently renders the Nightshift register, dark by default. A second register is planned.</p>
+    <div class="specimens">${previewThemes().map(specimen).join("")}</div>
+    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in both themes <span aria-hidden="true">→</span></a></p>` : ""}
   </div></div>
   <div class="band"><div class="page">
-    <h2 class="h2" id="system-registers">Two registers</h2>
-    <p class="section-sub">Same HTML, same reading order. Only tokens change, and they change material, shape, type and motion, not just colour.</p>
-    <div class="scroll table-wrap"><table class="stack"><thead><tr><th scope="col">Concern</th><th scope="col">${label(v1)}</th><th scope="col">${label(v2)}</th></tr></thead><tbody>${[
-      ["Mood", "10 p.m. in the server room", "9 a.m. in the glass corner office"],
-      ["Themes", "Tube black with a violet cast · pink LCD plastic", "Pearl blush under a holographic mesh · after-hours plum"],
-      ["Surfaces", "Opaque windows, 1px hairlines, scanlines at night", "Frosted glass, white rim, soft pink-tinted elevation"],
-      ["Shape", "3px corners, square keys", "22px corners, pill controls"],
-      ["Type", "IBM Plex Mono / Sans, VT323 readouts", "Unbounded display, Plus Jakarta Sans, chrome numerals"],
-      ["Accent", "Phosphor green + Hot Wire pink", "Power Pink + lilac"],
-      ["Motion", "Blinking pink caret", "Sheen sweep on buttons, soft lift on cards"],
-    ].map(([k, a, b]) => `<tr><td data-l="Concern"><strong>${k}</strong></td><td data-l="${label(v1)}">${a}</td><td data-l="${label(v2)}">${b}</td></tr>`).join("")}</tbody></table></div>
+    <h2 class="h2" id="system-registers">The register</h2>
+    <p class="section-sub">A register sets material, shape, type and motion as well as colour, all through tokens. The HTML and the reading order stay the same.</p>
+    <div class="scroll table-wrap"><table class="stack"><thead><tr><th scope="col">Concern</th>${registers.map((r) => `<th scope="col">${label(r)}</th>`).join("")}</tr></thead><tbody>${["Mood", "Themes", "Surfaces", "Shape", "Type", "Accent", "Motion"].map((k) => `<tr><td data-l="Concern"><strong>${k}</strong></td>${registers.map((r) => `<td data-l="${label(r)}">${REGISTER_NOTES[r].concerns[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-components">Components</h2>
@@ -518,13 +526,13 @@ function systemView(L, tokens, contrastMd) {
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-color">Color roles</h2>
-    <p class="section-sub">Each swatch shows light / dark. Both registers define every role; anything a register leaves out falls through to ${label(v1)}.</p>
-    <div class="swatch-cols"><div><h3 class="h3">${label(v1)}</h3><ul class="swatches" role="list">${sw(v1)}</ul></div><div><h3 class="h3">${label(v2)}</h3><ul class="swatches" role="list">${sw(v2)}</ul></div></div>
+    <p class="section-sub">Each swatch shows light / dark.</p>
+    <div class="swatch-cols">${registers.map((r) => `<div><h3 class="h3">${label(r)}</h3><ul class="swatches" role="list">${sw(r)}</ul></div>`).join("")}</div>
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-a11y">Contrast, computed</h2>
     <p class="section-sub">Generated by <code>tools/contrast.mjs</code> from the same tokens; the build fails if any required pair drops below its floor.</p>
-    <details class="deep window"><summary class="chrome"><span class="chrome-title mono">contrast matrix · 4 register × mode combinations</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(contrastMd, { prefix: "c-", href: (u) => u, diagram: () => "" })}</div></details>
+    <details class="deep window"><summary class="chrome"><span class="chrome-title mono">contrast matrix · ${previewThemes().map((th) => th.mode).join(" and ")}</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(contrastMd, { prefix: "c-", href: (u) => u, diagram: () => "" })}</div></details>
   </div></div>
 </article>`;
 }
@@ -654,7 +662,7 @@ function privacyView(L) {
 const KIT_GROUPS = ["Cover", "Containers", "Actions", "Forms", "Status", "Data", "Navigation", "Feedback"];
 const KIT_DIR = "design-system-export/project";
 
-/** Reads the component cards, their contracts and the icon set from the design-system export. */
+/** Reads the component cards and their contracts from the design-system export. */
 async function loadKit() {
   const dir = p(KIT_DIR, "components");
   const names = (await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -671,27 +679,25 @@ async function loadKit() {
     };
   }));
   cards.sort((a, b) => KIT_GROUPS.indexOf(a.group) - KIT_GROUPS.indexOf(b.group) || a.name.localeCompare(b.name));
-  const icons = (await readdir(p(KIT_DIR, "assets/Icons"))).filter((f) => f.endsWith(".svg")).sort();
   const files = await Promise.all(KIT_FILES.map(async (f) => ({ ...f, size: fmtBytes((await stat(p(KIT_DIR, f.rel))).size) })));
-  return { cards, icons, files };
+  return { cards, files };
 }
 
 /** The exported source files surfaced on /system/kit/, viewable inline and downloadable raw. */
 const KIT_FILES = [
-  { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened to four themes: colour roles (light / dark), type, space, radius, motion, and the register metadata the build reads." },
+  { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened per theme: colour roles (light / dark), type, space, radius, motion, and the register metadata the build reads." },
   { name: "bundle.css", rel: "components/bundle.css", url: "/system/kit/components/bundle.css", lang: "css", kind: "Component stylesheet", desc: "The exported styles every card on this page renders with — the site's own layered CSS, tokens resolved from tokens.css." },
   { name: "README.md", rel: "README.md", url: "/system/kit/README.md", lang: "markdown", kind: "Readme", desc: "How the export is organised: what each file and folder is, and how to consume the kit." },
 ];
 const fmtBytes = (n) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
 
-const KIT_THEMES = [["nightshift-dark", "Nightshift · dark"], ["nightshift-light", "Nightshift · light"], ["boardroom-light", "Boardroom · light"], ["boardroom-dark", "Boardroom · dark"]];
 const kitLabel = (n) => n.replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/^Badge 88$/, "88×31 badge");
 
 function kitView(L, kit) {
   const ctx = { prefix: "kit-", href: (u) => u, diagram: () => "" };
   const frame = (c) => {
     const doc = c.html
-      .replace(/<html([^>]*)>/i, `<html$1 data-theme="nightshift-dark">`)
+      .replace(/<html([^>]*)>/i, `<html$1 data-theme="${previewThemes()[0].id}">`)
       .replace(/<head>/i, `<head><link rel="stylesheet" href="/system/kit/components/bundle.css">`);
     return `<iframe class="kit-frame" title="${esc(kitLabel(c.name))} preview" loading="lazy"${c.group === "Cover" ? " data-fixed" : ""} style="height:${c.height}px" srcdoc="${esc(doc)}"></iframe>`;
   };
@@ -704,7 +710,6 @@ function kitView(L, kit) {
         ${c.readme ? `<details class="kit-contract"><summary>Contract</summary><div class="kit-readme">${markdown(c.readme, ctx)}</div></details>` : ""}
       </li>`).join("")}</ul>
     </section>`;
-  const icon = (f) => `<li class="kit-icon"><img src="/system/kit/assets/Icons/${f}" alt="" width="56" height="56" loading="lazy"><span class="mono small">${esc(f.replace(/\.svg$/, ""))}</span></li>`;
   const fileRow = (f) => `<li class="kit-file"><details class="kit-file-d">
         <summary class="kit-file-sum"><span class="kit-file-name mono">${esc(f.name)}</span><span class="kit-file-kind">${esc(f.kind)}</span><span class="kit-file-size mono">${esc(f.lang)} · ${esc(f.size)}</span><span class="kit-file-cue" aria-hidden="true"></span></summary>
         <div class="kit-file-body">
@@ -716,8 +721,8 @@ function kitView(L, kit) {
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li>`)}
   <div class="band"><div class="page">
     <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
-    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in all four themes; each card's contract is underneath it. The site ships the Nightshift themes; Boardroom, a retired register, stays previewable here for reference.</p>
-    <div class="seg" role="group" aria-label="Preview theme">${KIT_THEMES.map(([id, label], i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
+    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in dark and light; each card's contract is underneath it.</p>
+    <div class="seg" role="group" aria-label="Preview theme">${previewThemes().map(({ id, label }, i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
   </div></div>
   ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
   <div class="band"><div class="page">
@@ -728,11 +733,6 @@ function kitView(L, kit) {
       <ul class="kit-files-list" role="list">${kit.files.map(fileRow).join("")}</ul>
     </div>
   </div></div>
-  <div class="band"><div class="page">
-    <h2 class="h2" id="kit-icons">Icons</h2>
-    <p class="section-sub">Eight glyphs in two finishes, chrome and glass, for Boardroom artwork.</p>
-    <ul class="kit-icons" role="list">${kit.icons.map(icon).join("")}</ul>
-  </div></div>
 </article>`;
 }
 
@@ -740,15 +740,20 @@ function kitView(L, kit) {
 
 
 /** Register list + per-register page colours, read from tokens.json once main() has built the tokens. */
-let REG = { list: ["nightshift"], bg: {}, fonts: "" };
+let REG = { list: ["nightshift"], bg: {}, fonts: "", themes: [] };
 const setRegisters = (t) => {
   const meta = t.$extensions["com.jessysiete"];
   const bg = Object.fromEntries(meta.registers.map((r) => [r, { light: t.color[r].bg.$value, dark: t.color[r].bg.$extensions["com.jessysiete"].dark }]));
-  REG = { list: meta.registers, bg, fonts: meta.fonts };
+  // Every published register × mode, home mode first: the previews on /system/ and /system/kit/.
+  const themes = meta.registers.flatMap((r) => {
+    const { label, home, modes = meta.modes } = meta.registerMeta[r];
+    return [...modes].sort((a, b) => (b === home) - (a === home)).map((mode) => ({ id: `${r}-${mode}`, register: r, mode, label: `${label} · ${mode}` }));
+  });
+  REG = { list: meta.registers, bg, fonts: meta.fonts, themes };
 };
+const previewThemes = () => REG.themes;
 // Applied before first paint. Ignores and clears values that are not a register.
-// Frontend is Nightshift-only now; Boardroom was archived from the site (see archive/).
-// Clear any stale stored style so returning visitors snap back to Nightshift, and
+// The frontend runs one register. Clear any stale stored style so returning visitors snap back to Nightshift, and
 // default the theme to dark (overridden only by an explicit stored light/dark choice).
 const prefs = () => `<script>{try{const d=document.documentElement;localStorage.removeItem("js7-style");const t=localStorage.getItem("js7-theme");d.dataset.theme=(t==="light"||t==="dark")?t:"dark"}catch(e){}}</script>`;
 const themeColor = (mode) => `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${REG.bg[REG.list[0]]?.[mode]}"${REG.list.map((r) => ` data-${r}="${REG.bg[r][mode]}"`).join("")}>`;
@@ -837,7 +842,7 @@ ${site ? `<link rel="canonical" href="${url}">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <link rel="author" href="/humans.txt">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" data-nightshift="/favicon.svg" data-boardroom="/favicon-boardroom.svg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" data-nightshift="/favicon.svg">
 <link rel="manifest" href="/site.webmanifest">` : ""}
 <meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="jessysiete.com">
@@ -885,7 +890,7 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${
 ## Site
 
 - [Home](${SITE.url}/): positioning, selected work, skills and technical stack, about and contact
-- [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual registers)
+- [Design system](${SITE.url}/system/): the token-driven system this site is built with (one visual register, light and dark)
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
 - [Privacy](${SITE.url}/privacy/): what Google Analytics collects, cookies, retention and how to opt out
 
@@ -929,7 +934,7 @@ async function main() {
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
-    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set with two registers, Nightshift (an after-hours terminal in phosphor green and hot pink) and Boardroom (glossy chrome and glass), each in light and dark, with computed contrast and documented components.", path: "/system/" },
+    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind Nightshift, an after-hours terminal in phosphor green and hot pink, in light and dark, with computed contrast and documented components.", path: "/system/" },
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
     privacy: { title: "Privacy · Jessica Mendez", description: "What jessysiete.com collects with Google Analytics, which cookies it uses, how long the data is kept, how to turn analytics off, and who to contact.", path: "/privacy/" },
   };
@@ -955,7 +960,7 @@ async function main() {
     await write(`work/${s.slug}/index.md`, studyMd(s));
   }
   await write("system/index.html", doc({ L: S, ...pagesMeta.system, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
-  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in all four themes (Nightshift and Boardroom, light and dark), with each component's contract and the icon set.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
+  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in both Nightshift themes, dark and light, with each component's contract.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
   await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
   await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("changelog", changelogView(S), "~/changelog") }));
   await write("changelog/index.md", changelogMd());
@@ -966,7 +971,7 @@ async function main() {
   await write("assets/site.js", siteJs);
   await write("design-system/tokens.css", tokensCss);
   await write("design-system/tokens.json", JSON.stringify(tokens, null, 2));
-  for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Nightshift.md", "Boardroom.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
+  for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Nightshift.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
   await cp(p("static"), out, { recursive: true });
 
   const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];

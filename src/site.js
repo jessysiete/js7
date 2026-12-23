@@ -32,9 +32,8 @@
   };
 
   /* ── theme ── */
-  // The site runs on the single Nightshift register (Boardroom was archived from the
-  // frontend). The segmented control toggles the Nightshift light/dark themes; dark is
-  // the default. Boardroom still lives in the design system at /system and /system/kit.
+  // The site runs on the single Nightshift register. The segmented control toggles its
+  // light/dark themes; dark is the default.
   const STYLE = "nightshift";
   const THEMES = ["dark", "light"];
   const syncStatus = () => {
@@ -298,7 +297,7 @@
     const root = document.documentElement;
     const mode = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const valid = (t) => kitBtns.some((b) => b.dataset.kitTheme === t);
-    const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/kit/?theme=boardroom-dark
+    const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/kit/?theme=nightshift-light
     let current = valid(asked) ? asked : `${root.dataset.style || "nightshift"}-${mode}`;
     if (!valid(current)) current = kitBtns[0].dataset.kitTheme;
     // Fit each frame to its card; fixed-size cards (the Cover) keep their own height.

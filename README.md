@@ -20,7 +20,7 @@ content/
   site.mjs                  person, positioning, lenses, agent catalog, built-in-public facts
   changelog.mjs             visitor release notes for /changelog/, kept in step with CHANGELOG.md
   case-studies/*.md         four studies: Markdown + YAML frontmatter (one record → many outputs)
-design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Nightshift, Boardroom (retired, kept for reference)
+design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Nightshift
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
@@ -32,7 +32,7 @@ src/
   study-schema.mjs          case-study frontmatter rules; the build stops with a readable message on a bad study
   inline-markdown.mjs       inline Markdown for study text: link safety, external-link markup, escaping
   study-metrics.mjs         card headline and "Impact at a glance" metric normalization
-static/                     robots.txt, favicon.svg, favicon-boardroom.svg, humans.txt, site.webmanifest
+static/                     robots.txt, favicon.svg, humans.txt, site.webmanifest
 tools/
   contrast.mjs              WCAG matrix for all register × mode pairs (--check fails the build)
   check.mjs                 post-build page audit
@@ -53,7 +53,7 @@ Procfile                    Heroku: web process (tools/serve.mjs)
 .gitignore.example          ignore template
 dist/                       production output (generated, not committed)
 artifact/index.html         optional single-file build (`npm run artifact`, not committed)
-design-system-export/       JS7 meta design system: 4 themes, component cards, icons; served live at /system/kit/
+design-system-export/       JS7 meta design system: tokens per theme, component cards; served live at /system/kit/
 ```
 
 ## The four entries
@@ -73,9 +73,8 @@ Each page follows the evidence tiers from the strategy docs:
 Each register ships a light and a dark theme. Nightshift is the only live register.
 
 - **Nightshift** (`nightshift`, live): the after-hours terminal. Phosphor green and Hot Wire pink on violet-black, pink LCD plastic by day, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
-- **Boardroom** (`boardroom`, retired): the glossy executive suite Corporate Barbie® built, maintains and uses every day. Frosted glass over a holographic mesh (pearl by day, plum after hours), chrome title tabs, pill controls with a sheen, Unbounded display type, chrome-gradient numerals and holographic sticker badges.
 
-The live site renders **Nightshift only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. **Boardroom left the site in 3.2.0 and is being replaced**: a second register is planned. Until then Boardroom stays in the token set and is previewed at `/system` and `/system/kit` for reference (see `archive/components/boardroom-style.md`).
+The live site renders **Nightshift only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. A second register is planned. An earlier one, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 
 ## Built for recruiters, search engines and AI crawlers
 

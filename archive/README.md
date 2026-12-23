@@ -13,7 +13,8 @@ pipeline. It never ships to `dist/`. Treat it as a cold shelf, not a module.
 | --- | --- | --- | --- |
 | `components/hero-window.mjs` | 2026-12-07 | The `~/work — top` terminal window from the home hero (layer meters, role-lens filter chips, and the `proc-table` of case studies). | Hidden from the frontend. The **Selected work** grid now sits where it used to be. |
 | `components/outcomes-section.mjs` | 2026-12-07 | The "Outcomes, stated plainly" home band (readout cards per headline metric). | Hidden from the frontend. Its disclosure note was moved to the foot of **Selected work**. |
-| `components/boardroom-style.md` | 2026-12-07 | The **Boardroom** register as a frontend style option (the register switch, default, and palette entries). | Removed from the live site, which now runs Nightshift-only (dark default). Boardroom is retired: its tokens stay in the design system and are previewed at `/system` for reference. This notes how it was unwired and how it could be re-enabled. |
+| `boardroom/` | 2026-12-22 | The **Boardroom** register itself: its spec, tokens, component tokens, favicon and icon set. | Retired 2026-12-15 and being replaced. JS7-1162 removed it from the design system, `/system/` and `/system/kit/`. |
+| `components/boardroom-style.md` | 2026-12-07 | How **Boardroom** was unwired as a frontend style option in 3.2.0 (the register switch, default, and palette entries). | The live site runs Nightshift only. The note also says how it could be re-enabled. |
 | `components/layers-section.mjs` | 2026-12-10 | The "Product. Systems. Intelligence." home band (`#approach`): section head, layer meters, and one window card per layer listing its studies. | Replaced in the same slot by **Skills & technical stack** (`#skills`, data in `SKILLS` in `content/site.mjs`). Nav item "Approach" became "Skills". |
 
 > **Note — partially re-homed.** Two pieces of the hero-window were later restored

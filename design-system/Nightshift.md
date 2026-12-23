@@ -42,6 +42,6 @@ Pink gives the terminal a second voice for selection and emphasis, so green can 
 
 ## What must not change
 
-- **Content and structure.** The HTML, reading order and headings are the same in both registers.
+- **Content and structure.** The HTML, reading order and headings are the same in every register.
 - **Accessibility floors.** Pink and green are used as text only through their `-text` roles, which pass 4.5:1 on every ground they appear on.
 - **Motion budget.** There is one purposeful motion: the boot line types once, then the caret blinks. Scanlines are static.

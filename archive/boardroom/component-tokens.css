@@ -1,0 +1,71 @@
+/* Boardroom's component tokens and the button sheen, as they stood in src/site.css when the
+   register was retired from the design system (JS7-1162). Nothing loads this file. */
+
+/* in @layer tokens, after the default register's block */
+  [data-style="boardroom"] {
+    --page-backdrop:
+      radial-gradient(42vmax 34vmax at 6% 4%, var(--color-mesh-1), transparent 70%),
+      radial-gradient(40vmax 32vmax at 96% 14%, var(--color-mesh-2), transparent 70%),
+      radial-gradient(52vmax 38vmax at 64% 104%, var(--color-mesh-3), transparent 70%);
+    --window-fill:
+      linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.07)), transparent 42%),
+      color-mix(in srgb, var(--color-surface) var(--glass-alpha), transparent);
+    --window-border: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.14));
+    --bar-fill: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    --chrome-bar-fill: transparent;
+    --chrome-rule: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.1));
+    --chrome-pad: 0.55rem 0.75rem 0.35rem;
+    --chrome-title-fill: linear-gradient(180deg, var(--color-chrome-hi) 0%, var(--color-chrome) 46%, var(--color-chrome-lo) 54%, var(--color-chrome-hi) 100%);
+    --chrome-title-flex: 0 1 auto;
+    --chrome-title-pad: 0.2rem 0.9rem;
+    --chrome-title-border: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22));
+    --glyph-fill: linear-gradient(90deg, var(--color-primary) 0 34%, var(--color-secondary) 34% 66%, var(--color-section-system) 66%);
+    --btn-fill: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.16)), light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.05)));
+    --btn-gloss: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.1)) 0%, rgb(255 255 255 / 0) 55%);
+    --btn-shadow: 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.18)) inset, 0 10px 22px -12px color-mix(in srgb, var(--color-primary) 65%, transparent);
+    --btn-press: scale(0.98);
+    --sheen: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+    --rule: 1px solid color-mix(in srgb, var(--color-border) 35%, transparent);
+    --h2-prefix: "✦ ";
+    --h2-prefix-color: var(--color-primary-text);
+    --marker-color: var(--color-primary-text);
+    --wm-at-color: var(--color-primary-on-chrome);
+    --chip-on-bg: var(--color-primary);
+    --chip-on-fg: var(--color-text-on-accent);
+    --display-color: transparent;
+    --display-fill: linear-gradient(180deg, var(--color-readout-hi) 0%, var(--color-readout-lo) 47%, var(--color-readout-hi) 53%, var(--color-readout-lo) 100%);
+    --display-shadow: none;
+    --display-filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--color-primary) 28%, transparent));
+    --readout-color: transparent;
+    --readout-fill: linear-gradient(180deg, var(--color-readout-hi) 0%, var(--color-readout-lo) 47%, var(--color-readout-hi) 53%, var(--color-readout-lo) 100%);
+    --readout-shadow: none;
+    --readout-tracking: -0.03em;
+    --meter-fill: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+    --chart-fill: linear-gradient(180deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, var(--color-secondary)));
+    --caret-color: var(--color-primary);
+    --caret-radius: 2px;
+    --tag-fill: color-mix(in srgb, var(--color-secondary) 24%, transparent);
+    --tag-border: transparent;
+    --badge-fill: color-mix(in srgb, currentColor 10%, transparent);
+    --dot-radius: 50%;
+    --row-zebra: color-mix(in srgb, var(--color-surface) 40%, transparent);
+    --row-hover: color-mix(in srgb, var(--color-secondary) 22%, transparent);
+    --row-hover-edge: var(--color-primary);
+    --status-chip-fill: color-mix(in srgb, var(--color-surface) 55%, transparent);
+    --status-chip-pad: 0.15rem 0.7rem;
+    --b88-fill: linear-gradient(120deg, var(--color-mesh-1), var(--color-mesh-2) 50%, var(--color-mesh-3));
+    --b88-border: 1px solid light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22));
+    --b88-radius: 10px;
+    --b88-font: 700 13px/13px var(--font-ui);
+    --nav-off: "";
+    --nav-on: "✦\00a0";
+    --crumb-sep: "› ";
+    --disclose-open: "+ Expand";
+    --disclose-close: "− Collapse";
+  }
+
+/* in @layer components, after .btn. The default register needs `--sheen: none;`. */
+  /* sheen: one highlight sweeps across a glossy button on hover (Boardroom only; --sheen is none in Nightshift) */
+  .btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sheen); transform: translateX(-130%); pointer-events: none; }
+  .btn:hover::after { transform: translateX(130%); transition: transform var(--duration-sheen) var(--ease-gloss); }
+  @media (prefers-reduced-motion: reduce) { .btn::after { display: none; } }

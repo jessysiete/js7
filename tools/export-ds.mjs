@@ -2,7 +2,7 @@
 // export-ds.mjs — writes the JS7 meta design system (the portfolio's "backend view")
 // into design-system-export/project/ from the same sources the site is built from:
 //
-//   design-system/tokens.json ─┬─► design-system-export/project/tokens.json       (4 flattened themes)
+//   design-system/tokens.json ─┬─► design-system-export/project/tokens.json       (one flattened theme per register × mode)
 //   src/site.css ──────────────┴─► design-system-export/project/components/bundle.css
 //   design-system/*.md ──────────► design-system-export/project/*.md               (copied)
 //
@@ -25,10 +25,10 @@ const REGISTERS = META.registers.filter((r) => reg(r).published !== false);
 // Pin to the author's timezone so CI (which runs in UTC) doesn't report a day ahead.
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-/* ── themes: each register's home mode first (nightshift-dark, nightshift-light, boardroom-light, boardroom-dark) ── */
+/* ── themes: each register's home mode first (nightshift-dark, nightshift-light) ── */
 const THEMES = REGISTERS.flatMap((r) => {
   const home = reg(r).home || META.modes[0];
-  return [home, ...META.modes.filter((m) => m !== home)].map((mode) => ({ id: `${r}-${mode}`, register: r, mode, name: `${reg(r).label} · ${mode}` }));
+  return [home, ...(reg(r).modes || META.modes).filter((m) => m !== home)].map((mode) => ({ id: `${r}-${mode}`, register: r, mode, name: `${reg(r).label} · ${mode}` }));
 });
 const chain = (r) => { const c = []; for (let x = r; x; x = reg(x).inherits) c.unshift(x); return c; };
 const pick = (group, r) => Object.assign({}, ...chain(r).map((x) => t[group][x] || {}));
@@ -53,7 +53,7 @@ for (const r of REGISTERS) for (const [k, v] of Object.entries(t.font[r])) famil
 const typeStyle = (name, size, lh, weight, tracking, sample, use) => ({ name, fontSize: size, lineHeight: lh, fontWeight: weight, ...(tracking ? { letterSpacing: tracking } : {}), sample, usage: use });
 const max = (v) => v.match(/([\d.]+rem)\)?$/)?.[1] || v;
 const b = (r, k) => t.behavior[r][k].$value;
-const [V1, V2] = REGISTERS;
+const [V1] = REGISTERS; // the type samples below are written for the live register
 const groups = [
   { name: `Display · ${reg(V1).label}`, family: "display", styles: [
     typeStyle("display", max(t.type.display.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "Jessica Mendez", `Hero name only. Fluid: ${t.type.display.$value}; the max is shown. Phosphor with a pink RGB-split shadow and green bloom at night.`),
@@ -61,28 +61,17 @@ const groups = [
     typeStyle("h2", max(t.type.h2.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "## Selected work", "Section heading, prefixed '## ' in Hot Wire pink."),
     typeStyle("h3", t.type.h3.$value, 1.25, +b(V1, "display-weight"), b(V1, "display-tracking"), "Inbox Insight", "Card and window titles."),
   ] },
-  { name: `Display · ${reg(V2).label}`, family: famKey(V2, "display"), styles: [
-    typeStyle(`${V2}-display`, `${(4.5 * b(V2, "display-scale")).toFixed(2)}rem`, +b(V2, "display-leading"), +b(V2, "display-weight"), b(V2, "display-tracking"), "Jessica Mendez", "Unbounded at 84% of the display size. Chrome lettering: readout-hi/readout-lo gradient clipped to the text, soft pink drop shadow."),
-    typeStyle(`${V2}-h1`, `${(3.25 * b(V2, "display-scale")).toFixed(2)}rem`, +b(V2, "display-leading"), +b(V2, "display-weight"), b(V2, "display-tracking"), "Inbox → Insight", "Page title, sentence case."),
-    typeStyle(`${V2}-h2`, `${(2.125 * b(V2, "display-scale")).toFixed(2)}rem`, +b(V2, "display-leading"), +b(V2, "display-weight"), b(V2, "display-tracking"), "✦ Selected work", "Section heading, prefixed '✦ ' in Power Pink."),
-  ] },
   { name: `Text · ${reg(V1).label}`, family: "body", styles: [
     typeStyle("body-lg", t.type["body-lg"].$value, 1.55, 400, null, "I design products and the systems behind them.", "Lead paragraphs, max 62ch."),
     typeStyle("body", t.type.body.$value, 1.6, 400, null, "Plain, technical, first-person, short sentences.", "Running prose, 17px, max 68ch."),
     typeStyle("body-sm", t.type["body-sm"].$value, 1.45, 400, null, "Captions, table cells, notes.", "Table cells, card ledes, readout labels, footer."),
   ] },
-  { name: `Text · ${reg(V2).label}`, family: famKey(V2, "body"), styles: [
-    typeStyle(`${V2}-body-lg`, t.type["body-lg"].$value, 1.55, 400, null, "I design products and the systems behind them.", "Lead paragraphs in Plus Jakarta Sans."),
-    typeStyle(`${V2}-body`, t.type.body.$value, 1.6, 400, null, "Plain, technical, first-person, short sentences.", "Running prose, 17px, max 68ch."),
-    typeStyle(`${V2}-label`, t.type.label.$value, 1.3, 600, b(V2, "label-tracking"), "REQUEST TITLE", "Table heads, field labels, context labels: tracked uppercase."),
-  ] },
   { name: "UI & code", family: "mono", styles: [
     typeStyle("label", t.type.label.$value, 1.3, 500, null, "~/work · 4 procs", "Nightshift UI: chrome, chips, buttons, status line. The 13px floor."),
-    typeStyle("code", "0.875rem", 1.55, 400, null, "npm run build", "Code and ids in both registers."),
+    typeStyle("code", "0.875rem", 1.55, 400, null, "npm run build", "Code and ids."),
   ] },
   { name: "Readouts", family: "readout", styles: [
     typeStyle("readout", max(t.type.readout.$value), 0.95, 400, null, "+47%", "Nightshift: VT323 phosphor numerals. Metrics only."),
-    typeStyle(`${V2}-readout`, `${(3.75 * b(V2, "readout-scale")).toFixed(2)}rem`, 0.95, +b(V2, "readout-weight"), "-0.03em", "+47%", "Boardroom: chrome-gradient Unbounded numerals (family boardroom-readout)."),
   ] },
 ];
 
@@ -93,7 +82,7 @@ const dsTokens = {
     source: "local",
     repo: `mission-control-portfolio (${pkg.name} ${pkg.version})`,
     ref: "working tree",
-    paths: { tokens: ["design-system/tokens.json", "design-system/tokens.css", "src/site.css"], fonts: ["design-system/tokens.json ($extensions.fonts, Google Fonts)"], assets: ["static/favicon.svg", "static/favicon-boardroom.svg"], docs: ["design-system/*.md"] },
+    paths: { tokens: ["design-system/tokens.json", "design-system/tokens.css", "src/site.css"], fonts: ["design-system/tokens.json ($extensions.fonts, Google Fonts)"], assets: ["static/favicon.svg"], docs: ["design-system/*.md"] },
     generator: "tools/export-ds.mjs",
     synced: today,
   },
@@ -141,7 +130,7 @@ ${shared}
 }
 ${THEMES.map(block).join("\n")}
 @media (prefers-reduced-motion: reduce) {
-  :root, [data-theme] { --duration-micro: 0ms; --duration-fast: 0ms; --duration-standard: 0ms; --duration-complex: 0ms; --duration-type: 0ms; --duration-sheen: 0ms; }
+  :root, [data-theme] { --duration-micro: 0ms; --duration-fast: 0ms; --duration-standard: 0ms; --duration-complex: 0ms; --duration-type: 0ms; }
 }
 }
 
@@ -150,6 +139,6 @@ ${siteCss}`;
 await mkdir(join(OUT, "components"), { recursive: true });
 await writeFile(join(OUT, "tokens.json"), JSON.stringify(dsTokens, null, 1) + "\n");
 await writeFile(join(OUT, "components", "bundle.css"), bundle);
-const docs = ["Accessibility.md", "Components.md", "Handoff.md", "Motion.md", "Nightshift.md", "Boardroom.md"];
+const docs = ["Accessibility.md", "Components.md", "Handoff.md", "Motion.md", "Nightshift.md"];
 for (const f of docs) await cp(p("design-system", f), join(OUT, f));
 console.log(`ds: ${THEMES.length} themes · ${roles.length} colors · ${docs.length} docs → design-system-export/project/`);

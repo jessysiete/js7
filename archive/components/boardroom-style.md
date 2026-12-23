@@ -1,11 +1,14 @@
 # Boardroom style — archived from the frontend (2026-12-07)
 
-The **Boardroom** register was removed from the live portfolio. The site now runs
-on **Nightshift only, dark by default**. Boardroom was *not* deleted: its tokens
-stay in `design-system/tokens.json`, and it is still documented and previewed at
-`/system` and `/system/kit`, where it is now labelled retired and kept for reference.
+> **Retired 2026-12-15.** Jessica decided to replace Boardroom, not restore it. JS7-1162 then
+> removed its tokens, docs and previews from the design system and moved them to
+> [`../boardroom/`](../boardroom/Boardroom.md).
 
-This file records what was unwired so it can be put back.
+The **Boardroom** register was removed from the live portfolio in 3.2.0. The site has run
+on **Nightshift only, dark by default** since then. Until JS7-1162, Boardroom's tokens stayed
+in `design-system/tokens.json`, and it was documented and previewed at `/system` and `/system/kit`.
+
+This file records what was unwired in 3.2.0.
 
 ## What changed to remove it from the frontend
 
@@ -31,8 +34,10 @@ This file records what was unwired so it can be put back.
 Boardroom is retired, and a second register is planned in its place. These
 steps are kept for reference, not as a plan.
 
-Boardroom's tokens never left `tokens.json`, so there is nothing to restore
-there — `[data-style="boardroom"]` still resolves. To bring it back to the site:
+First put the register back in the design system, from `../boardroom/`: merge `tokens.json`
+into `design-system/tokens.json`, add the `component-tokens.css` rules to `src/site.css`, and move
+`favicon-boardroom.svg` back to `static/`. Take `boardroom` off the `RETIRED` list in
+`tools/check.mjs`, and give it an entry in `REGISTER_NOTES` in `build.mjs`. Then, to bring it back to the site:
 
 1. **Add a register switch** in `header()` (`build.mjs`). Either restore the two
    `data-set-style="nightshift|boardroom"` buttons, or add a second control

@@ -8,7 +8,7 @@ design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css 
         └──── tools/contrast.mjs reads the same JSON ────┘  npm test fails below any floor
 ```
 
-`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Two register groups (`nightshift`, `boardroom`) share one role vocabulary. Both define every role, and a register can still leave a role out and inherit it (`registerMeta.boardroom.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
+`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Register groups (`nightshift` is the live one) share one role vocabulary. A register can leave a role out and inherit it from another (`registerMeta.<id>.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
 
 Three optional `registerMeta` fields cover a register that is still being built:
 
@@ -30,7 +30,7 @@ Three optional `registerMeta` fields cover a register that is still being built:
 --radius  --radius-sm  --radius-pill  --border-width  --border-strong  --shadow  --shadow-raised
 --space-{3xs…3xl|section|gutter|measure|page|tap}
 --text-{display|h1|h2|h3|body-lg|body|body-sm|label|readout}
---ease-{standard|emphasized|gloss}  --duration-{micro|fast|standard|complex|blink|type|sheen}
+--ease-{standard|emphasized}  --duration-{micro|fast|standard|complex|blink|type}
 --{display-transform|display-weight|display-stretch|display-tracking|display-leading|display-scale}
 --{label-transform|label-tracking|link-underline|link-thickness|lift|scanlines|grid-line}
 --{glass-filter|glass-alpha|chrome-glyphs|readout-scale|readout-weight}
@@ -43,15 +43,15 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 ```css
 /* generated */
 :root, [data-style="nightshift"] { --color-bg: light-dark(#f3e1ea, #0b0912); /* … */ }
-[data-style="boardroom"]          { --color-bg: light-dark(#fbf3fb, #160b1f); /* … */ }
+[data-style="<another id>"]        { /* the same roles, other values */ }
 :root                 { color-scheme: light dark; }  /* no data-theme: follow the OS */
 [data-theme="light"]  { color-scheme: light; }
 [data-theme="dark"]   { color-scheme: dark; }
 ```
 
 - `light-dark()` resolves against the element's `color-scheme`, so one declaration covers both modes and any subtree can switch mode.
-- A pre-paint inline script in `<head>` reads `localStorage` (`js7-style`, `js7-theme`) and sets the attributes before first paint, so there's no flash. It ignores and clears values that are not a register.
-- `<meta name="theme-color">` and the favicon carry one `data-{register}` value per register (from `tokens.json`); `site.js` swaps them when the register changes.
+- A pre-paint inline script in `<head>` reads the stored theme (`js7-theme`) from `localStorage` and sets it before first paint, so there's no flash. It clears any stored register, because the site runs only one.
+- `<meta name="theme-color">` carries one `data-{register}` value per register (from `tokens.json`), and the favicon carries one per register too; `site.js` applies the live register's.
 - Browser support: `light-dark()` is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120). Older browsers get the light value only if you add a fallback; the current build does not, by choice.
 
 ## CSS architecture
@@ -62,9 +62,9 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 @layer tokens, reset, base, layout, components, diagrams, utilities;
 ```
 
-- **tokens**: generated tokens plus component tokens, each with a Nightshift and a Boardroom value. They cover:
+- **tokens**: generated tokens plus component tokens, with one value per register. They cover:
   - surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`, `--chrome-title-fill`, `--glyph-fill`
-  - buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`, `--sheen`
+  - buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`
   - lettering: `--display-*`, `--readout-*`
   - fills: `--meter-fill`, `--tag-fill`, `--b88-*`
   - strings: `--h2-prefix`, `--nav-*`, `--crumb-sep`, `--disclose-*`
@@ -106,8 +106,6 @@ Case studies are Markdown with YAML frontmatter in `content/case-studies/`. Fron
 
 ## Figma
 
-Tokens Studio for Figma can import `tokens.json` directly. Map `$value` to a **Light** mode and the `$extensions` dark value to a **Dark** mode, using Tokens Studio's "themes" feature with one set per register. `color-mix()` values (`--grid-line`, the glass fill) can't live in Figma. Recreate them as layer styles instead:
-- surface at 62% opacity plus a background blur of 18 for glass
-- a three-stop linear gradient for chrome
+Tokens Studio for Figma can import `tokens.json` directly. Map `$value` to a **Light** mode and the `$extensions` dark value to a **Dark** mode, using Tokens Studio's "themes" feature with one set per register. `color-mix()` values (`--grid-line`) can't live in Figma. Recreate them as layer styles instead.
 
-The flattened four-theme export in `design-system-export/project/tokens.json` is easier to map: one Figma mode per theme.
+The flattened export in `design-system-export/project/tokens.json` is easier to map: one Figma mode per theme.

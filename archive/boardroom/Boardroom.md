@@ -1,6 +1,6 @@
 # Boardroom
 
-> **Status: retired.** Boardroom left the site in 3.2.0. The live site renders the Nightshift register only; Boardroom's tokens, specimens and component cards stay documented and previewable at `/system` and `/system/kit` for reference until a second register, now planned, takes its place. See `archive/components/boardroom-style.md` for how it was removed from the frontend and how to re-enable it.
+> **Retired 2026-12-15.** Boardroom left the live site in 3.2.0 (2026-12-07). Jessica decided on 2026-12-15 to replace it instead of bringing it back, and JS7-1162 then took it out of the design system. This page is the register's last spec, kept as written, so "now" in it means then. The files beside it hold what the spec describes: `tokens.json`, `component-tokens.css`, `favicon-boardroom.svg` and `icons/`.
 
 Boardroom is the second register. It is selected with `data-style="boardroom"` on `<html>` or any element. It only overrides tokens and adds no markup.
 
