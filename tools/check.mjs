@@ -193,6 +193,15 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   // .palette is position: fixed and full width on phones, which runs past the edge of a padded card.
   if (!/class="window palette" style="position:relative;[^"]*width:auto/.test(await card("CommandPalette"))) fail("kit/CommandPalette", "the palette must sit in the card (position:relative, width:auto) or its right side is cut off");
 }
+// Title-bar glyphs are visible in every style, and never shorten a title (JS7-1225).
+{
+  const bars = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const fills = [...bars.matchAll(/--glyph-fill:\s*([^;]+);/g)].map((m) => m[1]);
+  if (!fills.length) fail("assets/site.css", "has no --glyph-fill, so the title-bar glyphs have no color");
+  // The glyphs are painted by their background and their own color is transparent, so currentColor hides them.
+  for (const fill of fills) if (/currentcolor|transparent/i.test(fill)) fail("assets/site.css", `--glyph-fill: ${fill} makes the title-bar glyphs invisible`);
+  if (!/\.chrome-glyphs \{[^}]*flex: 0 99999 auto;[^}]*overflow: hidden/.test(bars)) fail("assets/site.css", ".chrome-glyphs must shrink before the title does, or long titles are cut short");
+}
 // Card metrics: one dot per slide; no empty metric shells for studies without metrics.
 for (const [rot] of home.matchAll(/<div class="metric-rotator"[\s\S]*?<\/div>\s*<\/div>/g)) {
   const slides = (rot.match(/data-metric-slide/g) || []).length, dots = (rot.match(/data-metric-dot/g) || []).length;

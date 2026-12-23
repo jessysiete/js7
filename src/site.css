@@ -31,7 +31,7 @@
     --chrome-title-flex: 1 1 auto;
     --chrome-title-pad: 0;
     --chrome-title-border: transparent;
-    --glyph-fill: linear-gradient(currentColor, currentColor);
+    --glyph-fill: linear-gradient(var(--color-chrome-text), var(--color-chrome-text)); /* not currentColor: the glyphs' own color is transparent */
     --btn-fill: var(--color-surface);
     --btn-gloss: none;
     --btn-shadow: none;
@@ -323,7 +323,10 @@
   .window { position: relative; background: var(--window-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: var(--border-width) solid var(--window-border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: clip; }
   .chrome { display: flex; align-items: center; gap: var(--space-xs); min-height: 2rem; padding: var(--chrome-pad); background: var(--chrome-bar-fill); color: var(--color-chrome-text); border-bottom: var(--border-width) solid var(--chrome-rule, var(--color-border)); font-size: var(--text-label); }
   .chrome-title { flex: var(--chrome-title-flex); padding: var(--chrome-title-pad); background: var(--chrome-title-fill); box-shadow: inset 0 0 0 1px var(--chrome-title-border); border-radius: var(--radius-pill); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .chrome-glyphs { margin-left: auto; }
+  /* Decorative, so the title comes first: the glyphs shrink before it does. The zero-width ::after
+     holds the first row, so glyphs that don't fit wrap to a second row, which is clipped. */
+  .chrome-glyphs { display: flex; flex: 0 99999 auto; flex-wrap: wrap; justify-content: flex-end; height: 1.6em; line-height: 1.6; margin-left: auto; overflow: hidden; }
+  .chrome-glyphs::after { content: ""; order: -1; height: 1.6em; }
   .chrome-glyphs::before { content: var(--chrome-glyphs) / ""; font-family: var(--font-ui); white-space: nowrap; opacity: 0.75; color: transparent; background: var(--glyph-fill); -webkit-background-clip: text; background-clip: text; }
   .chrome-pill { padding: 0 var(--space-xs); border: 1px solid currentColor; border-radius: var(--radius-pill); white-space: nowrap; }
   .window-body { padding: var(--space-md) var(--space-lg); }

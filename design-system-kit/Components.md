@@ -7,6 +7,7 @@ The base container. A `.chrome` title bar (path-style title, optional pill, deco
 - **Use** for a separate object: a work entry, a panel of facts, a dialog.
 - **Don't** wrap running prose in windows; sections carry prose.
 - **States:** default · linked hover/focus (border → primary).
+- **Title bar:** the glyphs are decoration, not controls. Where they and the whole title don't both fit, the glyphs are hidden.
 - **A11y:** chrome glyphs are `aria-hidden`; a linked window has one link (`.stretch` covers the card), no nested controls.
 
 ## Button
