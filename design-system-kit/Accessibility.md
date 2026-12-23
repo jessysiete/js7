@@ -1,6 +1,6 @@
 # Accessibility
 
-JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype in light and dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `npm run contrast`.
+JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype in light and dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `node tools/contrast.mjs --published`.
 
 Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries and focus indicators 3:1.
 
