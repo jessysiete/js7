@@ -659,9 +659,9 @@ function privacyView(L) {
 /* ───────────────────────────── /system/kit/ ───────────────────────────── */
 
 const KIT_GROUPS = ["Cover", "Containers", "Actions", "Forms", "Status", "Data", "Navigation", "Feedback"];
-const KIT_DIR = "design-system-export/project";
+const KIT_DIR = "design-system-kit";
 
-/** Reads the component cards and their contracts from the design-system export. */
+/** Reads the component cards and their contracts from design-system-kit/. */
 async function loadKit() {
   const dir = p(KIT_DIR, "components");
   const names = (await readdir(dir, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -682,7 +682,7 @@ async function loadKit() {
   return { cards, files };
 }
 
-/** The exported source files surfaced on /system/kit/, viewable inline and downloadable raw. */
+/** The kit files surfaced on /system/kit/, viewable inline and downloadable raw. */
 const KIT_FILES = [
   { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened per theme: colour roles (light / dark), type, space, radius, motion, and the register metadata the build reads." },
   { name: "bundle.css", rel: "components/bundle.css", url: "/system/kit/components/bundle.css", lang: "css", kind: "Component stylesheet", desc: "The exported styles every card on this page renders with — the site's own layered CSS, tokens resolved from tokens.css." },

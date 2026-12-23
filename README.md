@@ -5,7 +5,7 @@ A portfolio for **Jessica Mendez**, Technical Product Manager, and the design sy
 The site is also a working demonstration of the method the four studies describe: structured records, a token-driven system, an agent-drafted backlog and automated checks.
 
 ```bash
-npm run build     # meta design system → design-system-export/, then tokens.json → tokens.css and content → dist/
+npm run build     # design system kit → design-system-kit/, then tokens.json → tokens.css and content → dist/
 npm run artifact  # optional single-file build → artifact/index.html
 npm test        # unit tests (nav, palette, changelog + versions, content, links), contrast floors, page checks (one h1, meta, canonical, JSON-LD, links, no placeholders); run after a build
 npm run serve   # http://localhost:4173 (dist/, clean URLs, 404 page)
@@ -45,7 +45,7 @@ tools/
   content-test.mjs          case-study schema, metrics, cross-links, skills and archive guards (no build needed)
   link-test.mjs             unit tests for src/inline-markdown.mjs (unsafe, external and same-site links)
   serve.mjs                 tiny static server
-  export-ds.mjs             writes the meta design system (tokens, bundle.css, docs) into design-system-export/; runs first in npm run build
+  export-ds.mjs             writes the generated half of design-system-kit/ (tokens, bundle.css, docs); runs first in npm run build
 build.mjs                   the generator
 Procfile                    Heroku: web process (tools/serve.mjs)
 .githooks/pre-commit        rejects build outputs and local files
@@ -53,7 +53,7 @@ Procfile                    Heroku: web process (tools/serve.mjs)
 .gitignore.example          ignore template
 dist/                       production output (generated, not committed)
 artifact/index.html         optional single-file build (`npm run artifact`, not committed)
-design-system-export/       JS7 meta design system: tokens per theme, component cards; served live at /system/kit/
+design-system-kit/          JS7 design system kit: hand-made component cards, plus generated tokens, styles and docs; served live at /system/kit/
 ```
 
 ## The four entries

@@ -137,7 +137,7 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   const kitCss = css.replace(/\/\*[\s\S]*?\*\//g, "");
   if (/\.kit-frame[^{}]*\{[^}]*min-width/.test(kitCss)) fail("assets/site.css", ".kit-frame must not have a min-width: its card would scroll sideways");
   if (!/\.kit-file-body pre \{[^}]*white-space:\s*pre-wrap/.test(kitCss) || !/\.kit-file-body pre code \{[^}]*overflow-wrap:\s*anywhere/.test(kitCss)) fail("assets/site.css", "the kit's file viewer must wrap long lines (pre-wrap, and overflow-wrap: anywhere on its code)");
-  const card = (name) => readFile(new URL(`../design-system-export/project/components/${name}/preview.html`, import.meta.url), "utf8");
+  const card = (name) => readFile(new URL(`../design-system-kit/components/${name}/preview.html`, import.meta.url), "utf8");
   if (!/@media \(max-width: 959px\)\s*\{[\s\S]*?\.cover \{[^}]*width: auto/.test(await card("Cover"))) fail("kit/Cover", "the 960px composition needs its narrow layout below 960px");
   // .palette is position: fixed and full width on phones, which runs past the edge of a padded card.
   if (!/class="window palette" style="position:relative;[^"]*width:auto/.test(await card("CommandPalette"))) fail("kit/CommandPalette", "the palette must sit in the card (position:relative, width:auto) or its right side is cut off");

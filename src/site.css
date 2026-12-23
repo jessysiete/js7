@@ -610,7 +610,7 @@
 }
 
 @layer components {
-  /* /system/kit/: live cards from the design-system export */
+  /* /system/kit/: live cards from design-system-kit/ */
   .kit-link { margin-top: var(--space-lg); }
   .kit-link .btn { white-space: normal; padding-block: var(--space-xs); line-height: 1.3; } /* the label wraps on phones instead of widening the page */
   .kit-group + .kit-group { margin-top: var(--space-xl); }

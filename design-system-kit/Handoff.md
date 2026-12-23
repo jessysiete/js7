@@ -108,4 +108,4 @@ Case studies are Markdown with YAML frontmatter in `content/case-studies/`. Fron
 
 Tokens Studio for Figma can import `tokens.json` directly. Map `$value` to a **Light** mode and the `$extensions` dark value to a **Dark** mode, using Tokens Studio's "themes" feature with one set per register. `color-mix()` values (`--grid-line`) can't live in Figma. Recreate them as layer styles instead.
 
-The flattened export in `design-system-export/project/tokens.json` is easier to map: one Figma mode per theme.
+The flattened export in `design-system-kit/tokens.json` is easier to map: one Figma mode per theme.

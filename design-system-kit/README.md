@@ -1,6 +1,6 @@
 # JS7
 
-The design system behind **jessysiete.com**, Jessica Mendez's portfolio. This is the meta design system the portfolio's backend view reads. It is generated from the `mission-control-portfolio` codebase by `tools/export-ds.mjs` and carries hand-authored component cards.
+The design system behind **jessysiete.com**, Jessica Mendez's portfolio. This is the design system kit: the component cards, tokens and stylesheet behind the live kit page. The cards are made by hand. The tokens, the stylesheet and the design docs are copies that the build writes from `design-system/` and `src/site.css`.
 
 Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futurism) and from terminal UIs. The site behaves like a **workstation**:
 - every block is a window with a title bar
@@ -30,6 +30,14 @@ A register sets material, shape, type and motion as well as colour:
 ## See it live
 
 Every card in `components/` is rendered at **https://jessysiete.com/system/kit/**, in both themes. Link a theme directly with `?theme=teletype-dark` or `teletype-light`. GitHub shows the cards' HTML as source; the kit page shows them working.
+
+## Which files to edit
+
+| Files | Written by | Edit here? |
+|---|---|---|
+| `tokens.json`, `components/bundle.css` | `tools/export-ds.mjs`, from `design-system/tokens.json` and `src/site.css` | No. The next build overwrites them. |
+| `Accessibility.md`, `Components.md`, `Handoff.md`, `Motion.md`, `Teletype.md` | Copied from `design-system/` | No. Edit the originals. |
+| `README.md`, `design-system.json`, `components/*/`, `assets/` | By hand | Yes. They exist only here. |
 
 ## How to use this project
 
