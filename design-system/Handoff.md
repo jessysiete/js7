@@ -8,7 +8,7 @@ design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css 
         └──── tools/contrast.mjs reads the same JSON ────┘  npm test fails below any floor
 ```
 
-`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Register groups (`nightshift` is the live one) share one role vocabulary. A register can leave a role out and inherit it from another (`registerMeta.<id>.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
+`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Register groups (`teletype` is the live one) share one role vocabulary. A register can leave a role out and inherit it from another (`registerMeta.<id>.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
 
 Three optional `registerMeta` fields cover a register that is still being built:
 
@@ -42,7 +42,7 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 
 ```css
 /* generated */
-:root, [data-style="nightshift"] { --color-bg: light-dark(#f3e1ea, #0b0912); /* … */ }
+:root, [data-style="teletype"] { --color-bg: light-dark(#f3e1ea, #0b0912); /* … */ }
 [data-style="<another id>"]        { /* the same roles, other values */ }
 :root                 { color-scheme: light dark; }  /* no data-theme: follow the OS */
 [data-theme="light"]  { color-scheme: light; }

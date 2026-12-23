@@ -2,8 +2,8 @@
    IDEA   a workstation: every block is a window with a title bar, the footer is a status line,
           navigation is a command palette, the case-study index is `top` output
    PICTURE the hero window: layer meters + a live, filterable process table of the work
-   COLOUR Nightshift: phosphor green + Hot Wire pink on violet-black (pink LCD plastic by day)
-   TYPE   Nightshift: IBM Plex Mono for chrome and headings, Plex Sans for prose, VT323 readouts
+   COLOUR Teletype: phosphor green + Hot Wire pink on violet-black (pink LCD plastic in light mode)
+   TYPE   Teletype: IBM Plex Mono for chrome and headings, Plex Sans for prose, VT323 readouts
    LAYOUT title across the top, the hero window full width beneath; windows in grids
           that collapse to one column under 600px; status bar at the foot
 
@@ -16,7 +16,7 @@
 /* ── component tokens: per-register knobs that are too component-specific for tokens.json ──
    Values that hold light-dark() resolve where they are used, so a data-theme subtree still works. */
 @layer tokens {
-  :root, [data-style="nightshift"] {
+  :root, [data-style="teletype"] {
     --page-backdrop:
       linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
       linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
@@ -153,7 +153,7 @@
   h1, .h1 { font-size: calc(var(--text-h1) * var(--display-scale)); }
   h2, .h2 { font-size: calc(var(--text-h2) * var(--display-scale)); }
   h3, .h3 { font-size: var(--text-h3); line-height: 1.25; }
-  /* hero name: phosphor with a pink RGB split in Nightshift */
+  /* hero name: phosphor with a pink RGB split in Teletype */
   .display, .spec-display { color: var(--display-color); background: var(--display-fill); -webkit-background-clip: text; background-clip: text; text-shadow: var(--display-shadow); filter: var(--display-filter); }
   .display { font-size: calc(var(--text-display) * var(--display-scale)); padding-bottom: 0.06em; }
   p { text-wrap: pretty; }
@@ -211,7 +211,7 @@
   /* statusbar footer */
   .statusbar { margin-top: var(--space-2xl); background: var(--bar-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--color-chrome-text); border-top: var(--border-width) solid var(--window-border); }
   .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-lg); padding: var(--space-xs) var(--space-gutter); font-size: var(--text-label); border-bottom: var(--rule); }
-  /* status fields: plain text in Nightshift; the chip tokens let a register box them */
+  /* status fields: plain text in Teletype; the chip tokens let a register box them */
   .status-line > span { padding: var(--status-chip-pad); background: var(--status-chip-fill); border-radius: var(--radius-pill); }
   .status-ok { color: var(--color-primary-on-chrome); }
   .footer-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: var(--space-lg); align-items: start; padding: var(--space-lg) var(--space-gutter) var(--space-xl); }
@@ -260,7 +260,7 @@
 
 @layer components {
   /* window */
-  /* an opaque terminal pane in Nightshift */
+  /* an opaque terminal pane in Teletype */
   .window { position: relative; background: var(--window-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); border: var(--border-width) solid var(--window-border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: clip; }
   .chrome { display: flex; align-items: center; gap: var(--space-xs); min-height: 2rem; padding: var(--chrome-pad); background: var(--chrome-bar-fill); color: var(--color-chrome-text); border-bottom: var(--border-width) solid var(--chrome-rule, var(--color-border)); font-size: var(--text-label); }
   .chrome-title { flex: var(--chrome-title-flex); padding: var(--chrome-title-pad); background: var(--chrome-title-fill); box-shadow: inset 0 0 0 1px var(--chrome-title-border); border-radius: var(--radius-pill); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
@@ -270,7 +270,7 @@
   .window-body { padding: var(--space-md) var(--space-lg); }
   @media (max-width: 600px) { .window-body { padding: var(--space-md); } }
 
-  /* linked window hover: Nightshift lights the edge */
+  /* linked window hover: Teletype lights the edge */
   .work-card, .pager-link, .related-link { transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast); }
   .work-card:has(a:hover), .work-card:has(a:focus-visible), .pager-link:hover, .related-link:hover { border-color: var(--color-primary); transform: translate(var(--lift), var(--lift)); box-shadow: var(--shadow-raised); }
   @media (prefers-reduced-motion: reduce) { .work-card, .pager-link, .related-link { transition: none; transform: none !important; } }
@@ -312,7 +312,7 @@
   .tag { padding: 0.15em 0.6em; background: var(--tag-fill); border: 1px solid var(--tag-border); border-radius: var(--radius-pill); font: 400 var(--text-label)/1.4 var(--font-ui); color: var(--color-text-secondary); }
 
   /* readouts */
-  /* VT323 phosphor in Nightshift */
+  /* VT323 phosphor in Teletype */
   .readout, .readout-sm { color: var(--readout-color); background: var(--readout-fill); -webkit-background-clip: text; background-clip: text; text-shadow: var(--readout-shadow); letter-spacing: var(--readout-tracking); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .readout { font: var(--readout-weight) calc(var(--text-readout) * var(--readout-scale))/0.95 var(--font-readout); padding-bottom: 0.04em; }
   .readout-sm { font: var(--readout-weight) calc(1.6rem * max(var(--readout-scale), 0.8))/1 var(--font-readout); }

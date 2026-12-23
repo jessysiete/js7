@@ -20,11 +20,11 @@ content/
   site.mjs                  person, positioning, lenses, agent catalog, built-in-public facts
   changelog.mjs             visitor release notes for /changelog/, kept in step with CHANGELOG.md
   case-studies/*.md         four studies: Markdown + YAML frontmatter (one record → many outputs)
-design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Nightshift
+design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Teletype
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
-  site.js                   progressive enhancement: Nightshift light/dark theme, lens filter, ⌘K palette, copy, router
+  site.js                   progressive enhancement: Teletype light/dark theme, lens filter, ⌘K palette, copy, router
   consent.mjs               who is asked before analytics runs (time zone → banner), inlined into every page head
   nav-active.mjs            scrollspy selection, inlined into site.js at build
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
@@ -70,11 +70,11 @@ Each page follows the evidence tiers from the strategy docs:
 
 ## Visual registers
 
-Each register ships a light and a dark theme. Nightshift is the only live register.
+Each register ships a light and a dark theme. Teletype is the only live register.
 
-- **Nightshift** (`nightshift`, live): the after-hours terminal. Phosphor green and Hot Wire pink on violet-black, pink LCD plastic by day, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
+- **Teletype** (`teletype`, live): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
 
-The live site renders **Nightshift only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. A second register is planned. An earlier one, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
+The live site renders **Teletype only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. A second register is planned. An earlier one, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 
 ## Built for recruiters, search engines and AI crawlers
 

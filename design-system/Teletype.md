@@ -1,8 +1,12 @@
-# Nightshift
+# Teletype
 
-Nightshift is the default register. It is selected with `data-style="nightshift"` on `<html>` or any element. It is the after-hours terminal: a phosphor-green workstation lit with **Hot Wire pink**.
+Teletype is the default register. It is selected with `data-style="teletype"` on `<html>` or any element. It is a terminal: a phosphor-green workstation lit with **Hot Wire pink**.
 
-## Why
+## Why the name
+
+Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML. Formerly Nightshift, a name that suited the dark theme but not the light one. The themes have no names of their own, only dark and light.
+
+## Why the look
 
 The workstation metaphor argues *this person builds systems*. The pink comes from the `inspo-ui` board:
 - the neon WATCHER / PLAYER buttons
@@ -14,7 +18,7 @@ Pink gives the terminal a second voice for selection and emphasis, so green can 
 
 ## The two themes
 
-| | Light · "pink LCD by day" | Dark · "2 a.m." |
+| | Light | Dark |
 |---|---|---|
 | Ground | Pink LCD plastic `#f3e1ea`, faint pink grid | Tube black with a violet cast `#0b0912`, faint pink grid, a magenta horizon glow at the foot of the page |
 | Windows | Pale pink `#fcf3f8`, hairline `#8a5f78` | `#13101d`, hairline `#7a5a96` |
@@ -26,12 +30,12 @@ Pink gives the terminal a second voice for selection and emphasis, so green can 
 
 ## What it looks like
 
-| Concern | Nightshift |
+| Concern | Teletype |
 |---|---|
 | Surfaces | Opaque. A 1px hairline, no blur, no soft shadow. The active window drops a hard 3px slab |
 | Title bars | Solid chrome, a mono path title, `[_] [▢] [x]` |
 | Type | IBM Plex Mono for display, chrome and labels; Plex Sans for prose; VT323 for readouts |
-| Hero name | Phosphor text with a pink RGB-split shadow (`0.05em` offset) and green bloom at night |
+| Hero name | Phosphor text with a pink RGB-split shadow (`0.05em` offset) and green bloom in dark mode |
 | Selection | A solid pink bar with dark text: `::selection`, chips that are on, the Dark/Light switch, palette rows |
 | Focus ring | Hot Wire pink, 3px |
 | Caret | A pink block, `steps(1)` blink |

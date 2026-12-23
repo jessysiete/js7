@@ -24,9 +24,9 @@ Motion in JS7 is quick and functional: it confirms a change, it never decorates.
 ## Per interaction
 
 - **Boot line.** The hero prompt types `top --work --by-layer` once, then stores `js7-booted` so returning visitors see it instantly. The text is in the HTML from the start; JavaScript only re-reveals it.
-- **Caret.** A `--caret-color` block (Hot Wire pink in Nightshift) that blinks with `steps(1)`. Static under reduced motion.
-- **Linked windows.** Nightshift: the border switches to `--color-primary` over `fast`. A register can also move the window by `--lift` into `--shadow-raised`.
-- **Buttons.** Nightshift nudges 1px on press.
+- **Caret.** A `--caret-color` block (Hot Wire pink in Teletype) that blinks with `steps(1)`. Static under reduced motion.
+- **Linked windows.** Teletype: the border switches to `--color-primary` over `fast`. A register can also move the window by `--lift` into `--shadow-raised`.
+- **Buttons.** Teletype nudges 1px on press.
 - **Theme swap (dark ↔ light).** Wrapped in `document.startViewTransition()` where supported, giving a cross-fade between themes. Skipped under reduced motion.
 - **Page navigation.** Cross-document view transitions (`@view-transition { navigation: auto; }`) cross-fade between pages in supporting browsers.
 - **Evidence tier.** `details::details-content` animates `block-size` with `interpolate-size: allow-keywords`; content is in the DOM whether open or not.
@@ -47,4 +47,4 @@ Nothing is left at `opacity: 0` waiting for motion, and no information is convey
 
 Scanlines (`body::after`) are a fixed, non-animated overlay at `--scanlines` opacity. They are off in light mode by color, and removed entirely under `prefers-contrast: more` and in print.
 
-A register with glass surfaces gets a static blur too (`--glass-filter`; none in Nightshift). It is replaced by opaque surfaces under `prefers-reduced-transparency: reduce` and `prefers-contrast: more`, and wherever `backdrop-filter` is unsupported.
+A register with glass surfaces gets a static blur too (`--glass-filter`; none in Teletype). It is replaced by opaque surfaces under `prefers-reduced-transparency: reduce` and `prefers-contrast: more`, and wherever `backdrop-filter` is unsupported.

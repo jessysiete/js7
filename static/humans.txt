@@ -6,5 +6,5 @@ GitHub: https://github.com/jessysiete
 /* SITE */
 Standards: HTML, CSS (cascade layers, light-dark(), container queries, view transitions), ES modules
 Build: zero-dependency Node static site generator (build.mjs)
-Design system: JS7 (Nightshift, an after-hours terminal), see /system/
+Design system: JS7 (Teletype, a terminal style), see /system/
 Backlog: drafted by a ticket-writing AI agent, approved by a human

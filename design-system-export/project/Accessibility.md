@@ -1,11 +1,11 @@
 # Accessibility
 
-JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Nightshift in light and dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `npm run contrast`.
+JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype in light and dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `npm run contrast`.
 
 Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries and focus indicators 3:1.
 
 ## Contrast matrix
-### Nightshift · light
+### Teletype · light
 
 | Pair | Values | Ratio | Verdict |
 |---|---|---|---|
@@ -53,7 +53,7 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `readout-hi` on `mesh-1` bloom (bare page) | #0b6b3a / #f7d3e5 | 4.8:1 | AA |
 | `readout-lo` on `mesh-1` bloom (bare page) | #0b6b3a / #f7d3e5 | 4.8:1 | AA |
 
-### Nightshift · dark
+### Teletype · dark
 
 | Pair | Values | Ratio | Verdict |
 |---|---|---|---|
@@ -107,7 +107,7 @@ _All required pairs meet their floor._
 
 - **`text-muted`** passes AA in every combination, but it is still reserved for prompts, placeholders and labels, not body copy.
 - **Pink and green as text** always go through `secondary-text` / `primary-text` / `primary-on-chrome`. The raw `secondary` (Hot Wire) and `primary` are fills, caret and UI only.
-- **Scanlines** add a 1px stripe every 3px at very low opacity, in dark Nightshift only. They paint **behind** content (page ground only), never over text, so every glyph keeps one solid, measurable color. They're removed under `prefers-contrast: more` and in print.
+- **Scanlines** add a 1px stripe every 3px at very low opacity, in dark Teletype only. They paint **behind** content (page ground only), never over text, so every glyph keeps one solid, measurable color. They're removed under `prefers-contrast: more` and in print.
 - **VT323 readouts** render optically small for their size. They are always ≥40px and always paired with a full-size text label.
 
 ## Commitments

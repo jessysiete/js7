@@ -2,7 +2,7 @@
 
 Headline metrics with a plain-language label. Metrics only; never running text. Numerals don't wrap.
 
-- **Nightshift:** VT323 phosphor numerals in `color-primary`, with `color-glow` bloom at night.
+- **Teletype:** VT323 phosphor numerals in `color-primary`, with `color-glow` bloom in dark mode.
 - Cards are windows without chrome (`readout-card`).
 - `forced-colors`: numerals use `CanvasText`.
 

@@ -8,16 +8,16 @@ Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futuri
 - the footer is a status line
 - the index of work is `top` output
 
-The live register, Nightshift, comes in dark and light, so this system has **two themes**. A second register is planned.
+The live register, Teletype, comes in dark and light, so this system has **two themes**. A second register is planned.
 
 | Theme | Register | In one line |
 |---|---|---|
-| `nightshift-dark` | Nightshift (live) | 2 a.m.: phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
-| `nightshift-light` | Nightshift | Pink LCD plastic `#f3e1ea` (after the Casio 3000): plum ink, deep phosphor `#0b6b3a`, magenta `#b0127a`. |
+| `teletype-dark` | Teletype (live) | Phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
+| `teletype-light` | Teletype | Pink LCD plastic `#f3e1ea` (after the Casio 3000): plum ink, deep phosphor `#0b6b3a`, magenta `#b0127a`. |
 
 A register sets material, shape, type and motion as well as colour:
 
-| | Nightshift |
+| | Teletype |
 |---|---|
 | Surfaces | Opaque windows, 1px hairline, no blur |
 | Shape | 3px corners, square keys |
@@ -29,11 +29,11 @@ A register sets material, shape, type and motion as well as colour:
 
 ## See it live
 
-Every card in `components/` is rendered at **https://jessysiete.com/system/kit/**, in both themes. Link a theme directly with `?theme=nightshift-dark` or `nightshift-light`. GitHub shows the cards' HTML as source; the kit page shows them working.
+Every card in `components/` is rendered at **https://jessysiete.com/system/kit/**, in both themes. Link a theme directly with `?theme=teletype-dark` or `teletype-light`. GitHub shows the cards' HTML as source; the kit page shows them working.
 
 ## How to use this project
 
-- **Themes:** set `data-theme` to one of the two ids on any element. `components/bundle.css` defines every token per theme, plus all component CSS. With no `data-theme`, you get `nightshift-dark`.
+- **Themes:** set `data-theme` to one of the two ids on any element. `components/bundle.css` defines every token per theme, plus all component CSS. With no `data-theme`, you get `teletype-dark`.
 - **Tokens:** `tokens.json` flattens the source DTCG tokens per theme: 38 colours, 5 font families, type groups, spacing, radius, shadow and border. Each colour's `usage` says what it is for.
 - **Components:** `components/<Name>/preview.html` is a live card; `README.md` is its contract. Cards reuse the site's class names, so markup here is markup there.
 - **Assets:** `assets/Logos/` holds the favicon.
@@ -44,8 +44,8 @@ Every card in `components/` is rendered at **https://jessysiete.com/system/kit/*
 1. **Dense but readable.** Never below 13px (`label`); prose under 68 characters a line (`--space-measure`).
 2. **The machine is the metaphor, not the costume.** Window chrome, prompts and status lines carry real information.
 3. **Functional color.** Color means place, type or status. Status always pairs a color with a word.
-4. **Each register has one texture.** Nightshift's is monospace.
-5. **Honest surfaces, per register.** Nightshift doesn't float.
+4. **Each register has one texture.** Teletype's is monospace.
+5. **Honest surfaces, per register.** Teletype doesn't float.
 6. **Content first, then effects.** Scanlines and the caret's blink are additive. They turn off under increased contrast and reduced motion.
 
 ## Voice
@@ -59,17 +59,17 @@ Roles, not swatches. Each has a value in both themes.
 - **Grounds:** `bg`, `surface`, `surface-sunken`, `chrome`, `chrome-hi`, `chrome-lo`, `mesh-1`–`mesh-3` (backdrop blooms).
 - **Text:** `text`, `text-secondary`, `text-muted`, `chrome-text`, `text-on-accent`, `text-on-secondary`.
 - **Accents:**
-  - `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`: green in Nightshift.
-  - `secondary`, `secondary-text`: Hot Wire pink in Nightshift.
+  - `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`: green in Teletype.
+  - `secondary`, `secondary-text`: Hot Wire pink in Teletype.
 - **Interaction:** `link`, `link-hover`, `focus-ring`, `border`.
-- **Effects:** `glow`, `scanline`, `readout-hi`, `readout-lo` (two stops for gradient lettering; Nightshift uses neither).
+- **Effects:** `glow`, `scanline`, `readout-hi`, `readout-lo` (two stops for gradient lettering; Teletype uses neither).
 - **Status and place:** `success`, `warning`, `error`, `info`, `section-*`.
 
 Every pair is computed (see `Accessibility.md`). They all meet their floor in both themes.
 
 ## Type
 
-| Family | Nightshift |
+| Family | Teletype |
 |---|---|
 | display | IBM Plex Mono 600 |
 | body | IBM Plex Sans |
@@ -92,5 +92,5 @@ Plus a **Cover**: three windows (a terminal pane, a layer meter, the Dark/Light 
 
 ## More
 
-- `Nightshift.md`: what the register is and must not change.
+- `Teletype.md`: what the register is and must not change.
 - `Components.md`, `Motion.md`, `Accessibility.md`, `Handoff.md`: copied from `design-system/`.

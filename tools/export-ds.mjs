@@ -25,7 +25,7 @@ const REGISTERS = META.registers.filter((r) => reg(r).published !== false);
 // Pin to the author's timezone so CI (which runs in UTC) doesn't report a day ahead.
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-/* ── themes: each register's home mode first (nightshift-dark, nightshift-light) ── */
+/* ── themes: each register's home mode first (teletype-dark, teletype-light) ── */
 const THEMES = REGISTERS.flatMap((r) => {
   const home = reg(r).home || META.modes[0];
   return [home, ...(reg(r).modes || META.modes).filter((m) => m !== home)].map((mode) => ({ id: `${r}-${mode}`, register: r, mode, name: `${reg(r).label} · ${mode}` }));
@@ -56,7 +56,7 @@ const b = (r, k) => t.behavior[r][k].$value;
 const [V1] = REGISTERS; // the type samples below are written for the live register
 const groups = [
   { name: `Display · ${reg(V1).label}`, family: "display", styles: [
-    typeStyle("display", max(t.type.display.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "Jessica Mendez", `Hero name only. Fluid: ${t.type.display.$value}; the max is shown. Phosphor with a pink RGB-split shadow and green bloom at night.`),
+    typeStyle("display", max(t.type.display.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "Jessica Mendez", `Hero name only. Fluid: ${t.type.display.$value}; the max is shown. Phosphor with a pink RGB-split shadow and green bloom in dark mode.`),
     typeStyle("h1", max(t.type.h1.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "~/work/inbox-insight", `Page title. Fluid: ${t.type.h1.$value}.`),
     typeStyle("h2", max(t.type.h2.$value), +b(V1, "display-leading"), +b(V1, "display-weight"), b(V1, "display-tracking"), "## Selected work", "Section heading, prefixed '## ' in Hot Wire pink."),
     typeStyle("h3", t.type.h3.$value, 1.25, +b(V1, "display-weight"), b(V1, "display-tracking"), "Inbox Insight", "Card and window titles."),
@@ -67,11 +67,11 @@ const groups = [
     typeStyle("body-sm", t.type["body-sm"].$value, 1.45, 400, null, "Captions, table cells, notes.", "Table cells, card ledes, readout labels, footer."),
   ] },
   { name: "UI & code", family: "mono", styles: [
-    typeStyle("label", t.type.label.$value, 1.3, 500, null, "~/work · 4 procs", "Nightshift UI: chrome, chips, buttons, status line. The 13px floor."),
+    typeStyle("label", t.type.label.$value, 1.3, 500, null, "~/work · 4 procs", "Teletype UI: chrome, chips, buttons, status line. The 13px floor."),
     typeStyle("code", "0.875rem", 1.55, 400, null, "npm run build", "Code and ids."),
   ] },
   { name: "Readouts", family: "readout", styles: [
-    typeStyle("readout", max(t.type.readout.$value), 0.95, 400, null, "+47%", "Nightshift: VT323 phosphor numerals. Metrics only."),
+    typeStyle("readout", max(t.type.readout.$value), 0.95, 400, null, "+47%", "Teletype: VT323 phosphor numerals. Metrics only."),
   ] },
 ];
 
@@ -139,6 +139,6 @@ ${siteCss}`;
 await mkdir(join(OUT, "components"), { recursive: true });
 await writeFile(join(OUT, "tokens.json"), JSON.stringify(dsTokens, null, 1) + "\n");
 await writeFile(join(OUT, "components", "bundle.css"), bundle);
-const docs = ["Accessibility.md", "Components.md", "Handoff.md", "Motion.md", "Nightshift.md"];
+const docs = ["Accessibility.md", "Components.md", "Handoff.md", "Motion.md", "Teletype.md"];
 for (const f of docs) await cp(p("design-system", f), join(OUT, f));
 console.log(`ds: ${THEMES.length} themes · ${roles.length} colors · ${docs.length} docs → design-system-export/project/`);
