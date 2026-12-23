@@ -15,6 +15,18 @@
 
 export const CHANGELOG = [
   {
+    version: "3.7.0",
+    date: "2026-12-23",
+    type: "feature",
+    tag: "Design system",
+    title: "Preview Geometric, a second style in progress",
+    summary: [
+      "The design system page and its kit now preview Geometric, a second style that's still in progress, next to the current one. It's in dark mode only, and the rest of the site doesn't use it yet. The current style has a new name: Teletype, after the machines that turned plain text into printed pages. Its old name, Nightshift, didn't suit light mode.",
+      "When you open the ⌘K command palette partway down a page, the page now stays where it was. On phones, the top of the menu, search box included, can no longer be cut off. Every page is in the menu too, now that Privacy and the design system kit are listed.",
+      "The design system kit fits your screen without sideways scrolling, and the small decorative buttons at the top of each window now show up wherever there's room for them. The “Built in public” numbers on the home page now match their sources. And in some versions of Safari, switching to light mode no longer leaves grey stripes behind until you refresh.",
+    ],
+  },
+  {
     version: "3.6.0",
     date: "2026-12-22",
     type: "feature",

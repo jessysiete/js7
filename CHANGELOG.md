@@ -3,6 +3,48 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
+## 3.7.0 · 2026-12-23 · feature
+
+**Geometric, a second style in progress, is previewed on `/system/` and in the kit; Nightshift is now called Teletype; the ⌘K palette stays in view and lists every page; title-bar glyphs are visible.**
+
+### Design system
+
+- **Geometric is previewed next to Teletype.** A second style, in dark mode only and marked as a work in progress. `design-system/tokens.json` holds its colors, with `modes: ["dark"]` recording that it has no light mode yet; `src/site.css` gives it a full set of component tokens, and `design-system/Geometric.md` is its spec. `/system/` shows a preview, a column in the styles table, its color roles and its contrast, and the kit gains a "Geometric · dark" button. Manrope and DM Mono load only on `/system/`, in the kit's cards and in the single-file build. **Why:** visitors can see the next style before it goes live, and no other page pays for its fonts. (JS7-1158, JS7-1163)
+- **Nightshift is now Teletype.** The style's id, label and docs change in `design-system/tokens.json` and everything generated from it; no token value does. `Nightshift.md` is now `Teletype.md`, and its old addresses return the 404 page. **Why:** the old name suited dark mode but not light mode. The new one is for the machines that turned plain text into printed pages, the way the site turns Markdown into HTML. (JS7-1221)
+- **A look is a "style"; dark or light is a "mode".** In `tokens.json`, `registers` and `registerMeta` are now `styles` and `styleMeta`, so a script that reads the old keys needs updating. Pages carry `data-color-mode` instead of `data-theme`. The footer, the ⌘K commands, `/privacy/` and the docs use the same words, and typing "theme" in ⌘K still finds both modes. The `js7-theme` storage key keeps its name, so saved choices carry over, and so does the kit's `?theme=` parameter; a link that names a retired style opens the kit in Teletype. **Why:** most visitors won't know "register", and "theme" could mean a whole look or dark and light. (JS7-1224)
+- **Boardroom is gone from the design system.** Its tokens, component CSS, button sheen, fonts (Unbounded, Plus Jakarta Sans), favicon and icon set leave the build and the kit; its spec and files are in `archive/boardroom/`. Its old addresses return the 404 page. **Why:** it left the site in 3.2.0 and isn't coming back, but every page still requested its fonts and shipped its CSS. (JS7-1162)
+- **Teletype's title-bar glyphs are visible.** `[_] [▢] [x]` had been painted in a transparent color since 3.1.0 and left an empty gap: `.chrome-glyphs::before` set `color: transparent`, and its fill, `--glyph-fill`, used `currentColor`. The glyphs now inherit the title bar's text color, and `--glyph-fill` is gone. Where the title and the glyphs don't both fit, the glyphs are hidden instead of the title being cut short, in both styles. **Weighed:** removing them, but the style's docs describe them. (JS7-1225, JS7-1226)
+- **Switching modes in older Safari leaves nothing behind.** Older WebKit keeps the first `light-dark()` color it paints in a gradient, so dark mode's scanlines stayed on the page as grey stripes after a switch to light, until a refresh. Every gradient that uses a color token now starts with `--mode-zero`, which is `0px` in light mode and `0%` in dark mode: the same position, but different CSS, so the browser rebuilds the gradient. **Weighed:** reloading the page after a switch, which would lose the visitor's place. (JS7-1226)
+- **The kit's cards and files fit the screen.** The cover card has a narrow layout below 960px and the window examples stack on phones, so neither card needs sideways scrolling or squeezes its content. The file viewer wraps long lines with an indent; Copy and the raw files are unchanged. Card frames now shrink as well as grow with their content. (JS7-1223)
+- **`/system/` and the kit page no longer scroll sideways on phones.** The kit button's label wraps (`.kit-link .btn` in `src/site.css`), and so does the kit's row of style buttons (`.seg-wrap`). (JS7-1162, JS7-1163)
+
+### Command palette
+
+- **Opens in view without moving the page.** `.palette` in `src/site.css` now sets `position: fixed`. The dialog is also a `.window`, whose `position: relative` overrode the browser's own `fixed` for modal dialogs and anchored the palette to the top of the page. Opening it partway down scrolled the page back up, and closing it left the reader there (since 3.1.0). With the phone sheet from 3.5.0 it could also cut off the top of the palette, search box included. (JS7-1220)
+- **Every page has a command.** "Design system kit" and "Privacy" join the `commands` list in `src/site.js`, on the deployed site only, because the single-file build has neither page. **Why:** `/system/kit/` and `/privacy/` were reachable only through links on other pages. (JS7-1219)
+
+### Home
+
+- **"Built in public" numbers match their sources.** The release count now comes from `CHANGELOG.length` in `build.mjs`. "Epics completed" and "tickets shipped" replace two counts from the retired V3 roadmap and count shipped work only; they stay hand-set in `content/site.mjs`. "AI agents with human approval" replaces the count of styles and matches the agents listed in the root `README.md`. **Why:** the band showed 9 releases when the changelog had 8, and counted Boardroom, which left the site in 3.2.0. (JS7-1200)
+
+### Tests
+
+All in `tools/check.mjs` unless named.
+
+- **Styles and modes.** `npm test` fails if `/system/` or the kit misses a style, a mode or its status; if Geometric lacks a component token that Teletype has; if a page that doesn't preview Geometric loads its fonts; if anything the site serves says Boardroom, Nightshift or "register" outside the changelog and the listed history notes; if a style marked `published: false` reaches the site; or if the storage key changes or the page head, `site.js` and the CSS stop sharing one mode attribute. Links need an underline or 3:1 against body text. `tools/contrast.mjs --check` now also covers button text on hover, and fails on a missing color role or on light values a dark-only style hasn't declared. **Why:** Geometric's draft had button text that dropped to 2.79:1 on hover, and links marked by color alone. (JS7-1158, JS7-1162, JS7-1163, JS7-1221, JS7-1224)
+- **Title bars, gradients and the kit.** Fails if the title-bar glyphs get a color or background of their own or stop giving way to the title, if a gradient with a color token lacks `--mode-zero`, or if the kit's cards or file viewer lose the rules that keep them from scrolling sideways or being cut off. (JS7-1223, JS7-1225, JS7-1226)
+- **Palette and home numbers.** Fails if the palette stops being fixed, if a page has no command (the 404 page is exempt) or a command opens a missing page, or if a number in the "Built in public" band differs from its source in the repo. (JS7-1200, JS7-1219, JS7-1220)
+- **Backdrop flicker guard.** Fails if any background in the built `site.css` is `fixed`, if the page itself paints `--page-backdrop`, or if `body::before` stops painting it from a fixed layer behind the content. **Why:** the flicker fixed in 3.2.1 only shows up on a device, so a CSS refactor could bring it back unnoticed. (JS7-1131)
+- **External link guard.** `inline()` moved from `build.mjs` to `src/inline-markdown.mjs` as `inlineMarkdown()`, so the tests run the code the build uses; the move didn't change the built pages. New `tools/link-test.mjs` (in `npm test`) covers unsafe, external and same-site links. `tools/page-integrity.mjs` checks the parts of every `a.external-link` and rejects `javascript:`, `data:` and `vbscript:` addresses. `check.mjs` checks that `http(s)` links from studies to other sites are marked as external and that links within the site aren't. **Why:** of the link rules added in 3.3.0, only `rel="noopener"` was checked. (JS7-1156)
+
+### Tooling
+
+- **The kit's folder is named for the kit.** `design-system-export/project/` is now `design-system-kit/`, and its README says which files are generated and which are made by hand. Public addresses are unchanged. **Why:** "export" suggested the whole folder was generated and safe to delete, but the cards, cover and README exist only there. (JS7-1222)
+
+### Docs
+
+- **Smaller doc updates.** `design-system/Accessibility.md` points to `node tools/contrast.mjs --published`, which leaves out unpublished styles, and the root `README.md` lists `src/inline-markdown.mjs` and `tools/link-test.mjs`. (JS7-1156)
+
 ## 3.6.0 · 2026-12-22 · feature
 
 **Analytics asks first in the EEA, the UK and Switzerland; new `/privacy/` page; the footer is accurate about Google Analytics; Boardroom is described as retired.**

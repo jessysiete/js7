@@ -6,7 +6,7 @@ export const SITE = {
   url: "https://jessysiete.com", // canonical origin; override with SITE_URL=… npm run build
   name: "Jessica Mendez",
   handle: "jessysiete",
-  version: "3.6.0",
+  version: "3.7.0",
   lang: "en",
   title: "Jessica Mendez · Technical Product Manager",
   jobTitle: "Technical Product Manager",
@@ -92,9 +92,9 @@ export const AGENTS = [
 
 // Built in public: this portfolio's own numbers. The release count is computed in
 // build.mjs. The epics and tickets aren't in this repo, so those counts are set by hand.
-// Source: the JS7 epic boards. Checked 2026-12-22. Check both again at every release.
+// Source: the JS7 epic boards. Checked 2026-12-23. Check both again at every release.
 export const BUILT_IN_PUBLIC = {
   epics: 7, // epics with status Done
-  tickets: 64, // Done tickets whose change is in this repo; excludes local-only work, spikes and setup with no code
+  tickets: 73, // Done tickets whose change is in this repo; excludes local-only work, spikes and setup with no code
   agents: 4, // the agents listed in README.md › "How the repo is maintained"; tools/check.mjs compares them
 };
