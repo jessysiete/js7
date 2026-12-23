@@ -276,11 +276,16 @@
 /* ── component tokens: per-style knobs that are too component-specific for tokens.json ──
    Values that hold light-dark() resolve where they are used, so a data-color-mode subtree still works. */
 @layer tokens {
+  /* Older Safari keeps the first light-dark() color it painted in a gradient, so the page's old mode shows
+     through after a switch. Zero, written differently in each mode, makes the gradient a new one.
+     Every gradient that uses a color token starts with it. */
+  :root { --mode-zero: 0px; }
+  [data-color-mode="dark"] { --mode-zero: 0%; }
   :root, [data-theme^="teletype"] {
     --page-backdrop:
-      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
-      radial-gradient(120% 55% at 50% 115%, var(--color-mesh-1), transparent 70%);
+      linear-gradient(var(--grid-line) var(--mode-zero) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--grid-line) var(--mode-zero) 1px, transparent 1px) 0 0 / 48px 48px,
+      radial-gradient(120% 55% at 50% 115%, var(--color-mesh-1) var(--mode-zero), transparent 70%);
     --window-fill: var(--color-surface);
     --window-border: var(--color-border);
     --bar-fill: var(--color-chrome);
@@ -290,7 +295,6 @@
     --chrome-title-flex: 1 1 auto;
     --chrome-title-pad: 0;
     --chrome-title-border: transparent;
-    --glyph-fill: linear-gradient(var(--color-chrome-text), var(--color-chrome-text)); /* not currentColor: the glyphs' own color is transparent */
     --btn-fill: var(--color-surface);
     --btn-gloss: none;
     --btn-shadow: none;
@@ -311,7 +315,7 @@
     --readout-fill: none;
     --readout-shadow: 0 0 0.35em var(--color-glow);
     --readout-tracking: 0;
-    --meter-fill: repeating-linear-gradient(90deg, var(--color-primary) 0 6px, transparent 6px 8px);
+    --meter-fill: repeating-linear-gradient(90deg, var(--color-primary) var(--mode-zero) 6px, transparent 6px 8px);
     --caret-color: var(--color-secondary);
     --caret-radius: 0;
     --tag-fill: var(--color-surface-sunken);
@@ -336,8 +340,8 @@
   /* Every token above needs a value here too: a Geometric panel inside a Teletype page inherits any that's missing. */
   [data-theme^="geometric"] {
     --page-backdrop:
-      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px;
+      linear-gradient(var(--grid-line) var(--mode-zero) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--grid-line) var(--mode-zero) 1px, transparent 1px) 0 0 / 48px 48px;
     --window-fill: var(--color-surface);
     --window-border: var(--color-border);
     --bar-fill: var(--color-chrome);
@@ -347,7 +351,6 @@
     --chrome-title-flex: 1 1 auto;
     --chrome-title-pad: 0;
     --chrome-title-border: transparent;
-    --glyph-fill: linear-gradient(var(--color-chrome-text), var(--color-chrome-text));
     --btn-fill: var(--color-surface);
     --btn-gloss: none;
     --btn-shadow: none;
@@ -368,7 +371,7 @@
     --readout-fill: none;
     --readout-shadow: none;
     --readout-tracking: -0.05em;
-    --meter-fill: linear-gradient(var(--color-primary), var(--color-primary));
+    --meter-fill: linear-gradient(var(--color-primary) var(--mode-zero), var(--color-primary));
     --caret-color: var(--color-secondary);
     --caret-radius: 0;
     --tag-fill: var(--color-surface-sunken);
@@ -447,14 +450,13 @@
     inset: 0;
     pointer-events: none;
     z-index: -1;
-    background: repeating-linear-gradient(to bottom, var(--color-scanline) 0 1px, transparent 1px 3px);
+    background: repeating-linear-gradient(to bottom, var(--color-scanline) var(--mode-zero) 1px, transparent 1px 3px);
     opacity: var(--scanlines);
   }
   @media (prefers-contrast: more) { body::after { display: none; } }
   th, .ctx dt, .field label, .meter-label, .lane-label { text-transform: var(--label-transform); letter-spacing: var(--label-tracking); }
   @media (forced-colors: active) {
     .display, .spec-display, .readout, .readout-sm { color: CanvasText; background: none; filter: none; }
-    .chrome-glyphs::before { color: CanvasText; background: none; }
   }
   body:has(dialog[open]) { overflow: hidden; }
 
@@ -586,7 +588,7 @@
      holds the first row, so glyphs that don't fit wrap to a second row, which is clipped. */
   .chrome-glyphs { display: flex; flex: 0 99999 auto; flex-wrap: wrap; justify-content: flex-end; height: 1.6em; line-height: 1.6; margin-left: auto; overflow: hidden; }
   .chrome-glyphs::after { content: ""; order: -1; height: 1.6em; }
-  .chrome-glyphs::before { content: var(--chrome-glyphs) / ""; font-family: var(--font-ui); white-space: nowrap; opacity: 0.75; color: transparent; background: var(--glyph-fill); -webkit-background-clip: text; background-clip: text; }
+  .chrome-glyphs::before { content: var(--chrome-glyphs) / ""; font-family: var(--font-ui); white-space: nowrap; opacity: 0.75; }
   .chrome-pill { padding: 0 var(--space-xs); border: 1px solid currentColor; border-radius: var(--radius-pill); white-space: nowrap; }
   .window-body { padding: var(--space-md) var(--space-lg); }
   @media (max-width: 600px) { .window-body { padding: var(--space-md); } }
@@ -925,13 +927,13 @@
   .board .mkt { flex: 2; }
   .board .buffer { flex: 1; }
   .board .mkt .bar { height: var(--h); background: var(--chart-fill, var(--color-primary)); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-  .board .buffer .bar { height: 100%; margin-bottom: 1.4rem; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-text) 14%, transparent) 0 2px, transparent 2px 6px); }
+  .board .buffer .bar { height: 100%; margin-bottom: 1.4rem; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-text) 14%, transparent) var(--mode-zero) 2px, transparent 2px 6px); }
   .mkt-n { height: 1.4rem; display: grid; place-items: center; font-size: var(--text-label); color: var(--color-text-secondary); }
   @media (max-width: 480px) { .mkt:not(:first-child):not(:last-child) .mkt-n { visibility: hidden; } }
   .legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); font-size: var(--text-label); color: var(--color-text-secondary); }
   .key { display: inline-block; width: 1rem; height: 0.75rem; margin-left: var(--space-xs); }
   .key-mkt { background: var(--color-primary); margin-left: 0; }
-  .key-buf { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-text) 30%, transparent) 0 2px, transparent 2px 5px); border: 1px solid var(--color-border); }
+  .key-buf { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-text) 30%, transparent) var(--mode-zero) 2px, transparent 2px 5px); border: 1px solid var(--color-border); }
   .mvp ul { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
   .mvp li { padding: var(--space-2xs) var(--space-sm); border: var(--border-width) solid var(--color-primary); border-radius: var(--radius-sm); font: 500 var(--text-label)/1.4 var(--font-ui); }
 }

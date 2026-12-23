@@ -61,9 +61,10 @@ Plain, technical, first-person, short sentences. Say what a control does and con
   - Readouts: `--readout-scale`, `--readout-weight`.
 - **Component tokens** (in `src/site.css`'s token layer): fills, gradients and strings that are too component-specific for `tokens.json`:
   - Surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`.
-  - Title bars: `--chrome-title-fill`, `--glyph-fill`.
+  - Title bars: `--chrome-title-fill`.
   - Buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`.
   - Numerals: `--readout-fill`, `--display-fill`.
+  - Gradients: `--mode-zero`. Start every gradient that uses a color token with it, or older Safari keeps the old mode's color after a switch.
   - Fills and markers: `--meter-fill`, `--tag-fill`, `--b88-*`, `--h2-prefix`.
   - Labels: `--nav-on`/`--nav-off`, `--crumb-sep`, `--disclose-open`/`--disclose-close`.
 

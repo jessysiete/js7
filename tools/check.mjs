@@ -196,11 +196,23 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
 // Title-bar glyphs are visible in every style, and never shorten a title (JS7-1225).
 {
   const bars = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  const fills = [...bars.matchAll(/--glyph-fill:\s*([^;]+);/g)].map((m) => m[1]);
-  if (!fills.length) fail("assets/site.css", "has no --glyph-fill, so the title-bar glyphs have no color");
-  // The glyphs are painted by their background and their own color is transparent, so currentColor hides them.
-  for (const fill of fills) if (/currentcolor|transparent/i.test(fill)) fail("assets/site.css", `--glyph-fill: ${fill} makes the title-bar glyphs invisible`);
+  const glyphs = bars.match(/\.chrome-glyphs::before \{([^}]*)\}/)?.[1] || "";
+  if (!glyphs) fail("assets/site.css", "has no .chrome-glyphs::before, so the title bars have no glyphs");
+  // They take the bar's own text color. Painting them any other way once made them invisible.
+  if (/(?:^|[;\s])(?:color|background[\w-]*)\s*:/.test(glyphs)) fail("assets/site.css", ".chrome-glyphs::before must inherit the title bar's color, with no color or background of its own");
   if (!/\.chrome-glyphs \{[^}]*flex: 0 99999 auto;[^}]*overflow: hidden/.test(bars)) fail("assets/site.css", ".chrome-glyphs must shrink before the title does, or long titles are cut short");
+}
+// Older Safari keeps a gradient's first light-dark() color after a mode switch, unless the gradient itself
+// changes with the mode (JS7-1226).
+{
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  if (!/\[data-color-mode="?dark"?\] \{ --mode-zero: 0%; \}/.test(src) || !/:root \{ --mode-zero: 0px; \}/.test(src)) fail("assets/site.css", "--mode-zero must be 0px, and 0% in dark mode: written the same way, it can't refresh a gradient");
+  for (let i = src.indexOf("gradient("); i !== -1; i = src.indexOf("gradient(", i + 1)) {
+    let end = i + 9;
+    for (let depth = 1; depth && end < src.length; end++) depth += src[end] === "(" ? 1 : src[end] === ")" ? -1 : 0;
+    const gradient = src.slice(i, end);
+    if (/var\(--(color-|grid-line)/.test(gradient) && !gradient.includes("var(--mode-zero)")) fail("assets/site.css", `${gradient} needs var(--mode-zero), or older Safari keeps the old mode's color`);
+  }
 }
 // Card metrics: one dot per slide; no empty metric shells for studies without metrics.
 for (const [rot] of home.matchAll(/<div class="metric-rotator"[\s\S]*?<\/div>\s*<\/div>/g)) {
