@@ -100,6 +100,25 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   for (const r of meta.registers) if (!live.includes(r) && built.includes(meta.registerMeta[r].label)) fail("index.html", `Built in public names ${meta.registerMeta[r].label}, which isn't live`);
   if (/\b(two|\d+) registers\b/i.test(built)) fail("index.html", "Built in public copy must not hard-code a register count");
 }
+// Registers (tokens.json). Links need a cue besides color: an underline, or 3:1 against body text (WCAG 1.4.1).
+// The repo's tokens.css has every register; one marked `published: false` reaches nothing the site serves.
+{
+  const { ratio, resolve, modesOf } = await import("./contrast.mjs");
+  const tokens = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
+  const { registers, registerMeta } = tokens.$extensions["com.jessysiete"];
+  const underline = (r) => tokens.behavior[r]?.["link-underline"]?.$value ?? (registerMeta[r].inherits ? underline(registerMeta[r].inherits) : "none");
+  for (const r of registers) if (underline(r) === "none") for (const mode of modesOf(r)) {
+    const c = resolve(r, mode), contrast = ratio(c.link, c.text);
+    if (contrast < 3) fail("design-system/tokens.json", `${r} · ${mode}: links have no underline and are only ${contrast.toFixed(2)}:1 against body text (needs 3:1)`);
+  }
+  const source = await readFile(new URL("../design-system/tokens.css", import.meta.url), "utf8");
+  for (const r of registers) if (!source.includes(`[data-style="${r}"] {`)) fail("design-system/tokens.css", `has no [data-style="${r}"] block; run the build`);
+  const served = (await readdir(DIST, { recursive: true })).filter((f) => /\.(html|css|json)$/.test(f));
+  for (const r of registers.filter((x) => registerMeta[x].published === false)) {
+    const named = new RegExp(`["-]${r}["=-]`); // "id", data-id=, "id-dark"
+    for (const f of served) if (named.test(await readFile(join(DIST, f), "utf8"))) fail(f, `serves ${registerMeta[r].label}, which tokens.json marks published: false`);
+  }
+}
 // Card metrics: one dot per slide; no empty metric shells for studies without metrics.
 for (const [rot] of home.matchAll(/<div class="metric-rotator"[\s\S]*?<\/div>\s*<\/div>/g)) {
   const slides = (rot.match(/data-metric-slide/g) || []).length, dots = (rot.match(/data-metric-dot/g) || []).length;

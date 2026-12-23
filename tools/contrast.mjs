@@ -1,16 +1,21 @@
 // Computes the WCAG 2.x contrast matrix for every register × mode from
 // design-system/tokens.json. `node tools/contrast.mjs` prints Markdown;
 // `--check` exits 1 if any required pair misses its floor (used by `npm test`).
+// `--published` prints only what /system/ shows: no register marked `published: false`, and no
+// pair marked check-only. `--check` always covers everything.
 //
 // Registers, their labels, inheritance, fills and glass settings are read from
 // $extensions["com.jessysiete"] — nothing here names a register.
 import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const tokens = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
 const META = tokens.$extensions["com.jessysiete"];
-const REGISTERS = META.registers;
-const MODES = META.modes;
+const PUBLISHED = process.argv.includes("--published");
 const meta = (reg) => META.registerMeta?.[reg] || {};
+const REGISTERS = META.registers.filter((r) => !PUBLISHED || meta(r).published !== false);
+/** The modes a register has values for: all of them, unless registerMeta narrows it (`modes: ["dark"]`). */
+export const modesOf = (register) => meta(register).modes || META.modes;
 
 const hex = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map((i) => (i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255)); };
 const toHex = (rgb) => "#" + rgb.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -28,7 +33,7 @@ export function resolve(register, mode) {
   return out;
 }
 
-// [foreground, background, floor, note]
+// [foreground, background, floor, note, check-only?]
 const PAIRS = [
   ["text", "bg", 4.5, "body"],
   ["text", "surface", 4.5, "body on windows"],
@@ -42,6 +47,7 @@ const PAIRS = [
   ["link", "bg", 4.5, "links"],
   ["link", "surface", 4.5, "links on windows"],
   ["text-on-accent", "primary", 4.5, "primary button"],
+  ["text-on-accent", "primary-hover", 4.5, "primary button, hover", true],
   ["text-on-secondary", "secondary", 4.5, "selection bar, chips on"],
   ["primary", "surface", 3, "caret, meters, UI"],
   ["primary-text", "bg", 4.5, "accent text: prompts, markers"],
@@ -74,6 +80,7 @@ const verdict = (r, floor) => (r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA-l
 const short = (h) => h.slice(0, 7);
 
 let failures = 0;
+const problems = [];
 const lines = [];
 const row = (label, fg, bg, floor) => {
   const r = ratio(fg, bg);
@@ -82,10 +89,16 @@ const row = (label, fg, bg, floor) => {
 };
 for (const register of REGISTERS) {
   const m = meta(register);
-  for (const mode of MODES) {
+  // A one-mode register repeats its value in both slots. A different value in the unused slot is a
+  // theme nobody has declared, so nothing would check it.
+  if (modesOf(register).length === 1) for (const [k, t] of Object.entries(tokens.color[register])) {
+    if (t.$value !== t.$extensions["com.jessysiete"].dark) problems.push(`${register}: ${k} has separate light and dark values, but registerMeta.modes is [${modesOf(register)}]`);
+  }
+  for (const mode of modesOf(register)) {
     const c = resolve(register, mode);
     lines.push(`\n### ${m.label || register} · ${mode}\n`, "| Pair | Values | Ratio | Verdict |", "|---|---|---|---|");
-    for (const [fg, bg, floor, note] of PAIRS) if (c[fg] && c[bg]) row(`\`${fg}\` on \`${bg}\` (${note})`, c[fg], c[bg], floor);
+    for (const k of new Set([...PAIRS.flatMap(([fg, bg]) => [fg, bg]), ...SECTIONS])) if (!c[k]) problems.push(`${register} · ${mode}: no value for ${k}, so its pairs can't be checked`);
+    for (const [fg, bg, floor, note, checkOnly] of PAIRS) if (c[fg] && c[bg] && !(PUBLISHED && checkOnly)) row(`\`${fg}\` on \`${bg}\` (${note})`, c[fg], c[bg], floor);
     for (const s of SECTIONS) if (c[s]) row(`\`${s}\` on \`bg\` (indicator)`, c[s], c.bg, 3);
     const stops = ["bg", "mesh-1", "mesh-2", "mesh-3"].filter((k, i, a) => c[k] && a.findIndex((j) => c[j] === c[k]) === i);
     for (const s of stops.filter((k) => k !== "bg")) for (const [fg, floor] of ON_MESH) row(`\`${fg}\` on \`${s}\` bloom (bare page)`, c[fg], c[s], floor);
@@ -105,10 +118,14 @@ for (const register of REGISTERS) {
   }
 }
 
-if (process.argv.includes("--check")) {
-  console.log(failures ? `contrast: ${failures} pair(s) below floor` : "contrast: all pairs pass");
+// tools/check.mjs imports the helpers above; only a direct run prints or exits.
+if (process.argv[1] !== fileURLToPath(import.meta.url)) {
+  // imported
+} else if (process.argv.includes("--check")) {
+  console.log(failures ? `contrast: ${failures} pair(s) below floor` : problems.length ? "contrast: tokens can't be fully checked" : `contrast: all pairs pass (${REGISTERS.map((r) => `${r}: ${modesOf(r).join(" + ")}`).join(", ")})`);
   if (failures) console.log(lines.filter((l) => l.includes("✗")).join("\n"));
-  process.exit(failures ? 1 : 0);
+  if (problems.length) console.log(problems.join("\n"));
+  process.exit(failures || problems.length ? 1 : 0);
 } else {
   console.log(lines.join("\n"));
   console.log(`\n_${failures ? failures + " pair(s) below floor" : "All required pairs meet their floor."}_`);

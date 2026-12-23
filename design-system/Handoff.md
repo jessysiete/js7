@@ -10,6 +10,12 @@ design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css 
 
 `tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Two register groups (`nightshift`, `boardroom`) share one role vocabulary. Both define every role, and a register can still leave a role out and inherit it (`registerMeta.boardroom.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
 
+Three optional `registerMeta` fields cover a register that is still being built:
+
+- `published: false` keeps it in this folder's `tokens.json` and `tokens.css`, but out of everything the site serves and the kit export.
+- `modes: ["dark"]` says it has one theme. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that theme only and fails if the slots differ. To add the other theme, fill in its values and remove `modes`.
+- `fonts` holds its own font URL. Move the families into the shared `fonts` URL when a page first uses them.
+
 ## Token naming
 
 `--{category}-{role}[-{variant}]`, lowercase, semantic:
