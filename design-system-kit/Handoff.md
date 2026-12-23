@@ -8,13 +8,15 @@ design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css 
         └──── tools/contrast.mjs reads the same JSON ────┘  npm test fails below any floor
 ```
 
-`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Register groups (`teletype` is the live one) share one role vocabulary. A register can leave a role out and inherit it from another (`registerMeta.<id>.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
+`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Register groups (`teletype` is the live one, `geometric` is in progress) share one role vocabulary. A register can leave a role out and inherit it from another (`registerMeta.<id>.inherits`). Registers, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].registerMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming registers.
 
 Three optional `registerMeta` fields cover a register that is still being built:
 
 - `published: false` keeps it in this folder's `tokens.json` and `tokens.css`, but out of everything the site serves and the kit export.
 - `modes: ["dark"]` says it has one theme. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that theme only and fails if the slots differ. To add the other theme, fill in its values and remove `modes`.
-- `fonts` holds its own font URL. Move the families into the shared `fonts` URL when a page first uses them.
+- `fonts` holds its own font URL. Only the pages that preview the register load it: `/system/` and the kit's cards. Move the families into the shared `fonts` URL when the register goes live.
+
+A register the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `REGISTER_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses `modes` and `fonts`; its `published` flag went when `/system/` first showed it.
 
 ## Token naming
 

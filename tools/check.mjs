@@ -131,6 +131,43 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     for (const r of RETIRED) if (`${f}\n${text}`.toLowerCase().includes(r)) fail(f, `still carries the retired ${r} register`);
   }
 }
+// /system/ and the kit show every register in tokens.json, in every mode it has, with its status (JS7-1163).
+{
+  const { modesOf } = await import("./contrast.mjs");
+  const { registers, registerMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
+  const system = await readFile(join(DIST, "system/index.html"), "utf8"), kit = await readFile(join(DIST, "system/kit/index.html"), "utf8");
+  const bundle = await readFile(join(DIST, "system/kit/components/bundle.css"), "utf8");
+  const concerns = system.match(/id="system-registers"[\s\S]*?<\/table>/)?.[0] || "";
+  // A panel in one register inside a page in another inherits any component token its own block leaves out.
+  const own = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const componentTokens = (r) => new Set([...(own.match(new RegExp(`\\[data-style="${r}"\\] \\{([^}]*)\\}`))?.[1] || "").matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+  const wanted = componentTokens(registers[0]);
+  if (!wanted.size) fail("assets/site.css", `has no component tokens for ${registers[0]}`);
+  for (const r of registers) {
+    const { label, short, fonts } = registerMeta[r];
+    for (const mode of modesOf(r)) {
+      const specimen = system.split(`<div class="specimen" data-style="${r}" data-theme="${mode}">`)[1]?.split('<div class="specimen"')[0] || "";
+      if (!specimen.includes(`<span class="chrome-pill">${short}</span>`)) fail("system/index.html", `must preview ${label} in ${mode} mode, with its status (${short})`);
+      if (!kit.includes(`data-kit-theme="${r}-${mode}"`)) fail("system/kit/index.html", `must offer ${label} in ${mode} mode`);
+      if (!bundle.includes(`[data-theme="${r}-${mode}"] {`)) fail("system/kit/components/bundle.css", `has no ${r}-${mode} tokens`);
+    }
+    if (!concerns.includes(`<th scope="col">${label}</th>`)) fail("system/index.html", `the styles table is missing ${label}`);
+    if (!new RegExp(`<p class="note">[^<]*${label}`).test(kit)) fail("system/kit/index.html", `must state ${label}'s status`);
+    for (const name of wanted) if (!componentTokens(r).has(name)) fail("assets/site.css", `${label} has no ${name}, so its panels would inherit ${registerMeta[registers[0]].label}'s`);
+    // A register that isn't live doesn't cost the other pages its fonts.
+    if (fonts) for (const f of files) {
+      const loads = (await readFile(join(DIST, f), "utf8")).includes(`<link rel="stylesheet" href="${fonts}">`), previews = /^system[\\/]index\.html$/.test(f);
+      if (loads !== previews) fail(f, `${previews ? "must" : "must not"} load ${label}'s fonts`);
+    }
+    if (fonts && !bundle.includes(`@import url("${fonts}")`)) fail("system/kit/components/bundle.css", `doesn't load ${label}'s fonts`);
+  }
+  // The cards are the same in every style, so one that names a style in its text needs a line for each.
+  for (const [, doc] of kit.matchAll(/<iframe class="kit-frame"[^>]*srcdoc="([^"]*)"/g)) {
+    const body = doc.split("&lt;body&gt;")[1]?.replace(/&lt;!--[\s\S]*?--&gt;/g, "").toLowerCase() || "";
+    const named = registers.filter((r) => body.includes(registerMeta[r].label.toLowerCase()));
+    if (named.length && named.length !== registers.length) fail("system/kit/index.html", `a card names ${named} but no other style`);
+  }
+}
 // Kit page: nothing in it scrolls sideways or gets cut off (JS7-1223). Cards fit their frame, and the file
 // viewer wraps long lines.
 {

@@ -25,7 +25,7 @@ Motion in JS7 is quick and functional: it confirms a change, it never decorates.
 
 - **Boot line.** The hero prompt types `top --work --by-layer` once, then stores `js7-booted` so returning visitors see it instantly. The text is in the HTML from the start; JavaScript only re-reveals it.
 - **Caret.** A `--caret-color` block (Hot Wire pink in Teletype) that blinks with `steps(1)`. Static under reduced motion.
-- **Linked windows.** Teletype: the border switches to `--color-primary` over `fast`. A register can also move the window by `--lift` into `--shadow-raised`.
+- **Linked windows.** Teletype: the border switches to `--color-primary` over `fast`. Geometric also moves the window by `--lift`, with no shadow.
 - **Buttons.** Teletype nudges 1px on press.
 - **Theme swap (dark ↔ light).** Wrapped in `document.startViewTransition()` where supported, giving a cross-fade between themes. Skipped under reduced motion.
 - **Page navigation.** Cross-document view transitions (`@view-transition { navigation: auto; }`) cross-fade between pages in supporting browsers.

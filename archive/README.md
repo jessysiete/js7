@@ -62,7 +62,7 @@ pipeline. It never ships to `dist/`. Treat it as a cold shelf, not a module.
 ## Restoring Boardroom
 
 The steps are in `components/boardroom-style.md` › How to re-enable Boardroom
-on the frontend. Boardroom is retired, and a second register is planned in its
+on the frontend. Boardroom is retired, and Geometric is being built in its
 place, so the steps are kept for reference only.
 
 ## Restoring the Layers section

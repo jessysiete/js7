@@ -6,31 +6,32 @@ The design system behind **jessysiete.com**, Jessica Mendez's portfolio. Its loo
 - the footer is a status line
 - the work index is `top` output
 
-The live register, Teletype, has a **light and a dark theme**. A second register is planned.
+The live register, Teletype, has a **light and a dark theme**. A second, Geometric, is in progress with a dark theme only; `/system/` and the kit preview it. The site calls a register a *style*, and a light or dark theme a *mode*.
 
 | Register | What it is | Light theme | Dark theme |
 |---|---|---|---|
 | **`teletype`** (live) | A terminal, named for the machines that turned plain text into printed pages. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
+| **`geometric`** (in progress) | A flat gallery of square panels, exposed rules and primary-color signals. | Not built yet. | **Near-black**: cream type, signal red, cobalt title bars, construction yellow. |
 
 A register sets **material, shape, type and motion** as well as colour:
 
-| | Teletype |
-|---|---|
-| Surfaces | Opaque windows, 1px hairlines |
-| Shape | 3px corners, square keys |
-| Title bars | Mono path, `[_] [▢] [x]` |
-| Type | IBM Plex Mono / Sans, VT323 readouts |
-| Accent | Phosphor green + Hot Wire pink |
-| Motion | A blinking pink caret |
+| | Teletype | Geometric |
+|---|---|---|
+| Surfaces | Opaque windows, 1px hairlines | Flat panels, 1px cream rules |
+| Shape | 3px corners, square keys | Square corners throughout |
+| Title bars | Mono path, `[_] [▢] [x]` | Cobalt, mono path, `■ ● ▲` |
+| Type | IBM Plex Mono / Sans, VT323 readouts | Manrope, DM Mono labels |
+| Accent | Phosphor green + Hot Wire pink | Signal red + cobalt, yellow for selection |
+| Motion | A blinking pink caret | Linked panels shift on hover |
 
-Full spec: [`Teletype.md`](Teletype.md). The site is dark by default.
+Full specs: [`Teletype.md`](Teletype.md), [`Geometric.md`](Geometric.md). The site is dark by default.
 
 ## Principles
 
 1. **Dense but readable.** More content per screen than a marketing site. Text never goes below 13px, and prose stays under 70 characters a line.
 2. **The machine is the metaphor, not the costume.** Window chrome, prompts and status lines must carry real information: a path, a status, a count. A decoration with nothing to say is removed.
 3. **Functional color.** Color means place, type or status. Status always pairs a color with a word.
-4. **Each register has one texture.** Teletype's texture is monospace: IBM Plex Mono for chrome, labels and ids, with prose in Plex Sans. VT323 is for metrics only.
+4. **Each register has one texture.** Teletype's texture is monospace: IBM Plex Mono for chrome, labels and ids, with prose in Plex Sans. VT323 is for metrics only. Geometric's is flat color.
 5. **Honest surfaces, per register.** Teletype surfaces don't float: a hairline edge, no blur, no soft shadow. A register with glass surfaces has its contrast computed on the glass composite, never on the opaque swatch.
 6. **Content first, then effects.** Every page is complete static HTML. The following are all additive: scanlines, the caret and view transitions. Each switches off under reduced motion or increased contrast.
 
@@ -52,7 +53,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
   - Fluid scale: `--text-display`, `h1`–`h3`, `body-lg`, `body`, `body-sm`, `label` (13px floor), `readout`.
 - **Space.** 4px base (`--space-3xs` → `--space-3xl`) plus layout tokens: `--space-section` (fluid band gap), `--space-gutter` (≥16px), `--space-measure` (68ch), `--space-page` (1240px), `--space-tap` (44px).
 - **Shape.** `--radius`, `--radius-sm`, `--radius-pill`, `--border-width`, `--border-strong`, `--shadow`, `--shadow-raised`.
-  - Teletype: 3px corners, outline-only shadow.
+  - Teletype: 3px corners, outline-only shadow. Geometric: square, no shadow.
 - **Behavior tokens.** These are register switches that would otherwise need `[data-style]` selectors in components:
   - Display type: `--display-transform`, `--display-weight`, `--display-stretch`, `--display-tracking`, `--display-leading`, `--display-scale`.
   - Labels and links: `--label-transform`, `--label-tracking`, `--link-underline`, `--link-thickness`.
@@ -74,7 +75,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 <div data-theme="light">…</div>                     <!-- one panel in light mode -->
 ```
 
-When `data-theme` is absent, the page follows the OS. Because components only read tokens, a register applied to a subtree reskins that subtree completely. A theme works the same way: the `/system/` page uses it to show the dark and light themes side by side.
+When `data-theme` is absent, the page follows the OS. Because components only read tokens, a register applied to a subtree reskins that subtree completely. A theme works the same way: the `/system/` page uses both to show every register and theme side by side.
 
 ## Signature elements
 
@@ -103,7 +104,7 @@ Twelve families: **Window, Button, Input, Badge/Tag, Readout, Meter, Process tab
 
 ## More
 
-- [**Teletype**](Teletype.md): what the register is, what it looks like, what must not change.
+- [**Teletype**](Teletype.md) and [**Geometric**](Geometric.md): what each register is, what it looks like, what must not change.
 - [**Motion**](Motion.md): easing, durations, the caret, reduced-motion policy.
 - [**Accessibility**](Accessibility.md): the computed contrast matrix and the system's commitments.
 - [**Handoff**](Handoff.md): token pipeline, naming, CSS architecture, theming mechanics, Figma import.

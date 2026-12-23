@@ -4,6 +4,7 @@
    PICTURE the hero window: layer meters + a live, filterable process table of the work
    COLOUR Teletype: phosphor green + Hot Wire pink on violet-black (pink LCD plastic in light mode)
    TYPE   Teletype: IBM Plex Mono for chrome and headings, Plex Sans for prose, VT323 readouts
+   NEXT   Geometric (in progress, previewed on /system/ and the kit): near-black, cream, flat, square
    LAYOUT title across the top, the hero window full width beneath; windows in grids
           that collapse to one column under 600px; status bar at the foot
 
@@ -42,6 +43,7 @@
     --wm-at-color: var(--color-secondary-text);
     --chip-on-bg: var(--color-secondary);
     --chip-on-fg: var(--color-text-on-secondary);
+    --h3-tracking: var(--display-tracking);
     --display-color: var(--color-text);
     --display-fill: none;
     --display-shadow: 0 0 0.45em var(--color-glow), 0.05em 0 0 color-mix(in srgb, var(--color-secondary) 45%, transparent);
@@ -71,6 +73,63 @@
     --crumb-sep: "/ ";
     --disclose-open: "[+] expand";
     --disclose-close: "[−] collapse";
+  }
+  /* Every token above needs a value here too: a Geometric panel inside a Teletype page inherits any that's missing. */
+  [data-style="geometric"] {
+    --page-backdrop:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 48px 48px;
+    --window-fill: var(--color-surface);
+    --window-border: var(--color-border);
+    --bar-fill: var(--color-chrome);
+    --chrome-bar-fill: var(--color-chrome);
+    --chrome-pad: var(--space-2xs) var(--space-sm);
+    --chrome-title-fill: none;
+    --chrome-title-flex: 1 1 auto;
+    --chrome-title-pad: 0;
+    --chrome-title-border: transparent;
+    --glyph-fill: linear-gradient(var(--color-chrome-text), var(--color-chrome-text));
+    --btn-fill: var(--color-surface);
+    --btn-gloss: none;
+    --btn-shadow: none;
+    --btn-press: translateY(1px);
+    --rule: 1px solid color-mix(in srgb, var(--color-border) 30%, transparent);
+    --h2-prefix: "";
+    --h2-prefix-color: var(--color-primary-text);
+    --marker-color: var(--color-primary-text);
+    --wm-at-color: var(--color-secondary-text);
+    --chip-on-bg: var(--color-secondary);
+    --chip-on-fg: var(--color-text-on-secondary);
+    --h3-tracking: -0.03em; /* the display tracking closes the word gaps at card-title size */
+    --display-color: var(--color-text);
+    --display-fill: none;
+    --display-shadow: none;
+    --display-filter: none;
+    --readout-color: var(--color-readout-hi);
+    --readout-fill: none;
+    --readout-shadow: none;
+    --readout-tracking: -0.05em;
+    --meter-fill: linear-gradient(var(--color-primary), var(--color-primary));
+    --caret-color: var(--color-secondary);
+    --caret-radius: 0;
+    --tag-fill: var(--color-surface-sunken);
+    --tag-border: color-mix(in srgb, var(--color-border) 45%, transparent);
+    --badge-fill: transparent;
+    --dot-radius: 50%;
+    --row-zebra: transparent;
+    --row-hover: color-mix(in srgb, var(--color-secondary) 12%, transparent);
+    --row-hover-edge: var(--color-secondary);
+    --status-chip-fill: transparent;
+    --status-chip-pad: 0;
+    --b88-fill: var(--color-surface-sunken);
+    --b88-border: 1px solid var(--color-border);
+    --b88-radius: 0;
+    --b88-font: 500 11px/13px var(--font-ui);
+    --nav-off: "○\00a0";
+    --nav-on: "●\00a0";
+    --crumb-sep: "/ ";
+    --disclose-open: "+ expand";
+    --disclose-close: "− collapse";
   }
   /* Glass goes opaque when transparency is unwanted or unsupported. */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
@@ -152,7 +211,7 @@
   }
   h1, .h1 { font-size: calc(var(--text-h1) * var(--display-scale)); }
   h2, .h2 { font-size: calc(var(--text-h2) * var(--display-scale)); }
-  h3, .h3 { font-size: var(--text-h3); line-height: 1.25; }
+  h3, .h3 { font-size: var(--text-h3); line-height: 1.25; letter-spacing: var(--h3-tracking); }
   /* hero name: phosphor with a pink RGB split in Teletype */
   .display, .spec-display { color: var(--display-color); background: var(--display-fill); -webkit-background-clip: text; background-clip: text; text-shadow: var(--display-shadow); filter: var(--display-filter); }
   .display { font-size: calc(var(--text-display) * var(--display-scale)); padding-bottom: 0.06em; }
@@ -292,6 +351,11 @@
   .seg-btn { min-height: 2.25rem; min-width: 2.75rem; padding: 0 var(--space-sm); border: 0; background: transparent; font: 600 var(--text-label)/1 var(--font-ui); }
   .seg-btn + .seg-btn { border-left: var(--border-width) solid var(--color-border); }
   .seg-btn[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
+
+  /* wraps on phones; each button draws its own edges so a second row stays boxed */
+  .seg-wrap { flex-wrap: wrap; max-width: 100%; margin-top: var(--space-md); padding: 0 1px 1px 0; border: 0; overflow: visible; }
+  .seg-wrap .seg-btn { flex: 1 1 auto; margin: 0 -1px -1px 0; border: var(--border-width) solid var(--color-border); }
+  .seg-wrap .seg-btn:focus-visible { position: relative; z-index: 1; }
 
   /* chips (lens filter) */
   .chip { min-height: var(--space-tap); padding: 0 var(--space-md); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); background: transparent; font: 500 var(--text-label)/1 var(--font-ui); }
@@ -555,8 +619,9 @@
   .b88-i b { font-weight: inherit; color: var(--color-secondary-text); }
 
   /* design system page */
-  .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
   .specimen { padding: var(--space-lg); background: var(--page-backdrop); background-color: var(--color-bg); color: var(--color-text); font-family: var(--font-body); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
+  @media (max-width: 400px) { .specimen .chrome-glyphs { display: none; } } /* room for the style name */
   .spec-body { display: grid; gap: var(--space-md); }
   .spec-display { font-family: var(--font-display); font-weight: var(--display-weight); font-stretch: var(--display-stretch); text-transform: var(--display-transform); letter-spacing: var(--display-tracking); font-size: calc(2.25rem * var(--display-scale)); line-height: 1.1; }
   .badges { display: flex; flex-wrap: wrap; gap: var(--space-xs); }

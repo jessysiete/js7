@@ -460,7 +460,7 @@ const REGISTER_NOTES = {
   teletype: {
     readout: "VT323 phosphor numerals",
     concerns: {
-      Themes: "Tube black with a violet cast · pink LCD plastic",
+      Modes: "Dark: tube black with a violet cast. Light: pink LCD plastic",
       Surfaces: "Opaque windows, 1px hairlines, scanlines in dark mode",
       Shape: "3px corners, square keys",
       Type: "IBM Plex Mono / Sans, VT323 readouts",
@@ -468,19 +468,38 @@ const REGISTER_NOTES = {
       Motion: "Blinking pink caret",
     },
   },
+  geometric: {
+    readout: "heavy Manrope numerals",
+    concerns: {
+      Modes: "Dark: near-black gallery with cream text. Light: not built yet",
+      Surfaces: "Flat panels, 1px cream rules, no shadow",
+      Shape: "Square corners throughout",
+      Type: "Manrope, DM Mono labels",
+      Accent: "Signal red + cobalt, yellow for selection",
+      Motion: "Linked panels shift on hover",
+    },
+  },
 };
+/** registerMeta's status chip, spelled out where there's room. */
+const STATUS_WORDS = { WIP: "Work in progress" };
 
 function systemView(L, tokens, contrastMd) {
   const t = tokens.color;
   const meta = tokens.$extensions["com.jessysiete"];
   const registers = meta.registers;
   const label = (r) => meta.registerMeta[r].label;
-  const sw = (reg) => Object.entries(t[reg]).map(([k, v]) => `<li class="swatch"><span class="chip-pair" aria-hidden="true"><i style="background:${v.$value}"></i><i style="background:${v.$extensions["com.jessysiete"].dark}"></i></span><code>--color-${k}</code><span class="mono small muted">${v.$value} / ${v.$extensions["com.jessysiete"].dark}</span></li>`).join("");
+  const status = (r) => STATUS_WORDS[meta.registerMeta[r].short] || meta.registerMeta[r].short;
+  const modes = (r) => meta.registerMeta[r].modes || meta.modes; // light first, as in tokens.json
+  const oneMode = registers.filter((r) => modes(r).length === 1);
+  const sw = (reg) => Object.entries(t[reg]).map(([k, v]) => {
+    const values = modes(reg).map((m) => (m === "dark" ? v.$extensions["com.jessysiete"].dark : v.$value));
+    return `<li class="swatch"><span class="chip-pair" aria-hidden="true">${values.map((c) => `<i style="background:${c}"></i>`).join("")}</span><code>--color-${k}</code><span class="mono small muted">${values.join(" / ")}</span></li>`;
+  }).join("");
   const specimen = ({ id, register: reg, mode, label }) => `<div class="specimen" data-style="${reg}" data-theme="${mode}">
-    <div class="window">${chromeBar(`register: ${reg}`, `<span class="chrome-pill">${meta.registerMeta[reg].short}</span>`)}<div class="window-body spec-body">
+    <div class="window">${chromeBar(`style: ${reg}`, `<span class="chrome-pill">${meta.registerMeta[reg].short}</span>`)}<div class="window-body spec-body">
       <p class="mono small muted">${label}</p>
       <p class="spec-display">Inbox → Insight</p>
-      <p>Body text in the register's reading face with an <a href="${L.page("inbox-insight")}">inline link</a> and <code>inline code</code>.</p>
+      <p>Body text in the style's reading face with an <a href="${L.page("inbox-insight")}">inline link</a> and <code>inline code</code>.</p>
       <p class="cta-row"><button type="button" class="btn btn-primary">Publish</button><button type="button" class="btn btn-secondary">Save draft</button><button type="button" class="btn btn-ghost">Cancel</button></p>
       <p class="badges">${badge("built")} ${badge("verifying")} ${badge("proposed")} <span class="badge badge-error"><span class="dot" aria-hidden="true"></span>Failed</span></p>
       <div class="field"><label for="f-${id}">Request title</label><input id="f-${id}" type="text" value="Add TikTok Shop" aria-describedby="h-${id}"><p id="h-${id}" class="help">Short and specific. Shown in the queue.</p></div>
@@ -492,32 +511,33 @@ function systemView(L, tokens, contrastMd) {
     </div></div>
   </div>`;
   const comps = [
-    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Teletype: opaque, hairline edge."],
-    ["Button", "Primary (one per view), secondary, ghost; sm and default sizes. Teletype: square mono keys, the border lights on hover, a 1px nudge on press."],
+    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Teletype: opaque, hairline edge. Geometric: a flat panel under a cobalt bar."],
+    ["Button", "Primary (one per view), secondary, ghost; sm and default sizes. Teletype: square mono keys, the border lights on hover, a 1px nudge on press. Geometric: the same keys with square corners and a red primary."],
     ["Input", "Label above, 16px text, help below; error state sets aria-invalid and states the fix in words."],
     ["Badge / Tag", "Status badges always pair a dot with a word. Tags are mono, lowercase-friendly, non-interactive."],
-    ["Readout", "Metric numerals with a plain-language label underneath: VT323 phosphor in Teletype."],
+    ["Readout", "Metric numerals with a plain-language label underneath: VT323 phosphor in Teletype, heavy Manrope in Geometric."],
     ["Meter", "role=meter bar with a mono label and an n/total value."],
     ["Process table", "A real table; on phones each row stacks with its column names as labels."],
     ["Command palette", "A native modal dialog: ⌘K / Ctrl+K or /. Filter, arrow, enter. Focus returns to the trigger on close."],
     ["Toast", "Polite live region, auto-dismiss after 5s, paused on hover or focus."],
     ["Status bar", "Page footer: path, style, theme, version, build date. A terminal status line in Teletype."],
     ["Evidence tier", "Technical deep dives in a native details element: collapsed for skimmers, present in the HTML for crawlers."],
-    ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Teletype. Decorative grid, real text."],
+    ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Teletype, flat blocks in Geometric. Decorative grid, real text."],
   ];
   return `<article class="system" aria-labelledby="system-title">
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li>`)}
   <div class="band"><div class="page">
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
-    <p class="lead">One token set, with a light and a dark theme. <strong>Teletype</strong>, the style this site runs on, is a terminal: phosphor green and Hot Wire pink on tube black in dark mode, pink LCD plastic in light mode, windows with title bars, mono labels and a status line. Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML. Every component reads roles, never raw values, so a theme can be applied to the whole page or to one panel.</p>
-    <p class="note"><strong>Teletype is live</strong> — the portfolio currently renders the Teletype register, dark by default. A second register is planned.</p>
+    <p class="lead">One token set, two styles. <strong>Teletype</strong>, the style this site runs on, is a terminal: phosphor green and Hot Wire pink on tube black in dark mode, pink LCD plastic in light mode, windows with title bars, mono labels and a status line. Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML.</p>
+    <p class="lead"><strong>Geometric</strong>, the next style, is a near-black gallery: cream type, square panels, and flashes of red, cobalt and yellow. Every component reads roles, never raw values, so a style or a mode can be applied to the whole page or to one panel.</p>
+    <p class="note"><strong>Teletype is live</strong>, in dark mode by default. <strong>Geometric is a work in progress</strong>: you can preview it here and in the kit, in dark mode only, and the rest of the site doesn't use it yet.</p>
     <div class="specimens">${previewThemes().map(specimen).join("")}</div>
-    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in both themes <span aria-hidden="true">→</span></a></p>` : ""}
+    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in both styles <span aria-hidden="true">→</span></a></p>` : ""}
   </div></div>
   <div class="band"><div class="page">
-    <h2 class="h2" id="system-registers">The register</h2>
-    <p class="section-sub">A register sets material, shape, type and motion as well as colour, all through tokens. The HTML and the reading order stay the same.</p>
-    <div class="scroll table-wrap"><table class="stack"><thead><tr><th scope="col">Concern</th>${registers.map((r) => `<th scope="col">${label(r)}</th>`).join("")}</tr></thead><tbody>${["Themes", "Surfaces", "Shape", "Type", "Accent", "Motion"].map((k) => `<tr><td data-l="Concern"><strong>${k}</strong></td>${registers.map((r) => `<td data-l="${label(r)}">${REGISTER_NOTES[r].concerns[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <h2 class="h2" id="system-registers">The styles</h2>
+    <p class="section-sub">A style sets material, shape, type and motion as well as color, all through tokens. A mode, dark or light, changes only its colors. The HTML and the reading order stay the same.</p>
+    <div class="scroll table-wrap"><table class="stack"><thead><tr><th scope="col">Concern</th>${registers.map((r) => `<th scope="col">${label(r)}</th>`).join("")}</tr></thead><tbody><tr><td data-l="Concern"><strong>Status</strong></td>${registers.map((r) => `<td data-l="${label(r)}">${status(r)}</td>`).join("")}</tr>${["Modes", "Surfaces", "Shape", "Type", "Accent", "Motion"].map((k) => `<tr><td data-l="Concern"><strong>${k}</strong></td>${registers.map((r) => `<td data-l="${label(r)}">${REGISTER_NOTES[r].concerns[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-components">Components</h2>
@@ -525,13 +545,13 @@ function systemView(L, tokens, contrastMd) {
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-color">Color roles</h2>
-    <p class="section-sub">Each swatch shows light / dark.</p>
+    <p class="section-sub">Each swatch shows light / dark.${oneMode.map((r) => ` ${label(r)} has only a ${modes(r)[0]} mode so far, so it shows one color.`).join("")}</p>
     <div class="swatch-cols">${registers.map((r) => `<div><h3 class="h3">${label(r)}</h3><ul class="swatches" role="list">${sw(r)}</ul></div>`).join("")}</div>
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-a11y">Contrast, computed</h2>
     <p class="section-sub">Generated by <code>tools/contrast.mjs</code> from the same tokens; the build fails if any required pair drops below its floor.</p>
-    <details class="deep window"><summary class="chrome"><span class="chrome-title mono">contrast matrix · ${previewThemes().map((th) => th.mode).join(" and ")}</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(contrastMd, { prefix: "c-", href: (u) => u, diagram: () => "" })}</div></details>
+    <details class="deep window"><summary class="chrome"><span class="chrome-title mono">contrast matrix</span><span class="deep-toggle mono small" aria-hidden="true"></span></summary><div class="window-body">${markdown(contrastMd, { prefix: "c-", href: (u) => u, diagram: () => "" })}</div></details>
   </div></div>
 </article>`;
 }
@@ -684,7 +704,7 @@ async function loadKit() {
 
 /** The kit files surfaced on /system/kit/, viewable inline and downloadable raw. */
 const KIT_FILES = [
-  { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened per theme: colour roles (light / dark), type, space, radius, motion, and the register metadata the build reads." },
+  { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened for each style and mode: colour roles, type, space, radius, motion, and the style metadata the build reads." },
   { name: "bundle.css", rel: "components/bundle.css", url: "/system/kit/components/bundle.css", lang: "css", kind: "Component stylesheet", desc: "The exported styles every card on this page renders with — the site's own layered CSS, tokens resolved from tokens.css." },
   { name: "README.md", rel: "README.md", url: "/system/kit/README.md", lang: "markdown", kind: "Readme", desc: "How the export is organised: what each file and folder is, and how to consume the kit." },
 ];
@@ -720,8 +740,9 @@ function kitView(L, kit) {
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li>`)}
   <div class="band"><div class="page">
     <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
-    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the theme to see the same markup in dark and light; each card's contract is underneath it.</p>
-    <div class="seg" role="group" aria-label="Preview theme">${previewThemes().map(({ id, label }, i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
+    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the style and mode to see the same markup in each; each card's contract is underneath it.</p>
+    <div class="seg seg-wrap" role="group" aria-label="Preview style and mode">${previewThemes().map(({ id, label }, i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
+    <p class="note">Teletype is the live style. Geometric is a work in progress, in dark mode only.</p>
   </div></div>
   ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
   <div class="band"><div class="page">
@@ -739,7 +760,7 @@ function kitView(L, kit) {
 
 
 /** Register list + per-register page colours, read from tokens.json once main() has built the tokens. */
-let REG = { list: ["teletype"], bg: {}, fonts: "", themes: [] };
+let REG = { list: ["teletype"], bg: {}, fonts: "", previewFonts: [], themes: [] };
 const setRegisters = (t) => {
   const meta = t.$extensions["com.jessysiete"];
   const bg = Object.fromEntries(meta.registers.map((r) => [r, { light: t.color[r].bg.$value, dark: t.color[r].bg.$extensions["com.jessysiete"].dark }]));
@@ -748,7 +769,9 @@ const setRegisters = (t) => {
     const { label, home, modes = meta.modes } = meta.registerMeta[r];
     return [...modes].sort((a, b) => (b === home) - (a === home)).map((mode) => ({ id: `${r}-${mode}`, register: r, mode, label: `${label} · ${mode}` }));
   });
-  REG = { list: meta.registers, bg, fonts: meta.fonts, themes };
+  // A register with its own font URL isn't the live one: only the pages that preview it load those fonts.
+  const previewFonts = meta.registers.map((r) => meta.registerMeta[r].fonts).filter(Boolean);
+  REG = { list: meta.registers, bg, fonts: meta.fonts, previewFonts, themes };
 };
 const previewThemes = () => REG.themes;
 // Applied before first paint. Ignores and clears values that are not a register.
@@ -821,7 +844,7 @@ const consentBanner = `<section class="consent window" id="consent" aria-labelle
   </div>
 </section>`;
 
-function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "website" }) {
+function doc({ L, title, description, path, ld, body, css, js, alt, ogType = "website", previews = false }) {
   const url = `${SITE.url}${path}`;
   const site = L.mode === "site";
   return `<!DOCTYPE html>
@@ -854,7 +877,7 @@ ${site ? `<link rel="canonical" href="${url}">
 ${prefs()}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${REG.fonts}">
+${[REG.fonts, ...(previews ? REG.previewFonts : [])].map((u) => `<link rel="stylesheet" href="${u}">`).join("\n")}
 ${site ? `<link rel="stylesheet" href="/design-system/tokens.css">\n<link rel="stylesheet" href="/assets/site.css">` : `<style>${css}</style>`}
 ${ld}
 ${site ? `<script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>` : ""}
@@ -889,7 +912,7 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${
 ## Site
 
 - [Home](${SITE.url}/): positioning, selected work, skills and technical stack, about and contact
-- [Design system](${SITE.url}/system/): the token-driven system this site is built with (one visual register, light and dark)
+- [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual styles: Teletype, live in dark and light mode, and Geometric, in progress)
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
 - [Privacy](${SITE.url}/privacy/): what Google Analytics collects, cookies, retention and how to opt out
 
@@ -933,7 +956,7 @@ async function main() {
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
-    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind Teletype, a terminal in phosphor green and hot pink, in light and dark, with computed contrast and documented components.", path: "/system/" },
+    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind two styles, Teletype (live) and Geometric (in progress), with computed contrast and documented components.", path: "/system/" },
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
     privacy: { title: "Privacy · Jessica Mendez", description: "What jessysiete.com collects with Google Analytics, which cookies it uses, how long the data is kept, how to turn analytics off, and who to contact.", path: "/privacy/" },
   };
@@ -958,8 +981,8 @@ async function main() {
     await write(`work/${s.slug}/index.html`, doc({ L: S, title: `${s.title} · ${SITE.name}`, description: s.description, path: `/work/${s.slug}/`, alt: `/work/${s.slug}/index.md`, ogType: "article", ld: ldStudy(s), body: shell("work", studyView(S, s, studies), `~/work/${s.slug}`) }));
     await write(`work/${s.slug}/index.md`, studyMd(s));
   }
-  await write("system/index.html", doc({ L: S, ...pagesMeta.system, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
-  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in both Teletype themes, dark and light, with each component's contract.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
+  await write("system/index.html", doc({ L: S, ...pagesMeta.system, previews: true, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
+  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in Teletype, in dark and light mode, and in Geometric, a work in progress, with each component's contract.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
   await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
   await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("changelog", changelogView(S), "~/changelog") }));
   await write("changelog/index.md", changelogMd());
@@ -970,7 +993,7 @@ async function main() {
   await write("assets/site.js", siteJs);
   await write("design-system/tokens.css", tokensCss);
   await write("design-system/tokens.json", JSON.stringify(tokens, null, 2));
-  for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Teletype.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
+  for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Teletype.md", "Geometric.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
   await cp(p("static"), out, { recursive: true });
 
   const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];
@@ -989,7 +1012,7 @@ async function main() {
   ].join("\n");
   const bundleBody = `${header(B, "home")}<main id="main" tabindex="-1">${views}</main>${footer(B, "~")}`;
   await mkdir(p("artifact"), { recursive: true });
-  await writeFile(p("artifact/index.html"), doc({ L: B, title: "Jessica Mendez Portfolio", description: SITE.description, path: "/", alt: "", ld: ldHome, body: bundleBody, css: `${tokensCss}\n${siteCss}`, js: siteJs }));
+  await writeFile(p("artifact/index.html"), doc({ L: B, title: "Jessica Mendez Portfolio", description: SITE.description, path: "/", alt: "", previews: true, ld: ldHome, body: bundleBody, css: `${tokensCss}\n${siteCss}`, js: siteJs }));
   }
 
   const count = (await readdir(out, { recursive: true })).length;

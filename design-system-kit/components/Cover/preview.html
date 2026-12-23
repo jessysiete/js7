@@ -11,7 +11,7 @@
           color: var(--display-color); background: var(--display-fill); -webkit-background-clip: text; background-clip: text; text-shadow: var(--display-shadow); filter: var(--display-filter); }
   .line { margin: 16px 0 0; font: 400 14px/1.45 var(--font-ui); color: var(--color-text-secondary); }
   .line b { color: var(--color-secondary-text); font-weight: 600; }
-  /* right: two windows. each register draws them its own way */
+  /* right: two windows. each style draws them its own way */
   .win { position: absolute; border: var(--border-width) solid var(--window-border); border-radius: var(--radius); background: var(--window-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--shadow); overflow: hidden; }
   .bar { display: flex; align-items: center; gap: 8px; padding: var(--chrome-pad); background: var(--chrome-bar-fill); border-bottom: var(--border-width) solid var(--chrome-rule, var(--color-border)); font: 500 12px/1.2 var(--font-ui); color: var(--color-chrome-text); }
   .bar .t { padding: var(--chrome-title-pad); background: var(--chrome-title-fill); box-shadow: inset 0 0 0 1px var(--chrome-title-border); border-radius: var(--radius-pill); }
@@ -29,6 +29,8 @@
   .lbl { font: 600 11px/1.2 var(--font-ui); letter-spacing: var(--label-tracking); text-transform: var(--label-transform); color: var(--color-text-secondary); }
   .agenda { left: 770px; top: 152px; width: 166px; height: 108px; }
   .pill { display: inline-block; margin: 8px 6px 0 0; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--chip-on-bg); color: var(--chip-on-fg); font: 600 11px/1.2 var(--font-ui); }
+  /* text that names the style follows the one on show */
+  [data-theme^="geometric"] .in-teletype, :root:not([data-theme^="geometric"]) .in-geometric { display: none; }
   .pill.off { background: transparent; color: var(--color-text); border: 1px solid var(--color-border); }
   /* narrower than the 960px composition: the text goes first, then the windows, and the card grows to fit */
   @media (max-width: 959px) {
@@ -45,13 +47,15 @@
 </style></head>
 <body><div class="cover">
   <!-- composition: three windows right of x=500, gutters 20px, insets 28px; the name bottom-left.
-       Teletype: opaque panes, mono, a pink caret, VT323 phosphor numerals, striped meter. -->
+       Teletype: opaque panes, mono, a pink caret, VT323 phosphor numerals, striped meter.
+       Geometric: flat panels, cobalt bars, heavy Manrope numerals, solid red meter. -->
   <div class="win term" aria-hidden="true"><div class="bar"><span class="t">~/work — top</span><span class="g"></span></div>
     <div class="body"><span class="ps1">jessica@js7:~$</span> top<span class="caret"></span><span class="big">+47%</span></div></div>
   <div class="win kpi" aria-hidden="true"><div class="bar"><span class="t">layers</span></div><div class="body"><span class="lbl">Systems · 3/4</span><div class="meter"><i></i></div></div></div>
-  <div class="win agenda" aria-hidden="true"><div class="bar"><span class="t">theme</span></div><div class="body"><span class="pill">Dark</span><span class="pill off">Light</span></div></div>
+  <div class="win agenda" aria-hidden="true"><div class="bar"><span class="t">mode</span></div><div class="body"><span class="pill">Dark</span><span class="pill off">Light</span></div></div>
   <div class="text">
     <p class="name">JS7</p>
-    <p class="line"><b>Teletype</b>: phosphor and Hot Wire pink. One token set, dark and light.</p>
+    <p class="line in-teletype"><b>Teletype</b>: phosphor and Hot Wire pink, in dark and light mode.</p>
+    <p class="line in-geometric"><b>Geometric</b>, a work in progress: cream, red and cobalt on near-black.</p>
   </div>
 </div></body></html>

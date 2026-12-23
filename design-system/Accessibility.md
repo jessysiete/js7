@@ -1,6 +1,6 @@
 # Accessibility
 
-JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype in light and dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `node tools/contrast.mjs --published`.
+JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype in light and dark and Geometric in dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `node tools/contrast.mjs --published`.
 
 Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries and focus indicators 3:1.
 
@@ -100,6 +100,49 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `link` on `mesh-1` bloom (bare page) | #ff7cc8 / #2a0c2a | 7.6:1 | AAA |
 | `readout-hi` on `mesh-1` bloom (bare page) | #74ffad / #2a0c2a | 14.1:1 | AAA |
 | `readout-lo` on `mesh-1` bloom (bare page) | #74ffad / #2a0c2a | 14.1:1 | AAA |
+
+### Geometric · dark
+
+| Pair | Values | Ratio | Verdict |
+|---|---|---|---|
+| `text` on `bg` (body) | #f1ead9 / #11100e | 15.9:1 | AAA |
+| `text` on `surface` (body on windows) | #f1ead9 / #191816 | 14.8:1 | AAA |
+| `text-secondary` on `bg` (secondary) | #c4bcac / #11100e | 10.1:1 | AAA |
+| `text-secondary` on `surface` (secondary on windows) | #c4bcac / #191816 | 9.4:1 | AAA |
+| `text-secondary` on `surface-sunken` (secondary in wells, table heads) | #c4bcac / #090806 | 10.6:1 | AAA |
+| `text-muted` on `surface` (labels ≥ large / non-essential) | #978f80 / #191816 | 5.5:1 | AA |
+| `chrome-text` on `chrome` (title bars) | #f1ead9 / #264b98 | 6.9:1 | AA |
+| `chrome-text` on `chrome-hi` (title bar, highlight stop) | #f1ead9 / #3159ad | 5.5:1 | AA |
+| `chrome-text` on `chrome-lo` (title bar, shadow stop) | #f1ead9 / #17366f | 9.8:1 | AAA |
+| `link` on `bg` (links) | #9bb7ff / #11100e | 9.6:1 | AAA |
+| `link` on `surface` (links on windows) | #9bb7ff / #191816 | 9.0:1 | AAA |
+| `text-on-accent` on `primary` (primary button) | #f1ead9 / #c72b24 | 4.6:1 | AA |
+| `text-on-secondary` on `secondary` (selection bar, chips on) | #11100e / #f1b928 | 10.6:1 | AAA |
+| `primary` on `surface` (caret, meters, UI) | #c72b24 / #191816 | 3.2:1 | AA-large / UI |
+| `primary-text` on `bg` (accent text: prompts, markers) | #ff7066 / #11100e | 7.0:1 | AAA |
+| `primary-text` on `surface` (accent text on windows) | #ff7066 / #191816 | 6.6:1 | AA |
+| `primary-on-chrome` on `chrome` (accent on chrome: wordmark, status) | #f1ead9 / #264b98 | 6.9:1 | AA |
+| `secondary-text` on `bg` (pink/lilac text) | #f4cd67 / #11100e | 12.5:1 | AAA |
+| `secondary-text` on `surface` (pink/lilac text on windows) | #f4cd67 / #191816 | 11.6:1 | AAA |
+| `secondary-text` on `surface-sunken` (pink/lilac text in wells, 88×31) | #f4cd67 / #090806 | 13.1:1 | AAA |
+| `secondary-text` on `chrome` (pink/lilac text on chrome: wordmark [@]) | #f4cd67 / #264b98 | 5.4:1 | AA |
+| `readout-hi` on `bg` (readout / display gradient, highlight stop (large)) | #f1ead9 / #11100e | 15.9:1 | AAA |
+| `readout-lo` on `bg` (readout / display gradient, shadow stop (large)) | #df342b / #11100e | 4.2:1 | AA-large / UI |
+| `readout-hi` on `surface` (readout gradient on windows, highlight stop) | #f1ead9 / #191816 | 14.8:1 | AAA |
+| `readout-lo` on `surface` (readout gradient on windows, shadow stop) | #df342b / #191816 | 3.9:1 | AA-large / UI |
+| `border` on `bg` (UI boundary) | #f1ead9 / #11100e | 15.9:1 | AAA |
+| `border` on `surface` (UI boundary on windows) | #f1ead9 / #191816 | 14.8:1 | AAA |
+| `focus-ring` on `bg` (focus) | #f1b928 / #11100e | 10.6:1 | AAA |
+| `focus-ring` on `surface` (focus on windows) | #f1b928 / #191816 | 9.9:1 | AAA |
+| `warning` on `surface` (status text) | #f1b928 / #191816 | 9.9:1 | AAA |
+| `info` on `surface` (status text) | #9bb7ff / #191816 | 9.0:1 | AAA |
+| `success` on `surface` (status text) | #79b995 / #191816 | 7.8:1 | AAA |
+| `error` on `surface` (status text) | #ff7066 / #191816 | 6.6:1 | AA |
+| `section-home` on `bg` (indicator) | #9bb7ff / #11100e | 9.6:1 | AAA |
+| `section-work` on `bg` (indicator) | #df342b / #11100e | 4.2:1 | AA-large / UI |
+| `section-system` on `bg` (indicator) | #79b995 / #11100e | 8.3:1 | AAA |
+| `section-about` on `bg` (indicator) | #f1b928 / #11100e | 10.6:1 | AAA |
+| `section-builds` on `bg` (indicator) | #c4a7ef / #11100e | 9.2:1 | AAA |
 
 _All required pairs meet their floor._
 

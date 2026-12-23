@@ -20,7 +20,7 @@ content/
   site.mjs                  person, positioning, lenses, agent catalog, built-in-public facts
   changelog.mjs             visitor release notes for /changelog/, kept in step with CHANGELOG.md
   case-studies/*.md         four studies: Markdown + YAML frontmatter (one record → many outputs)
-design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Teletype
+design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Teletype, Geometric
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
@@ -70,11 +70,12 @@ Each page follows the evidence tiers from the strategy docs:
 
 ## Visual registers
 
-Each register ships a light and a dark theme. Teletype is the only live register.
+Teletype is the only live register, with a light and a dark theme. Geometric is in progress, with a dark theme only.
 
 - **Teletype** (`teletype`, live): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
+- **Geometric** (`geometric`, in progress): a near-black gallery. Cream type, square flat panels, signal red, cobalt title bars and construction yellow. `/system/` and `/system/kit/` preview it.
 
-The live site renders **Teletype only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. A second register is planned. An earlier one, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
+The live site renders **Teletype only, dark by default**; the menu-bar control and command palette toggle its light and dark themes. An earlier register, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 
 ## Built for recruiters, search engines and AI crawlers
 

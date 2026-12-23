@@ -1,6 +1,6 @@
 # Components
 
-Twelve families. Each reads role tokens only, so it renders in any register, light or dark, wherever it's placed. Live specimens are on `/system/`.
+Twelve families. Each reads role tokens only, so it renders in any register, light or dark, wherever it's placed. Live specimens are on `/system/`. The Teletype details below are the live look; for the other register see [Geometric](Geometric.md).
 
 ## Window
 The base container. A `.chrome` title bar (path-style title, optional pill, decorative glyphs) over a `.window-body`. Teletype: an opaque pane with a solid mono title bar. Cards, context panels, decisions, code blocks, dialogs and the deep-dive disclosure are all windows.
