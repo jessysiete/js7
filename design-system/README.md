@@ -41,7 +41,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 
 ## Foundations
 
-- **Color.** 37 role tokens. Each is one `light-dark()` declaration, so both modes live together.
+- **Color.** 38 role tokens. Each is one `light-dark()` declaration, so both modes live together.
   - Grounds and text: `bg`, `surface`, `surface-sunken`, `chrome`, `chrome-hi`, `chrome-lo`, `chrome-text`, `border`, `text`, `text-secondary`, `text-muted`, `text-on-accent`.
   - Accents: `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`, and the new second accent `secondary`, `secondary-text`, `text-on-secondary`.
   - Interaction: `link`, `link-hover`, `focus-ring`.
