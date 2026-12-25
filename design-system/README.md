@@ -1,6 +1,6 @@
 # JS7
 
-The design system behind **jessysiete.com**, Jessica Mendez's portfolio. Its look was drawn from the `inspo-ui` board, which is full of purples, pinks, lilacs and Y2K-futurist objects, and from the terminal UIs the site is built around. The site behaves like a **workstation**:
+The design system behind **jessysiete.com**, a product management portfolio. Its look was drawn from the `inspo-ui` board, which is full of purples, pinks, lilacs and Y2K-futurist objects, and from the terminal UIs the site is built around. The site behaves like a **workstation**:
 - every block is a window with a title bar
 - navigation is a command palette
 - the footer is a status line

@@ -1,6 +1,6 @@
 # JS7
 
-The design system behind **jessysiete.com**, Jessica Mendez's portfolio. This is the design system kit: the component cards, tokens and stylesheet behind the live kit page. The cards are made by hand. The tokens, the stylesheet and the design docs are copies that the build writes from `design-system/` and `src/site.css`.
+The design system behind **jessysiete.com**, a product management portfolio. This is the design system kit: the component cards, tokens and stylesheet behind the live kit page. The cards are made by hand. The tokens, the stylesheet and the design docs are copies that the build writes from `design-system/` and `src/site.css`.
 
 Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futurism) and from terminal UIs. The site behaves like a **workstation**:
 - every block is a window with a title bar
