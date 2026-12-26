@@ -118,7 +118,7 @@ const dsTokens = {
   },
   type: { fonts: FONTS, families, groups },
   spacing: { tokens: Object.entries(t.space).filter(([k]) => !k.startsWith("$")).map(([k, v]) => ({ name: `space-${k}`, value: v.$value, usage: v.$description || `${parseFloat(v.$value) * 16}px on the 4px base.` })) },
-  radius: { tokens: ["radius", "radius-sm", "radius-pill"].map((k) => shapeTok(k)) },
+  radius: { tokens: ["radius", "radius-sm", "radius-control", "radius-pill"].map((k) => shapeTok(k)) },
   shadow: { tokens: ["shadow", "shadow-raised"].map((k) => shapeTok(k)) },
   border: { tokens: ["border-width", "border-strong"].map((k) => shapeTok(k)) },
 };

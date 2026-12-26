@@ -185,9 +185,21 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
 // A bar can be darker than the page in light mode, so what sits on one uses the on-chrome tokens (JS7-1159).
 {
   const bars = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const [rule, token] of [['.menubar .seg-btn[aria-pressed="true"]', "--chrome-chip-on-bg"], [".status-line a", "--chrome-link"], [".menu-link::before", "--chrome-muted"], [":is(.menubar, .statusbar, .chrome, .code-bar) :focus-visible", "--chrome-focus"]]) {
+  for (const [rule, token] of [['.menubar .seg-btn[aria-pressed="true"]', "--menu-chip-on-bg"], [".menubar :focus-visible", "--menu-focus"], [".menubar .btn-secondary", "--menu-text"], [".status-line a", "--chrome-link"], [".menu-link::before", "--chrome-muted"], [":is(.statusbar, .chrome, .code-bar) :focus-visible", "--chrome-focus"]]) {
     if (!bars.split(`${rule} {`)[1]?.split("}")[0].includes(`var(${token})`)) fail("assets/site.css", `${rule} must use ${token}, or it can vanish into Geometric's bars in light mode`);
   }
+}
+// The styles differ in shape, not only color, and get there through tokens alone (JS7-1229).
+{
+  const { shape } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  if (shape.teletype["radius-pill"].$value === shape.geometric["radius-pill"].$value) fail("design-system/tokens.json", "Teletype and Geometric buttons have the same corners (radius-pill)");
+  for (const k of Object.keys(shape.teletype)) if (!shape.geometric[k]) fail("design-system/tokens.json", `Geometric has no ${k}, so its panels would inherit Teletype's`);
+  for (const [rule, token] of [[".btn", "--radius-pill"], [".chip", "--radius-pill"], [".tag", "--radius-pill"], [".field input", "--radius-control"], [".palette-list li", "--radius-control"], [".menu-link", "--menu-link-radius"]]) {
+    if (!rules.split(`  ${rule} {`)[1]?.split("}")[0].includes(`border-radius: var(${token})`)) fail("assets/site.css", `${rule} must take its corners from ${token}`);
+  }
+  const components = rules.slice(rules.indexOf("@layer reset {"));
+  if (/\[data-style/.test(components)) fail("assets/site.css", "a component rule names a style: use a token instead");
 }
 // Kit page: nothing in it scrolls sideways or gets cut off (JS7-1223). Cards fit their frame, and the file
 // viewer wraps long lines.

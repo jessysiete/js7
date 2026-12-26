@@ -3,16 +3,16 @@
 Twelve families. Each reads role tokens only, so it renders in any style, light or dark, wherever it's placed. Live specimens are on `/system/`. The Teletype details below are the live look; for the other style see [Geometric](Geometric.md).
 
 ## Window
-The base container. A `.chrome` title bar (path-style title, optional pill, decorative glyphs) over a `.window-body`. Teletype: an opaque pane with a solid mono title bar. Cards, context panels, decisions, code blocks, dialogs and the deep-dive disclosure are all windows.
+The base container. A `.chrome` title bar (path-style title, optional pill, decorative glyphs) over a `.window-body`. Teletype: an opaque pane with a solid mono title bar. Geometric: a folder, with the title in an outlined tab; its dialogs keep a solid bar. Cards, context panels, decisions, code blocks, dialogs and the deep-dive disclosure are all windows.
 - **Use** for a separate object: a work entry, a panel of facts, a dialog.
 - **Don't** wrap running prose in windows; sections carry prose.
 - **States:** default · linked hover/focus (border → primary).
-- **Title bar:** the glyphs are decoration, not controls. Where they and the whole title don't both fit, the glyphs are hidden.
+- **Title bar:** Geometric's tabs have no glyphs. In a bar, the glyphs are decoration, not controls. Where they and the whole title don't both fit, the glyphs are hidden.
 - **A11y:** chrome glyphs are `aria-hidden`; a linked window has one link (`.stretch` covers the card), no nested controls.
 
 ## Button
 `btn-primary` (one per view), `btn-secondary`, `btn-ghost`; `btn-sm` for chrome. Minimum 44px tall (36px for `sm` inside chrome bars, which sit in a 44px-tall row).
-- **Shape:** `--radius-pill`. Teletype: square mono keys.
+- **Shape:** `--radius-pill`. Teletype: square mono keys. Geometric: fully round.
 - **States:** hover (border → primary) · active (`--btn-press`: 1px nudge) · focus-visible (3px `--color-focus-ring` outline).
 - Text is an action verb; confirmation goes to a toast ("Copy email" → "Email copied").
 

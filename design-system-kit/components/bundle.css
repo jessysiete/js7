@@ -88,6 +88,7 @@
   --radius: 3px;
   --radius-sm: 2px;
   --radius-pill: 2px;
+  --radius-control: 2px;
   --border-width: 1px;
   --border-strong: 2px;
   --shadow: 0 0 0 1px var(--color-border);
@@ -160,6 +161,7 @@
   --radius: 3px;
   --radius-sm: 2px;
   --radius-pill: 2px;
+  --radius-control: 2px;
   --border-width: 1px;
   --border-strong: 2px;
   --shadow: 0 0 0 1px var(--color-border);
@@ -229,9 +231,10 @@
   --font-ui: "DM Mono", ui-monospace, monospace;
   --font-readout: Manrope, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
-  --radius: 0px;
-  --radius-sm: 0px;
-  --radius-pill: 0px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --radius-control: 8px;
   --border-width: 1px;
   --border-strong: 2px;
   --shadow: none;
@@ -301,9 +304,10 @@
   --font-ui: "DM Mono", ui-monospace, monospace;
   --font-readout: Manrope, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
-  --radius: 0px;
-  --radius-sm: 0px;
-  --radius-pill: 0px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --radius-control: 8px;
   --border-width: 1px;
   --border-strong: 2px;
   --shadow: none;
@@ -338,7 +342,8 @@
    PICTURE the hero window: layer meters + a live, filterable process table of the work
    COLOUR Teletype: phosphor green + Hot Wire pink on violet-black (pink LCD plastic in light mode)
    TYPE   Teletype: IBM Plex Mono for chrome and headings, Plex Sans for prose, VT323 readouts
-   NEXT   Geometric (in progress, previewed on /system/ and the kit): near-black and cream, or sand and navy; flat, square
+   NEXT   Geometric (in progress, previewed on /system/ and the kit): near-black and cream, or sand and navy; flat, with
+          round controls and cards cut like folders
    LAYOUT title across the top, the hero window full width beneath; windows in grids
           that collapse to one column under 600px; status bar at the foot
 
@@ -417,6 +422,49 @@
     --crumb-sep: "/ ";
     --disclose-open: "[+] expand";
     --disclose-close: "[−] collapse";
+    /* menu bar */
+    --menu-fill: var(--bar-fill);
+    --menu-text: var(--color-chrome-text);
+    --menu-rule: var(--border-width) solid var(--window-border);
+    --menu-pad: var(--space-xs) var(--space-gutter);
+    --menu-row-gap: 0px;
+    --menu-nav-align: center;
+    --menu-nav-outset: calc(var(--space-sm) * -1);
+    --menu-link-pad: var(--space-sm);
+    --menu-link-radius: var(--radius-pill);
+    --menu-on-fill: color-mix(in srgb, var(--color-chrome-text) 10%, transparent);
+    --menu-on-text: var(--color-chrome-text);
+    --menu-chip-on-bg: var(--chrome-chip-on-bg);
+    --menu-chip-on-fg: var(--chrome-chip-on-fg);
+    --menu-focus: var(--chrome-focus);
+    /* cards: a window with a title. `initial` means unset, so the card draws the window's own edge */
+    --card-fill: var(--window-fill);
+    --card-edge: initial;
+    --card-overflow: clip;
+    --card-frame: none;
+    --card-bar-fill: var(--chrome-bar-fill);
+    --card-bar-text: var(--color-chrome-text);
+    --card-bar-pad: var(--chrome-pad);
+    --card-bar-height: auto;
+    --card-bar-rule: var(--border-width);
+    --card-glyphs: flex;
+    --tab-fill: var(--chrome-title-fill);
+    --tab-flex: var(--chrome-title-flex);
+    --tab-pad: var(--chrome-title-pad);
+    --tab-edge: 0px;
+    --tab-radius: var(--radius-pill);
+    --tab-height: 0px;
+    --tab-align: auto;
+    --frame-corner: 0px;
+    --card-stage-radius: 0px;
+    --card-stage-end: 0px;
+    --note-radius: 0px;
+    --seg-overflow: hidden;
+    --seg-start-radius: 0px;
+    --seg-end-radius: 0px;
+    --seg-wrap-gap: 0px;
+    --seg-wrap-radius: 0px;
+    --close-radius: var(--radius-sm);
   }
   /* Every token above needs a value here too: a Geometric panel inside a Teletype page inherits any that's missing. */
   [data-theme^="geometric"] {
@@ -439,7 +487,7 @@
     --h2-prefix: "";
     --h2-prefix-color: var(--color-primary-text);
     --marker-color: var(--color-primary-text);
-    --wm-at-color: var(--color-secondary-on-chrome);
+    --wm-at-color: var(--color-secondary-text); /* the menu bar is the page color */
     --chip-on-bg: var(--color-secondary);
     --chip-on-fg: var(--color-text-on-secondary);
     /* the light accent, green, is too dark to show on a navy bar, so what sits on a bar is yellow in both modes */
@@ -474,12 +522,57 @@
     --b88-border: 1px solid var(--color-border);
     --b88-radius: 0;
     --b88-font: 500 11px/13px var(--font-ui);
-    --nav-off: "○\00a0";
-    --nav-on: "●\00a0";
+    --nav-off: ""; /* the tab marks the current page */
+    --nav-on: "";
     --crumb-sep: "/ ";
     --disclose-open: "+ expand";
     --disclose-close: "− collapse";
+    /* menu bar: the page's color, a thick rule, and a filled tab on the current page */
+    --menu-fill: var(--color-bg);
+    --menu-text: var(--color-text);
+    --menu-rule: 4px solid var(--color-chrome);
+    --menu-pad: var(--space-xs) var(--space-gutter) 0;
+    --menu-row-gap: var(--space-xs);
+    --menu-nav-align: flex-end;
+    --menu-nav-outset: 0px;
+    --menu-link-pad: var(--space-md);
+    --menu-link-radius: var(--radius) var(--radius) 0 0;
+    --menu-on-fill: var(--color-chrome);
+    --menu-on-text: var(--color-chrome-text);
+    --menu-chip-on-bg: var(--chip-on-bg);
+    --menu-chip-on-fg: var(--chip-on-fg);
+    --menu-focus: var(--color-focus-ring);
+    /* cards: a folder. The title is an outlined tab, and the frame starts under it */
+    --card-fill: none;
+    --card-edge: transparent;
+    --card-overflow: visible;
+    --card-frame: "";
+    --card-bar-fill: none;
+    --card-bar-text: var(--color-text);
+    --card-bar-pad: 0 var(--space-xs) 0 0;
+    --card-bar-height: var(--tab-height);
+    --card-bar-rule: 0px;
+    --card-glyphs: none;
+    --tab-fill: var(--window-fill);
+    --tab-flex: 0 1 auto;
+    --tab-pad: 0 var(--space-sm);
+    --tab-edge: var(--border-width);
+    --tab-radius: var(--radius) var(--radius) 0 0;
+    --tab-height: 2rem;
+    --tab-align: stretch;
+    --frame-corner: 0px;
+    --card-stage-radius: 0 calc(var(--radius) - 1px) 0 0;
+    --card-stage-end: calc(var(--radius) - 1px);
+    --note-radius: var(--radius);
+    --seg-overflow: visible; /* the ends are round themselves, so nothing cuts the focus outline */
+    --seg-start-radius: var(--radius-pill) 0 0 var(--radius-pill);
+    --seg-end-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+    --seg-wrap-gap: var(--space-2xs);
+    --seg-wrap-radius: var(--radius-pill);
+    --close-radius: 50%;
   }
+  /* narrow kit cards: room for a whole title beside its expand label */
+  @media (max-width: 360px) { [data-theme^="geometric"] { --tab-pad: 0 var(--space-xs); --card-bar-pad: 0px; } }
   /* Glass goes opaque when transparency is unwanted or unsupported. */
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
     :root, [data-theme] { --glass-filter: none; --glass-alpha: 100%; --bar-fill: var(--color-chrome); }
@@ -583,27 +676,31 @@
   .note { font-size: var(--text-body-sm); margin-top: var(--space-md); }
 
   /* menubar */
-  .menubar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); padding: var(--space-xs) var(--space-gutter); background: var(--bar-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--color-chrome-text); border-bottom: var(--border-width) solid var(--window-border); }
+  .menubar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); padding: var(--menu-pad); background: var(--menu-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--menu-text); border-bottom: var(--menu-rule); }
+  .wordmark, .menubar-tools { margin-bottom: var(--menu-row-gap); }
   .wordmark { display: grid; line-height: 1.1; color: inherit; text-decoration: none; }
   .wm-name { font: 700 1.0625rem/1.1 var(--font-body); }
   .wm-at { font-family: var(--font-ui); color: var(--wm-at-color); }
   .wm-domain { font-size: var(--text-label); color: inherit; opacity: 0.8; }
-  .menubar > nav { flex: 1; }
+  .menubar > nav { flex: 1; align-self: var(--menu-nav-align); }
   .menu { display: flex; gap: var(--space-2xs); }
   /* chrome context: control edges on bars draw with the chrome ink */
-  .menubar, .statusbar, .chrome { --color-border: color-mix(in srgb, var(--color-chrome-text) 60%, transparent); }
-  :is(.menubar, .statusbar, .chrome, .code-bar) :focus-visible { outline-color: var(--chrome-focus); }
-  .menubar .btn-secondary { background: transparent; color: var(--color-chrome-text); }
-  .menu-link { display: inline-flex; align-items: center; min-height: var(--space-tap); padding-inline: var(--space-sm); font: 500 var(--text-body-sm)/1 var(--font-ui); color: inherit; text-decoration: none; border-radius: var(--radius-pill); }
+  .statusbar, .chrome { --color-border: color-mix(in srgb, var(--color-chrome-text) 60%, transparent); }
+  .menubar { --color-border: color-mix(in srgb, var(--menu-text) 60%, transparent); }
+  :is(.statusbar, .chrome, .code-bar) :focus-visible { outline-color: var(--chrome-focus); }
+  .menubar :focus-visible { outline-color: var(--menu-focus); }
+  .menubar .btn-secondary { background: transparent; color: var(--menu-text); }
+  .menu-link { display: inline-flex; align-items: center; min-height: var(--space-tap); padding-inline: var(--menu-link-pad); font: 500 var(--text-body-sm)/1 var(--font-ui); color: inherit; text-decoration: none; border-radius: var(--menu-link-radius); }
   .menu-link::before { content: var(--nav-off) / ""; color: var(--chrome-muted); }
-  .menu-link[aria-current="page"] { background: color-mix(in srgb, var(--color-chrome-text) 10%, transparent); color: inherit; }
+  .menu-link[aria-current="page"] { background: var(--menu-on-fill); color: var(--menu-on-text); }
   /* Hover pill only on real pointers: on touch the :hover sticks on the last-tapped link,
      showing two filled pills at once alongside the aria-current one. */
-  @media (hover: hover) { .menu-link:hover { background: color-mix(in srgb, var(--color-chrome-text) 10%, transparent); color: inherit; } }
+  @media (hover: hover) { .menu-link:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--menu-text) 10%, transparent); color: inherit; } }
   .menu-link[aria-current="page"]::before { content: var(--nav-on) / ""; color: var(--color-primary-on-chrome); }
   .menubar-tools { display: flex; gap: var(--space-xs); align-items: center; }
   @media (max-width: 760px) {
-    .menubar > nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--space-sm) * -1); }
+    .menubar > nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin-inline: var(--menu-nav-outset); }
+    .menu-link { padding-inline: var(--space-sm); }
     .menubar-tools { margin-left: auto; }
   }
   @media (max-width: 600px), (hover: none) and (pointer: coarse) { .palette-btn kbd { display: none; } }
@@ -680,12 +777,21 @@
   .chrome-glyphs::after { content: ""; order: -1; height: 1.6em; }
   .chrome-glyphs::before { content: var(--chrome-glyphs) / ""; font-family: var(--font-ui); white-space: nowrap; opacity: 0.75; }
   .chrome-pill { padding: 0 var(--space-xs); border: 1px solid currentColor; border-radius: var(--radius-pill); white-space: nowrap; }
+  /* cards: every window with a title, except the two dialogs. The card tokens make it a framed pane with a
+     title bar, or a folder whose tab stands on a frame drawn behind the content. :where() keeps each
+     rule as weak as .window and .chrome, so hover and the page's own rules still win. */
+  .window:where(:has(> .chrome):not(.palette, .consent)) { isolation: isolate; background: var(--card-fill); border-color: var(--card-edge, var(--window-border)); overflow: var(--card-overflow); }
+  .window:where(:has(> .chrome):not(.palette, .consent))::before { content: var(--card-frame); position: absolute; z-index: -1; inset: calc(var(--tab-height) - var(--border-width)) calc(var(--border-width) * -1) calc(var(--border-width) * -1); background: var(--window-fill); border: var(--border-width) solid var(--window-border); border-radius: var(--radius); border-top-left-radius: var(--frame-corner); transition: border-color var(--duration-fast); }
+  :where(.window:not(.palette, .consent)) > .chrome { height: var(--card-bar-height); padding: var(--card-bar-pad); background: var(--card-bar-fill); color: var(--card-bar-text); border-bottom-width: var(--card-bar-rule); }
+  :where(.window:not(.palette, .consent) > .chrome) > .chrome-title { flex: var(--tab-flex); align-self: var(--tab-align); align-content: center; margin-left: calc(var(--tab-edge) * -1); padding: var(--tab-pad); background: var(--tab-fill); border: solid var(--window-border); border-width: var(--tab-edge) var(--tab-edge) 0; border-radius: var(--tab-radius); }
+  :where(.window:not(.palette, .consent) > .chrome) > .chrome-title + * { margin-left: auto; }
+  :where(.window:not(.palette, .consent) > .chrome) > .chrome-glyphs { display: var(--card-glyphs); }
   .window-body { padding: var(--space-md) var(--space-lg); }
   @media (max-width: 600px) { .window-body { padding: var(--space-md); } }
 
   /* linked window hover: Teletype lights the edge */
   .work-card, .pager-link, .related-link { transition: transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast); }
-  .work-card:has(a:hover), .work-card:has(a:focus-visible), .pager-link:hover, .related-link:hover { border-color: var(--color-primary); transform: translate(var(--lift), var(--lift)); box-shadow: var(--shadow-raised); }
+  .work-card:has(a:hover), .work-card:has(a:focus-visible), .pager-link:hover, .related-link:hover { --window-border: var(--color-primary); transform: translate(var(--lift), var(--lift)); box-shadow: var(--shadow-raised); }
   @media (prefers-reduced-motion: reduce) { .work-card, .pager-link, .related-link { transition: none; transform: none !important; } }
 
   /* buttons */
@@ -701,16 +807,18 @@
   .linklike { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline dotted; min-height: 1.5em; }
 
   /* segmented control (Dark / Light mode toggle) */
-  .seg { display: inline-flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); overflow: hidden; }
+  .seg { display: inline-flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); overflow: var(--seg-overflow); }
   .seg-btn { min-height: 2.25rem; min-width: 2.75rem; padding: 0 var(--space-sm); border: 0; background: transparent; font: 600 var(--text-label)/1 var(--font-ui); }
+  .seg-btn:first-child { border-radius: var(--seg-start-radius); }
+  .seg-btn:last-child { border-radius: var(--seg-end-radius); }
+  .seg-btn:focus-visible { position: relative; z-index: 1; }
   .seg-btn + .seg-btn { border-left: var(--border-width) solid var(--color-border); }
   .seg-btn[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
-  .menubar .seg-btn[aria-pressed="true"] { background: var(--chrome-chip-on-bg); color: var(--chrome-chip-on-fg); }
+  .menubar .seg-btn[aria-pressed="true"] { background: var(--menu-chip-on-bg); color: var(--menu-chip-on-fg); }
 
   /* wraps on phones; each button draws its own edges so a second row stays boxed */
-  .seg-wrap { flex-wrap: wrap; max-width: 100%; margin-top: var(--space-md); padding: 0 1px 1px 0; border: 0; overflow: visible; }
-  .seg-wrap .seg-btn { flex: 1 1 auto; margin: 0 -1px -1px 0; border: var(--border-width) solid var(--color-border); }
-  .seg-wrap .seg-btn:focus-visible { position: relative; z-index: 1; }
+  .seg-wrap { flex-wrap: wrap; gap: var(--seg-wrap-gap); max-width: 100%; margin-top: var(--space-md); padding: 0 1px 1px 0; border: 0; overflow: visible; }
+  .seg-wrap .seg-btn { flex: 1 1 auto; margin: 0 -1px -1px 0; border: var(--border-width) solid var(--color-border); border-radius: var(--seg-wrap-radius); }
 
   /* chips (lens filter) */
   .chip { min-height: var(--space-tap); padding: 0 var(--space-md); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); background: transparent; font: 500 var(--text-label)/1 var(--font-ui); }
@@ -855,7 +963,7 @@
   .decisions { display: grid; gap: var(--space-md); }
   .decision h3 { font-size: 1.0625rem; margin-bottom: var(--space-2xs); }
   .decision p { color: var(--color-text-secondary); }
-  .disclosure { font-size: var(--text-body-sm); color: var(--color-text-secondary); padding: var(--space-md); border: var(--rule); }
+  .disclosure { font-size: var(--text-body-sm); color: var(--color-text-secondary); padding: var(--space-md); border: var(--rule); border-radius: var(--note-radius); }
   /* Related work: cards for the study's `related:` slugs, above the prev/next pager */
   .related-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-md); }
   .related-link { display: grid; gap: var(--space-2xs); height: 100%; padding: var(--space-md); color: var(--color-text); text-decoration: none; }
@@ -873,6 +981,9 @@
 
   /* evidence tier: details */
   details.deep > summary { list-style: none; cursor: pointer; min-height: var(--space-tap); }
+  /* the tab is as tall as the row you tap; closed, a card has no tab, only its frame */
+  details.deep { --tab-height: var(--space-tap); }
+  details.deep:not([open]) { --tab-height: 0px; --tab-edge: 0px; --tab-fill: none; --frame-corner: var(--radius); }
   details.deep > summary::-webkit-details-marker { display: none; }
   .deep-toggle::before { content: var(--disclose-open); }
   details[open] > summary .deep-toggle::before { content: var(--disclose-close); }
@@ -883,7 +994,7 @@
   /* forms */
   .field { display: grid; gap: var(--space-2xs); }
   .field label { font: 600 var(--text-label)/1.3 var(--font-ui); }
-  .field input { min-height: var(--space-tap); padding: 0 var(--space-md); font-size: 1rem; background: var(--color-surface-sunken); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); }
+  .field input { min-height: var(--space-tap); padding: 0 var(--space-md); font-size: 1rem; background: var(--color-surface-sunken); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-control); }
   .field input[aria-invalid="true"] { border-color: var(--color-error); }
   .help { font-size: var(--text-label); color: var(--color-text-secondary); }
   .help.error, .error-text { color: var(--color-error); }
@@ -924,7 +1035,7 @@
   .palette[open] { display: flex; flex-direction: column; }
   .palette .when-touch { display: none; }
   /* real close control in the title bar, styled like a window's [x] */
-  .window-close { margin: calc(var(--space-2xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-2xs) * -1) auto; min-width: var(--space-tap); min-height: var(--space-tap); padding: 0 var(--space-xs); border: 0; background: transparent; color: inherit; font: 500 var(--text-label)/1 var(--font-ui); cursor: pointer; border-radius: var(--radius-sm); }
+  .window-close { margin: calc(var(--space-2xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-2xs) * -1) auto; min-width: var(--space-tap); min-height: var(--space-tap); padding: 0 var(--space-xs); border: 0; background: transparent; color: inherit; font: 500 var(--text-label)/1 var(--font-ui); cursor: pointer; border-radius: var(--close-radius); }
   .window-close:hover { background: color-mix(in srgb, var(--color-chrome-text) 12%, transparent); color: var(--color-secondary-on-chrome); }
   .palette::backdrop { background: color-mix(in srgb, var(--color-bg) 75%, transparent); backdrop-filter: blur(2px); }
   .palette-body { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-bottom: var(--rule); }
@@ -932,7 +1043,7 @@
   .palette input { flex: 1; min-width: 0; min-height: var(--space-tap); border: 0; background: transparent; font: 400 1rem/1 var(--font-ui); outline: none; }
   /* never scroll sideways: rows are a grid whose label wraps and whose hint truncates */
   .palette-list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-2xs); outline: none; }
-  .palette-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label hint"; gap: var(--space-2xs) var(--space-md); padding: var(--space-xs) var(--space-md); min-height: var(--space-tap); align-items: center; border-radius: var(--radius-pill); cursor: pointer; font-size: var(--text-body-sm); overflow-wrap: anywhere; transition: background-color var(--duration-fast) var(--ease-standard); }
+  .palette-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label hint"; gap: var(--space-2xs) var(--space-md); padding: var(--space-xs) var(--space-md); min-height: var(--space-tap); align-items: center; border-radius: var(--radius-control); cursor: pointer; font-size: var(--text-body-sm); overflow-wrap: anywhere; transition: background-color var(--duration-fast) var(--ease-standard); }
   .palette-list li * { cursor: inherit; }
   .cmd-label { grid-area: label; }
   .cmd-hint { grid-area: hint; max-width: 16rem; font: 400 var(--text-label)/1.3 var(--font-ui); color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-self: end; }
@@ -1037,7 +1148,8 @@
   .kit-grid { display: grid; gap: var(--space-lg); align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); margin-top: var(--space-md); }
   .kit-grid-wide { grid-template-columns: 1fr; }
   .kit-card { display: flex; flex-direction: column; min-width: 0; }
-  .kit-stage { border-bottom: var(--border-width) solid var(--color-border); }
+  .kit-stage { border-bottom: var(--border-width) solid var(--color-border); border-radius: var(--card-stage-radius); overflow: clip; }
+  .kit-stage:last-child { border-bottom-left-radius: var(--card-stage-end); border-bottom-right-radius: var(--card-stage-end); }
   .kit-frame { display: block; width: 100%; border: 0; background: transparent; }
   .kit-contract { padding: var(--space-sm) var(--space-md); }
   .kit-contract > summary { min-height: var(--space-tap); display: flex; align-items: center; cursor: pointer; font: 600 var(--text-label)/1 var(--font-ui); }

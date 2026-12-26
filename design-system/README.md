@@ -1,7 +1,7 @@
 # JS7
 
 The design system behind **jessysiete.com**, a product management portfolio. Its look was drawn from the `inspo-ui` board, which is full of purples, pinks, lilacs and Y2K-futurist objects, and from the terminal UIs the site is built around. The site behaves like a **workstation**:
-- every block is a window with a title bar
+- every block is a window with a title
 - navigation is a command palette
 - the footer is a status line
 - the work index is `top` output
@@ -11,15 +11,16 @@ A **style** is a whole look; a **mode** is dark or light. The live style, Telety
 | Style | What it is | Light mode | Dark mode |
 |---|---|---|---|
 | **`teletype`** (live) | A terminal, named for the machines that turned plain text into printed pages. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
-| **`geometric`** (in progress) | A flat gallery of square panels, exposed rules and primary-color signals. | **Sand**: charcoal type, navy title bars, brick red, green rules and links. | **Near-black**: cream type, signal red, cobalt title bars, construction yellow. |
+| **`geometric`** (in progress) | A flat gallery of folder cards, round controls, exposed rules and primary-color signals. | **Sand**: charcoal type, navy bars, brick red, green rules and links. | **Near-black**: cream type, signal red, cobalt bars, construction yellow. |
 
 A style sets **material, shape, type and motion** as well as colour:
 
 | | Teletype | Geometric |
 |---|---|---|
 | Surfaces | Opaque windows, 1px hairlines | Flat panels, 1px exposed rules |
-| Shape | 3px corners, square keys | Square corners throughout |
-| Title bars | Mono path, `[_] [▢] [x]` | Solid blue, mono path, `■ ● ▲` |
+| Shape | 3px corners, square keys | Round buttons, 10px card corners |
+| Card titles | A solid bar: mono path, `[_] [▢] [x]` | An outlined folder tab: mono path |
+| Menu bar | A solid bar, a dot on the current page | The page's color over a thick blue rule, a filled tab on the current page |
 | Type | IBM Plex Mono / Sans, VT323 readouts | Manrope, DM Mono labels |
 | Accent | Phosphor green + Hot Wire pink | Red + blue; selection is yellow in dark mode, green in light mode |
 | Motion | A blinking pink caret | Linked panels shift on hover |
@@ -52,8 +53,8 @@ Plain, technical, first-person, short sentences. Say what a control does and con
   - Faces: `--font-display` (Plex Mono), `--font-body` (Plex Sans), `--font-ui` (Plex Mono), `--font-mono` (Plex Mono, code only), `--font-readout` (VT323).
   - Fluid scale: `--text-display`, `h1`–`h3`, `body-lg`, `body`, `body-sm`, `label` (13px floor), `readout`.
 - **Space.** 4px base (`--space-3xs` → `--space-3xl`) plus layout tokens: `--space-section` (fluid band gap), `--space-gutter` (≥16px), `--space-measure` (68ch), `--space-page` (1240px), `--space-tap` (44px).
-- **Shape.** `--radius`, `--radius-sm`, `--radius-pill`, `--border-width`, `--border-strong`, `--shadow`, `--shadow-raised`.
-  - Teletype: 3px corners, outline-only shadow. Geometric: square, no shadow.
+- **Shape.** `--radius`, `--radius-sm`, `--radius-control`, `--radius-pill`, `--border-width`, `--border-strong`, `--shadow`, `--shadow-raised`.
+  - Teletype: 3px corners, outline-only shadow. Geometric: 10px corners, round controls, no shadow.
 - **Behavior tokens.** These are style switches that would otherwise need `[data-style]` selectors in components:
   - Display type: `--display-transform`, `--display-weight`, `--display-stretch`, `--display-tracking`, `--display-leading`, `--display-scale`.
   - Labels and links: `--label-transform`, `--label-tracking`, `--link-underline`, `--link-thickness`.
@@ -62,6 +63,8 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 - **Component tokens** (in `src/site.css`'s token layer): fills, gradients and strings that are too component-specific for `tokens.json`:
   - Surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`.
   - Title bars: `--chrome-title-fill`.
+  - Cards: `--card-*`, `--tab-*`. A card is any window with a title, except the two dialogs. These tokens draw it with a title bar or as a folder.
+  - Menu bar: `--menu-*`.
   - Controls on a bar: `--chrome-chip-on-*`, `--chrome-link*`, `--chrome-muted`, `--chrome-focus`. A bar can be darker than the page in light mode, so page colors may not show on it.
   - Buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`.
   - Numerals: `--readout-fill`, `--display-fill`.

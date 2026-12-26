@@ -3,7 +3,7 @@
 The design system behind **jessysiete.com**, a product management portfolio. This is the design system kit: the component cards, tokens and stylesheet behind the live kit page. The cards are made by hand. The tokens, the stylesheet and the design docs are copies that the build writes from `design-system/` and `src/site.css`.
 
 Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futurism) and from terminal UIs. The site behaves like a **workstation**:
-- every block is a window with a title bar
+- every block is a window with a title
 - navigation is a command palette
 - the footer is a status line
 - the index of work is `top` output
@@ -14,16 +14,16 @@ A **style** is a whole look, and a **mode** is dark or light. In this kit, a **t
 |---|---|---|
 | `teletype-dark` | Teletype (live) | Phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
 | `teletype-light` | Teletype | Pink LCD plastic `#f3e1ea` (after the Casio 3000): plum ink, deep phosphor `#0b6b3a`, magenta `#b0127a`. |
-| `geometric-dark` | Geometric (in progress) | Cream `#f1ead9` on near-black `#11100e`, signal red `#c72b24`, cobalt title bars `#264b98`, construction yellow `#f1b928`. |
-| `geometric-light` | Geometric (in progress) | Charcoal `#303030` on sand `#ebdfcc`, brick red `#a1281a`, navy title bars `#17357a`, green rules, links and selection `#4e6851`. |
+| `geometric-dark` | Geometric (in progress) | Cream `#f1ead9` on near-black `#11100e`, signal red `#c72b24`, cobalt bars `#264b98`, construction yellow `#f1b928`. |
+| `geometric-light` | Geometric (in progress) | Charcoal `#303030` on sand `#ebdfcc`, brick red `#a1281a`, navy bars `#17357a`, green rules, links and selection `#4e6851`. |
 
 A style sets material, shape, type and motion as well as colour:
 
 | | Teletype | Geometric |
 |---|---|---|
 | Surfaces | Opaque windows, 1px hairline, no blur | Flat panels, 1px exposed rule, no shadow |
-| Shape | 3px corners, square keys | Square corners throughout |
-| Title bars | Solid chrome, mono path, `[_] [▢] [x]` | Solid blue, mono path, `■ ● ▲` |
+| Shape | 3px corners, square keys | Round buttons, 10px card corners |
+| Card titles | A solid bar: mono path, `[_] [▢] [x]` | An outlined folder tab: mono path |
 | Type | IBM Plex Mono display and UI, Plex Sans prose, VT323 readouts | Manrope display, prose and readouts, DM Mono UI |
 | Selection | Hot Wire pink bar | Yellow bar in dark mode, green in light mode |
 | Motion | Pink block caret | Linked panels shift on hover |

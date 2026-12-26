@@ -12,10 +12,11 @@
   .line { margin: 16px 0 0; font: 400 14px/1.45 var(--font-ui); color: var(--color-text-secondary); }
   .line b { color: var(--color-secondary-text); font-weight: 600; }
   /* right: two windows. each style draws them its own way */
-  .win { position: absolute; border: var(--border-width) solid var(--window-border); border-radius: var(--radius); background: var(--window-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--shadow); overflow: hidden; }
-  .bar { display: flex; align-items: center; gap: 8px; padding: var(--chrome-pad); background: var(--chrome-bar-fill); border-bottom: var(--border-width) solid var(--chrome-rule, var(--color-border)); font: 500 12px/1.2 var(--font-ui); color: var(--color-chrome-text); }
-  .bar .t { padding: var(--chrome-title-pad); background: var(--chrome-title-fill); box-shadow: inset 0 0 0 1px var(--chrome-title-border); border-radius: var(--radius-pill); }
-  .bar .g { margin-left: auto; }
+  .win { position: absolute; isolation: isolate; border: var(--border-width) solid var(--card-edge, var(--window-border)); border-radius: var(--radius); background: var(--card-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--shadow); overflow: var(--card-overflow); }
+  .win::before { content: var(--card-frame); position: absolute; z-index: -1; inset: calc(var(--tab-height) - var(--border-width)) calc(var(--border-width) * -1) calc(var(--border-width) * -1); background: var(--window-fill); border: var(--border-width) solid var(--window-border); border-radius: 0 var(--radius) var(--radius) var(--radius); }
+  .bar { display: flex; align-items: center; gap: 8px; height: var(--card-bar-height); padding: var(--card-bar-pad); background: var(--card-bar-fill); border-bottom: var(--card-bar-rule) solid var(--chrome-rule, var(--color-border)); font: 500 12px/1.2 var(--font-ui); color: var(--card-bar-text); }
+  .bar .t { align-self: var(--tab-align); align-content: center; margin-left: calc(var(--tab-edge) * -1); padding: var(--tab-pad); background: var(--tab-fill); border: solid var(--window-border); border-width: var(--tab-edge) var(--tab-edge) 0; border-radius: var(--tab-radius); }
+  .bar .g { display: var(--card-glyphs); margin-left: auto; }
   .bar .g::before { content: var(--chrome-glyphs); white-space: nowrap; }
   .term { left: 500px; top: 28px; width: 250px; height: 232px; }
   .term .body { padding: 18px; font: 400 15px/1.5 var(--font-mono); color: var(--color-text); }
@@ -37,6 +38,7 @@
     html, body { height: auto; overflow: visible; }
     .cover { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; width: auto; height: auto; padding: 20px 16px; }
     .text, .win { position: static; width: auto; height: auto; }
+    .win { position: relative; inset: auto; } /* the frame is drawn against it */
     .text { order: -1; grid-column: 1 / -1; max-width: none; }
     .term { grid-column: 1 / -1; }
   }
@@ -48,7 +50,7 @@
 <body><div class="cover">
   <!-- composition: three windows right of x=500, gutters 20px, insets 28px; the name bottom-left.
        Teletype: opaque panes, mono, a pink caret, VT323 phosphor numerals, striped meter.
-       Geometric: flat panels, solid blue bars, heavy Manrope numerals, solid red meter. -->
+       Geometric: folder cards with outlined tabs, round chips, heavy Manrope numerals, solid red meter. -->
   <div class="win term" aria-hidden="true"><div class="bar"><span class="t">~/work — top</span><span class="g"></span></div>
     <div class="body"><span class="ps1">jessica@js7:~$</span> top<span class="caret"></span><span class="big">+47%</span></div></div>
   <div class="win kpi" aria-hidden="true"><div class="bar"><span class="t">layers</span></div><div class="body"><span class="lbl">Systems · 3/4</span><div class="meter"><i></i></div></div></div>

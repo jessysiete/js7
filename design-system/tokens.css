@@ -51,7 +51,8 @@
   --font-readout: VT323, "IBM Plex Mono", monospace;
   --radius: 3px; /* Window corners. Small, CRT-bezel soft. */
   --radius-sm: 2px; /* Wells, code, buttons and tags: barely softened. */
-  --radius-pill: 2px; /* Buttons, chips, inputs. Square-ish in Teletype. */
+  --radius-pill: 2px; /* Buttons, chips, tags, meters. Square-ish in Teletype. */
+  --radius-control: 2px; /* Inputs and command rows, the same as buttons. */
   --border-width: 1px;
   --border-strong: 2px;
   --shadow: 0 0 0 1px var(--color-border); /* A hairline outline. Teletype surfaces do not float. */
@@ -79,7 +80,7 @@
   --color-bg: light-dark(#ebdfcc, #11100e); /* Page ground: near-black gallery in dark mode, sand in light mode. */
   --color-surface: light-dark(#ebdfcc, #191816); /* Panels. In light mode they match the ground, and their edges do the work. */
   --color-surface-sunken: light-dark(#dcd1bf, #090806); /* Recessed wells, code and metadata bands. */
-  --color-chrome: light-dark(#17357a, #264b98); /* Title bars, menu bar, status bar: cobalt in dark mode, navy in light mode. */
+  --color-chrome: light-dark(#17357a, #264b98); /* Solid bars, the menu bar's rule and its current tab: cobalt in dark mode, navy in light mode. */
   --color-chrome-hi: light-dark(#2d3e90, #3159ad); /* Chrome highlight stop. */
   --color-chrome-lo: light-dark(#102657, #17366f); /* Chrome shadow stop. */
   --color-chrome-text: light-dark(#ebdfcc, #f1ead9); /* Text on chrome. */
@@ -120,9 +121,10 @@
   --font-ui: "DM Mono", ui-monospace, monospace;
   --font-readout: Manrope, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
-  --radius: 0px; /* Square panels. */
-  --radius-sm: 0px;
-  --radius-pill: 0px;
+  --radius: 10px; /* Cards, panels and the tabs on them. */
+  --radius-sm: 6px; /* Wells, code and toasts. */
+  --radius-pill: 999px; /* Buttons, chips, tags, badges and meters: fully round. */
+  --radius-control: 8px; /* Inputs and command rows. Softer than a pill, so long text has room. */
   --border-width: 1px;
   --border-strong: 2px;
   --shadow: none; /* Flat graphic surfaces. */

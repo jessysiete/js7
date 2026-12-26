@@ -29,7 +29,7 @@ A style the site serves also needs a `[data-style="…"]` block of component tok
 --color-{success|warning|error|info}
 --color-section-{home|work|system|about|builds}
 --font-{display|body|ui|mono|readout}
---radius  --radius-sm  --radius-pill  --border-width  --border-strong  --shadow  --shadow-raised
+--radius  --radius-sm  --radius-control  --radius-pill  --border-width  --border-strong  --shadow  --shadow-raised
 --space-{3xs…3xl|section|gutter|measure|page|tap}
 --text-{display|h1|h2|h3|body-lg|body|body-sm|label|readout}
 --ease-{standard|emphasized}  --duration-{micro|fast|standard|complex|blink|type}
@@ -67,6 +67,7 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 
 - **tokens**: generated tokens plus component tokens, with one value per style. They cover:
   - surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`, `--chrome-title-fill`
+  - shapes: `--card-*`, `--tab-*`, `--menu-*`, `--seg-*`
   - buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`
   - lettering: `--display-*`, `--readout-*`
   - fills: `--meter-fill`, `--tag-fill`, `--b88-*`
