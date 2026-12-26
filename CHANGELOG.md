@@ -3,6 +3,43 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
+## 3.8.0 · 2026-12-27 · feature
+
+**Visitors can choose between two styles, Teletype and Geometric, on every page; Geometric is live in dark and light mode with its own shapes and menu colors; the Dark/Light control shows its whole focus outline.**
+
+### Navigation
+
+- **Visitors choose a style and a mode.** One Style button in the menu bar (`lookControl()` in `build.mjs`) replaces the Dark/Light control. It opens a panel with a sample of each style and the Dark/Light control; Escape closes the panel and returns focus to the button. The button shows the current pair, such as "Teletype · Dark", and says "Style" at 1000px and below. The ⌘K palette has a command per style, and the style name in the status bar switches it. New visitors get Teletype in dark mode. **Weighed:** keeping both switches in the menu bar, which saves a click but adds a third row on phones. (JS7-1164)
+- **The style is saved apart from the mode.** `setStyle()` in `src/site.js` stores it as `js7-style`; the mode stays in `js7-theme`. The script in the page head restores both before first paint and clears a saved style that no longer exists. A prerendered page, or one restored by the Back button, reads the saved choices again, because it can be older than the visitor's last change. (JS7-1164)
+- **The menu bar takes two rows on the narrowest phones, not three.** At 320px, the Dark/Light control had pushed the menu bar's buttons onto a row of their own, and "System" was cut off. All four menu items now fit from 320px up. (JS7-1164)
+- **The Dark/Light control shows its whole focus outline.** `.seg` had set `overflow: hidden` since 3.1.0, which clipped the outline of the focused button, and the button in use could hide the side that was left. The end buttons now round their own corners, so nothing needs clipping, and a focused button sits above its neighbor. **Why:** keyboard users couldn't see which button they were on. (JS7-1236)
+
+### Design system
+
+- **Geometric is live, in dark and light mode.** Its light mode takes its palette from the original portfolio: sand, charcoal, navy, brick red and green. What sits on a solid bar has its own tokens, such as `secondary-on-chrome` and `--chrome-focus`, because a bar can be darker than the page. `/system/`, the kit and `llms.txt` no longer call Geometric a work in progress. **Weighed:** the first draft's light palette, which used cobalt for both the bars and the accent, so a pressed button disappeared into the menu bar. (JS7-1159, JS7-1164)
+- **Geometric has its own shapes.** Buttons, filters, tags, badges and meters are fully round. Cards are cut like folders, with the title in an outlined tab, and the menu bar is the color of the page, with a filled tab on the current section. The shapes come from tokens (`--card-*`, `--tab-*`, `--menu-*`, and a new `radius-control` for inputs and command rows), so the HTML is the same in both styles. **Why:** the two styles had differed in color and type but shared one set of shapes. (JS7-1229)
+- **Every menu section has a color in Geometric.** Work is blue, Skills purple, About red and System green; Home, and any page outside the menu, is magenta. Each item has a dot in its color, and the current tab and the 4px line under the menu take it. At 760px and below, the tabs fill the screen's width. The color token `section-builds` is now `section-skills` in both styles, so anything that reads the old name needs updating. (JS7-1237)
+- **Geometric's background is a dot grid.** Faint dots 24px apart (`--page-backdrop`) replace its 48px grid of lines; Teletype keeps its lines. **Why:** the two styles now differ in pattern as well as color. **Weighed:** larger dots 48px apart, which are easier to mistake for stray periods. (JS7-1230)
+- **Page titles have more room in Geometric.** `--heading-leading` and `--heading-room` keep the lines of a long title from colliding with each other or with the text below. (JS7-1164)
+- **Both styles' fonts are in one Google Fonts address, on every page.** In 3.7.0, Manrope and DM Mono were requested only where Geometric was previewed. The browser downloads only the font files a page uses. (JS7-1164)
+
+### Content
+
+- **`/privacy/` says the style is saved in the browser too**, next to the mode and the cookie choice. Its date is now 2026-12-26. (JS7-1164)
+
+### Tests
+
+All in `tools/check.mjs` unless named.
+
+- **Style choice.** `npm test` fails if a page doesn't start in Teletype and dark mode, if the panel or ⌘K misses a style, if a saved style isn't restored before first paint, or if a page or `llms.txt` calls a live style unfinished. The changelog is exempt, because it's history. (JS7-1164)
+- **Menu colors.** Fails if a menu item has no section color, or if two sections in a style share one. `tools/contrast.mjs --check` also covers text on the current tab, at 4.5:1. (JS7-1237)
+- **Shapes.** Fails if a component rule names a style, if Geometric lacks a shape token that Teletype has, or if the two styles' buttons have the same corners. (JS7-1229)
+- **Focus and bars.** Fails if the Dark/Light control clips its overflow, if a focused button can be covered by its neighbor, or if something on a bar goes back to a page color. (JS7-1159, JS7-1236)
+
+### Tooling
+
+- **The tokens are exported for Figma.** `npm run build` now runs `tools/export-figma.mjs`, which writes `design-system/figma/`: one file per style and mode, 90 variables in each, in the format Figma's variable import reads. `npm run figma` also lists the 17 tokens it leaves out, with the reason for each. New `tools/figma-test.mjs` (in `npm test`) checks that the files share one set of names and that every color matches `design-system/tokens.json`. The folder isn't part of the deployed site. `design-system/Handoff.md` has the import steps, which replace its advice to use a plugin. **Why:** mockups can use the site's own colors, spacing and type. (JS7-1235)
+
 ## 3.7.0 · 2026-12-23 · feature
 
 **Geometric, a second style in progress, is previewed on `/system/` and in the kit; Nightshift is now called Teletype; the ⌘K palette stays in view and lists every page; title-bar glyphs are visible.**

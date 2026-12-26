@@ -15,6 +15,18 @@
 
 export const CHANGELOG = [
   {
+    version: "3.8.0",
+    date: "2026-12-27",
+    type: "feature",
+    tag: "Site",
+    title: "Choose how the site looks: Teletype or Geometric",
+    summary: [
+      "You can now choose how this site looks. A new button in the menu bar lets you pick between Teletype, the terminal look the site already had, and Geometric, which was only a preview until now. Look for your current style and mode, such as “Teletype · Dark”, or just “Style” on smaller screens. Each style comes in dark and light mode, and the site remembers your choice. New visitors start in Teletype, in dark mode.",
+      "Geometric has its own shapes as well as its own colors: round buttons, cards cut like folders, a background of faint dots, and a menu that gives every section its own color. Its light mode is new, and brings back the sand, navy, brick red and green of the original portfolio.",
+      "Dark and Light now sit behind the same button as the styles. On the narrowest phones, the menu bar is shorter and all four menu items fit. And if you get around with a keyboard, you can see the whole outline around Dark or Light when you reach it, where part of it used to be cut off.",
+    ],
+  },
+  {
     version: "3.7.0",
     date: "2026-12-23",
     type: "feature",
