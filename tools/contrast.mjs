@@ -74,7 +74,7 @@ const PAIRS = [
 const ON_GLASS = [["text", 4.5], ["text-secondary", 4.5], ["link", 4.5], ["primary-text", 4.5], ["primary-on-chrome", 4.5], ["chrome-text", 4.5], ["border", 3]];
 // Text that can sit on the bare page over a backdrop bloom.
 const ON_MESH = [["text", 4.5], ["text-secondary", 4.5], ["link", 4.5], ["readout-hi", 3], ["readout-lo", 3]];
-const SECTIONS = ["section-home", "section-work", "section-system", "section-about", "section-builds"];
+const SECTIONS = ["section-home", "section-work", "section-system", "section-about", "section-skills"];
 
 const verdict = (r, floor) => (r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA-large / UI" : "FAIL") + (r < floor ? " ✗" : "");
 const short = (h) => h.slice(0, 7);
@@ -100,6 +100,8 @@ for (const style of STYLES) {
     for (const k of new Set([...PAIRS.flatMap(([fg, bg]) => [fg, bg]), ...SECTIONS])) if (!c[k]) problems.push(`${style} · ${mode}: no value for ${k}, so its pairs can't be checked`);
     for (const [fg, bg, floor, note, checkOnly] of PAIRS) if (c[fg] && c[bg] && !(PUBLISHED && checkOnly)) row(`\`${fg}\` on \`${bg}\` (${note})`, c[fg], c[bg], floor);
     for (const s of SECTIONS) if (c[s]) row(`\`${s}\` on \`bg\` (indicator)`, c[s], c.bg, 3);
+    // `sectionTabs`: the style fills the menu's current tab with the section's color, so text sits on it.
+    if (m.sectionTabs) for (const s of SECTIONS) if (c[s]) row(`\`chrome-text\` on \`${s}\` (current menu tab)`, c["chrome-text"], c[s], 4.5);
     const stops = ["bg", "mesh-1", "mesh-2", "mesh-3"].filter((k, i, a) => c[k] && a.findIndex((j) => c[j] === c[k]) === i);
     for (const s of stops.filter((k) => k !== "bg")) for (const [fg, floor] of ON_MESH) row(`\`${fg}\` on \`${s}\` bloom (bare page)`, c[fg], c[s], floor);
     const alpha = m.glass?.[mode];

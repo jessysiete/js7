@@ -27,7 +27,7 @@ A style the site serves also needs a `[data-style="…"]` block of component tok
 --color-{primary|primary-hover|primary-text|primary-on-chrome|secondary|secondary-text|secondary-on-chrome|text-on-secondary}
 --color-{link|link-hover|focus-ring|glow|scanline|readout-hi|readout-lo|mesh-1|mesh-2|mesh-3}
 --color-{success|warning|error|info}
---color-section-{home|work|system|about|builds}
+--color-section-{home|work|skills|about|system}
 --font-{display|body|ui|mono|readout}
 --radius  --radius-sm  --radius-control  --radius-pill  --border-width  --border-strong  --shadow  --shadow-raised
 --space-{3xs…3xl|section|gutter|measure|page|tap}
@@ -38,7 +38,7 @@ A style the site serves also needs a `[data-style="…"]` block of component tok
 --{glass-filter|glass-alpha|chrome-glyphs|readout-scale|readout-weight}
 ```
 
-Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `section-widgets`/`section-projects` → `section-builds`, `section-changelog` removed; added `chrome`, `chrome-text`, `glow`, `scanline`, the behavior tokens, and the layout space tokens.
+Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `section-widgets`/`section-projects` → `section-builds`, now `section-skills`; `section-changelog` removed; added `chrome`, `chrome-text`, `glow`, `scanline`, the behavior tokens, and the layout space tokens.
 
 ## Style and mode mechanics
 

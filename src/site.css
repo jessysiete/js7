@@ -87,11 +87,24 @@
     /* menu bar */
     --menu-fill: var(--bar-fill);
     --menu-text: var(--color-chrome-text);
-    --menu-rule: var(--border-width) solid var(--window-border);
+    /* menu bar. `initial` on the rule, tab or dot color means unset, so it takes the section's color */
+    --menu-rule-width: var(--border-width);
+    --menu-rule-color: var(--window-border);
     --menu-pad: var(--space-xs) var(--space-gutter);
     --menu-row-gap: 0px;
     --menu-nav-align: center;
     --menu-nav-outset: calc(var(--space-sm) * -1);
+    --menu-dot-size: auto; /* Teletype's dot is a character: --nav-off, --nav-on */
+    --menu-dot-gap: 0px;
+    --menu-dot-color: transparent;
+    --menu-dot-on: transparent;
+    --menu-phone-dot: auto;
+    --menu-phone-dot-gap: 0px;
+    --menu-phone-gap: var(--space-2xs);
+    --menu-phone-flex: 0 1 auto;
+    --menu-phone-pad: var(--space-sm);
+    --menu-phone-focus: 2px;
+    --menu-phone-focus-on: var(--menu-focus);
     --menu-link-pad: var(--space-sm);
     --menu-link-radius: var(--radius-pill);
     --menu-on-fill: color-mix(in srgb, var(--color-chrome-text) 10%, transparent);
@@ -181,7 +194,7 @@
     --b88-border: 1px solid var(--color-border);
     --b88-radius: 0;
     --b88-font: 500 11px/13px var(--font-ui);
-    --nav-off: ""; /* the tab marks the current page */
+    --nav-off: ""; /* drawn as a shape instead: --menu-dot-* */
     --nav-on: "";
     --crumb-sep: "/ ";
     --disclose-open: "+ expand";
@@ -189,14 +202,26 @@
     /* menu bar: the page's color, a thick rule, and a filled tab on the current page */
     --menu-fill: var(--color-bg);
     --menu-text: var(--color-text);
-    --menu-rule: 4px solid var(--color-chrome);
+    --menu-rule-width: 4px;
+    --menu-rule-color: initial;
     --menu-pad: var(--space-xs) var(--space-gutter) 0;
     --menu-row-gap: var(--space-xs);
     --menu-nav-align: flex-end;
-    --menu-nav-outset: 0px;
-    --menu-link-pad: var(--space-md);
+    --menu-nav-outset: calc(var(--space-gutter) * -1); /* phones: the tabs fill the screen, edge to edge */
+    --menu-dot-size: 0.625rem;
+    --menu-dot-gap: clamp(0.3125rem, 2vw - 0.65rem, var(--space-xs));
+    --menu-dot-color: initial;
+    --menu-dot-on: var(--menu-on-text);
+    --menu-phone-dot: 0.5rem;
+    --menu-phone-dot-gap: 0.3125rem;
+    --menu-phone-gap: 0px;
+    --menu-phone-flex: 1 1 auto;
+    --menu-phone-pad: 0.375rem;
+    --menu-phone-focus: -5px; /* inside the tab, because the screen's edge would cut it off */
+    --menu-phone-focus-on: var(--menu-on-text);
+    --menu-link-pad: clamp(0.3125rem, 4vw - 1.6rem, var(--space-md)); /* tighter on tablets, so all four tabs fit */
     --menu-link-radius: var(--radius) var(--radius) 0 0;
-    --menu-on-fill: var(--color-chrome);
+    --menu-on-fill: initial;
     --menu-on-text: var(--color-chrome-text);
     --menu-chip-on-bg: var(--chip-on-bg);
     --menu-chip-on-fg: var(--chip-on-fg);
@@ -332,7 +357,13 @@
   .note { font-size: var(--text-body-sm); margin-top: var(--space-md); }
 
   /* menubar */
-  .menubar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); padding: var(--menu-pad); background: var(--menu-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--menu-text); border-bottom: var(--menu-rule); }
+  .menubar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); padding: var(--menu-pad); background: var(--menu-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--menu-text); border-bottom: var(--menu-rule-width) solid var(--menu-rule-color, var(--section)); }
+  /* Each section has a color. The bar takes the current one's, and Home's when none is current. */
+  .menubar { --section: var(--color-section-home); }
+  .menubar:has([data-section="work"][aria-current]), .menu-link[data-section="work"] { --section: var(--color-section-work); }
+  .menubar:has([data-section="skills"][aria-current]), .menu-link[data-section="skills"] { --section: var(--color-section-skills); }
+  .menubar:has([data-section="about"][aria-current]), .menu-link[data-section="about"] { --section: var(--color-section-about); }
+  .menubar:has([data-section="system"][aria-current]), .menu-link[data-section="system"] { --section: var(--color-section-system); }
   .wordmark, .menubar-tools { margin-bottom: var(--menu-row-gap); }
   .wordmark { display: grid; line-height: 1.1; color: inherit; text-decoration: none; }
   .wm-name { font: 700 1.0625rem/1.1 var(--font-body); }
@@ -347,16 +378,21 @@
   .menubar :focus-visible { outline-color: var(--menu-focus); }
   .menubar .btn-secondary { background: transparent; color: var(--menu-text); }
   .menu-link { display: inline-flex; align-items: center; min-height: var(--space-tap); padding-inline: var(--menu-link-pad); font: 500 var(--text-body-sm)/1 var(--font-ui); color: inherit; text-decoration: none; border-radius: var(--menu-link-radius); }
-  .menu-link::before { content: var(--nav-off) / ""; color: var(--chrome-muted); }
-  .menu-link[aria-current="page"] { background: var(--menu-on-fill); color: var(--menu-on-text); }
+  .menu-link::before { content: var(--nav-off) / ""; flex: none; width: var(--menu-dot-size); height: var(--menu-dot-size); margin-right: var(--menu-dot-gap); border-radius: 50%; background: var(--menu-dot-color, var(--section)); color: var(--chrome-muted); }
+  .menu-link[aria-current="page"] { background: var(--menu-on-fill, var(--section)); color: var(--menu-on-text); }
   /* Hover pill only on real pointers: on touch the :hover sticks on the last-tapped link,
      showing two filled pills at once alongside the aria-current one. */
   @media (hover: hover) { .menu-link:hover:not([aria-current="page"]) { background: color-mix(in srgb, var(--menu-text) 10%, transparent); color: inherit; } }
-  .menu-link[aria-current="page"]::before { content: var(--nav-on) / ""; color: var(--color-primary-on-chrome); }
+  .menu-link[aria-current="page"]::before { content: var(--nav-on) / ""; background: var(--menu-dot-on); color: var(--color-primary-on-chrome); }
   .menubar-tools { display: flex; gap: var(--space-xs); align-items: center; }
   @media (max-width: 760px) {
     .menubar > nav { order: 3; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; margin-inline: var(--menu-nav-outset); }
-    .menu-link { padding-inline: var(--space-sm); }
+    .menu { gap: var(--menu-phone-gap); }
+    .menu > li { flex: var(--menu-phone-flex); }
+    .menu-link { min-width: 100%; justify-content: center; padding-inline: var(--menu-phone-pad); }
+    .menu-link::before { width: var(--menu-phone-dot); height: var(--menu-phone-dot); margin-right: var(--menu-phone-dot-gap); }
+    .menu-link:focus-visible { outline-offset: var(--menu-phone-focus); }
+    .menu-link[aria-current="page"]:focus-visible { outline-color: var(--menu-phone-focus-on); }
     .menubar-tools { margin-left: auto; }
   }
   @media (max-width: 600px), (hover: none) and (pointer: coarse) { .palette-btn kbd { display: none; } }

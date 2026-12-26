@@ -43,7 +43,7 @@
   --color-section-work: light-dark(#0b6b3a, #74ffad); /* Section accent: case studies. */
   --color-section-system: light-dark(#a3105f, #ff7cc8); /* Section accent: design system. */
   --color-section-about: light-dark(#a8321f, #ff8f7a); /* Section accent: about / contact. */
-  --color-section-builds: light-dark(#7d5200, #ffc66d); /* Section accent: builds / built in public. */
+  --color-section-skills: light-dark(#7d5200, #ffc66d); /* Section accent: skills. */
   --font-display: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -80,7 +80,7 @@
   --color-bg: light-dark(#ebdfcc, #11100e); /* Page ground: near-black gallery in dark mode, sand in light mode. */
   --color-surface: light-dark(#ebdfcc, #191816); /* Panels. In light mode they match the ground, and their edges do the work. */
   --color-surface-sunken: light-dark(#dcd1bf, #090806); /* Recessed wells, code and metadata bands. */
-  --color-chrome: light-dark(#17357a, #264b98); /* Solid bars, the menu bar's rule and its current tab: cobalt in dark mode, navy in light mode. */
+  --color-chrome: light-dark(#17357a, #264b98); /* Solid bars: cobalt in dark mode, navy in light mode. */
   --color-chrome-hi: light-dark(#2d3e90, #3159ad); /* Chrome highlight stop. */
   --color-chrome-lo: light-dark(#102657, #17366f); /* Chrome shadow stop. */
   --color-chrome-text: light-dark(#ebdfcc, #f1ead9); /* Text on chrome. */
@@ -111,11 +111,11 @@
   --color-warning: light-dark(#6b4d00, #f1b928); /* Status: review. */
   --color-error: light-dark(#a1281a, #ff7066); /* Status: error. */
   --color-info: light-dark(#2d3e90, #9bb7ff); /* Status: informational. */
-  --color-section-home: light-dark(#2d3e90, #9bb7ff); /* Section accent: home. */
-  --color-section-work: light-dark(#a1281a, #df342b); /* Section accent: work. */
-  --color-section-system: light-dark(#4e6851, #79b995); /* Section accent: system. */
-  --color-section-about: light-dark(#765600, #f1b928); /* Section accent: about. */
-  --color-section-builds: light-dark(#513874, #c4a7ef); /* Section accent: builds. */
+  --color-section-home: light-dark(#892292, #a02eab); /* Section accent: home, and pages outside the menu. Magenta. */
+  --color-section-work: light-dark(#17357a, #2f5ebe); /* Section accent: work and case studies. Blue. */
+  --color-section-system: light-dark(#4e6851, #546853); /* Section accent: system. Green. */
+  --color-section-about: light-dark(#a1281a, #b13822); /* Section accent: about. Red. */
+  --color-section-skills: light-dark(#513874, #6f51ad); /* Section accent: skills. Purple. */
   --font-display: Manrope, system-ui, sans-serif;
   --font-body: Manrope, system-ui, sans-serif;
   --font-ui: "DM Mono", ui-monospace, monospace;

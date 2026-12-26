@@ -46,7 +46,7 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `section-work` on `bg` (indicator) | #0b6b3a / #f3e1ea | 5.3:1 | AA |
 | `section-system` on `bg` (indicator) | #a3105f / #f3e1ea | 6.0:1 | AA |
 | `section-about` on `bg` (indicator) | #a8321f / #f3e1ea | 5.3:1 | AA |
-| `section-builds` on `bg` (indicator) | #7d5200 / #f3e1ea | 5.4:1 | AA |
+| `section-skills` on `bg` (indicator) | #7d5200 / #f3e1ea | 5.4:1 | AA |
 | `text` on `mesh-1` bloom (bare page) | #21122a / #f7d3e5 | 13.0:1 | AAA |
 | `text-secondary` on `mesh-1` bloom (bare page) | #533f5c / #f7d3e5 | 6.9:1 | AA |
 | `link` on `mesh-1` bloom (bare page) | #a3105f / #f7d3e5 | 5.5:1 | AA |
@@ -94,7 +94,7 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `section-work` on `bg` (indicator) | #74ffad / #0b0912 | 15.7:1 | AAA |
 | `section-system` on `bg` (indicator) | #ff7cc8 / #0b0912 | 8.4:1 | AAA |
 | `section-about` on `bg` (indicator) | #ff8f7a / #0b0912 | 8.9:1 | AAA |
-| `section-builds` on `bg` (indicator) | #ffc66d / #0b0912 | 12.8:1 | AAA |
+| `section-skills` on `bg` (indicator) | #ffc66d / #0b0912 | 12.8:1 | AAA |
 | `text` on `mesh-1` bloom (bare page) | #e4f9ea / #2a0c2a | 16.1:1 | AAA |
 | `text-secondary` on `mesh-1` bloom (bare page) | #bcaed3 / #2a0c2a | 8.6:1 | AAA |
 | `link` on `mesh-1` bloom (bare page) | #ff7cc8 / #2a0c2a | 7.6:1 | AAA |
@@ -138,11 +138,16 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `info` on `surface` (status text) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
 | `success` on `surface` (status text) | #405743 / #ebdfcc | 6.0:1 | AA |
 | `error` on `surface` (status text) | #a1281a / #ebdfcc | 5.6:1 | AA |
-| `section-home` on `bg` (indicator) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
-| `section-work` on `bg` (indicator) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `section-home` on `bg` (indicator) | #892292 / #ebdfcc | 5.9:1 | AA |
+| `section-work` on `bg` (indicator) | #17357a / #ebdfcc | 8.7:1 | AAA |
 | `section-system` on `bg` (indicator) | #4e6851 / #ebdfcc | 4.7:1 | AA |
-| `section-about` on `bg` (indicator) | #765600 / #ebdfcc | 5.1:1 | AA |
-| `section-builds` on `bg` (indicator) | #513874 / #ebdfcc | 7.4:1 | AAA |
+| `section-about` on `bg` (indicator) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `section-skills` on `bg` (indicator) | #513874 / #ebdfcc | 7.4:1 | AAA |
+| `chrome-text` on `section-home` (current menu tab) | #ebdfcc / #892292 | 5.9:1 | AA |
+| `chrome-text` on `section-work` (current menu tab) | #ebdfcc / #17357a | 8.7:1 | AAA |
+| `chrome-text` on `section-system` (current menu tab) | #ebdfcc / #4e6851 | 4.7:1 | AA |
+| `chrome-text` on `section-about` (current menu tab) | #ebdfcc / #a1281a | 5.6:1 | AA |
+| `chrome-text` on `section-skills` (current menu tab) | #ebdfcc / #513874 | 7.4:1 | AAA |
 
 ### Geometric · dark
 
@@ -181,11 +186,16 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `info` on `surface` (status text) | #9bb7ff / #191816 | 9.0:1 | AAA |
 | `success` on `surface` (status text) | #79b995 / #191816 | 7.8:1 | AAA |
 | `error` on `surface` (status text) | #ff7066 / #191816 | 6.6:1 | AA |
-| `section-home` on `bg` (indicator) | #9bb7ff / #11100e | 9.6:1 | AAA |
-| `section-work` on `bg` (indicator) | #df342b / #11100e | 4.2:1 | AA-large / UI |
-| `section-system` on `bg` (indicator) | #79b995 / #11100e | 8.3:1 | AAA |
-| `section-about` on `bg` (indicator) | #f1b928 / #11100e | 10.6:1 | AAA |
-| `section-builds` on `bg` (indicator) | #c4a7ef / #11100e | 9.2:1 | AAA |
+| `section-home` on `bg` (indicator) | #a02eab / #11100e | 3.1:1 | AA-large / UI |
+| `section-work` on `bg` (indicator) | #2f5ebe / #11100e | 3.1:1 | AA-large / UI |
+| `section-system` on `bg` (indicator) | #546853 / #11100e | 3.2:1 | AA-large / UI |
+| `section-about` on `bg` (indicator) | #b13822 / #11100e | 3.1:1 | AA-large / UI |
+| `section-skills` on `bg` (indicator) | #6f51ad / #11100e | 3.1:1 | AA-large / UI |
+| `chrome-text` on `section-home` (current menu tab) | #f1ead9 / #a02eab | 5.0:1 | AA |
+| `chrome-text` on `section-work` (current menu tab) | #f1ead9 / #2f5ebe | 5.1:1 | AA |
+| `chrome-text` on `section-system` (current menu tab) | #f1ead9 / #546853 | 5.0:1 | AA |
+| `chrome-text` on `section-about` (current menu tab) | #f1ead9 / #b13822 | 5.1:1 | AA |
+| `chrome-text` on `section-skills` (current menu tab) | #f1ead9 / #6f51ad | 5.1:1 | AA |
 
 _All required pairs meet their floor._
 

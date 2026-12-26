@@ -20,7 +20,7 @@ A style sets **material, shape, type and motion** as well as colour:
 | Surfaces | Opaque windows, 1px hairlines | Flat panels, 1px exposed rules |
 | Shape | 3px corners, square keys | Round buttons, 10px card corners |
 | Card titles | A solid bar: mono path, `[_] [▢] [x]` | An outlined folder tab: mono path |
-| Menu bar | A solid bar, a dot on the current page | The page's color over a thick blue rule, a filled tab on the current page |
+| Menu bar | A solid bar, a dot on the current page | The page's color, a color per section: a dot on each item, a filled tab and a thick rule for the current one |
 | Type | IBM Plex Mono / Sans, VT323 readouts | Manrope, DM Mono labels |
 | Accent | Phosphor green + Hot Wire pink | Red + blue; selection is yellow in dark mode, green in light mode |
 | Motion | A blinking pink caret | Linked panels shift on hover |
@@ -64,7 +64,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
   - Surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`.
   - Title bars: `--chrome-title-fill`.
   - Cards: `--card-*`, `--tab-*`. A card is any window with a title, except the two dialogs. These tokens draw it with a title bar or as a folder.
-  - Menu bar: `--menu-*`.
+  - Menu bar: `--menu-*`. A rule, tab or dot set to `initial` takes the section's color (`section-*`).
   - Controls on a bar: `--chrome-chip-on-*`, `--chrome-link*`, `--chrome-muted`, `--chrome-focus`. A bar can be darker than the page in light mode, so page colors may not show on it.
   - Buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`.
   - Numerals: `--readout-fill`, `--display-fill`.

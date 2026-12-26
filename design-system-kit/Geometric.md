@@ -44,7 +44,8 @@ The palette comes from the original portfolio, sampled from its archived pages.
 | Surfaces | Flat and opaque. No shadow, blur, glow or scanlines |
 | Shape | Buttons, filters, tags, badges and meters are fully round. Cards have 10px corners, inputs and command rows 8px, wells and toasts 6px. 1px exposed rules |
 | Cards | A folder: the mono path title sits in an outlined tab standing on the card's frame. No title bar and no glyphs. A closed disclosure is a plain rounded card, and grows its tab when it opens |
-| Menu bar | The page's color, over a 4px rule: cobalt in dark mode, navy in light mode. The current page is a filled tab on that rule |
+| Menu bar | The page's color, over a 4px rule. Each section has a color, shown as a dot beside its name. The current section is a filled tab, and the rule takes its color. On phones the tabs fill the screen's width |
+| Sections | Work is blue, Skills purple, About red, System green. Home, and any page outside the menu, has a magenta rule and no tab |
 | Solid bars | The command palette, the code viewer and the footer: cobalt in dark mode, navy in light mode |
 | Type | Manrope for display, prose and readouts; DM Mono for labels, buttons and code |
 | Display type | Weight 800, tightly tracked, short lines. Card titles are looser, so words stay apart at 20px |
@@ -66,9 +67,9 @@ The palette comes from the original portfolio, sampled from its archived pages.
 ## What must not change
 
 - **Content and structure.** The HTML, reading order and headings are the same in every style.
-- **The ground dominates.** Near-black in dark mode, sand in light mode. The primary colors are signals, never a rainbow wash.
+- **The ground dominates.** Near-black in dark mode, sand in light mode. The primary colors are signals, never a rainbow wash. The menu bar is the one place all the section colors show together.
 - **Red as text** goes through `primary-text`; the raw `primary` is for fills and UI. Red and green are never the only difference between two states.
-- **Only the menu's tab is filled.** Card tabs are outlined, so a filled tab always means "you are here".
+- **Only the menu's tab is filled.** Card tabs are outlined, so a filled tab always means "you are here". The section's color supports that and never replaces it.
 - **Shapes never sit over text** or get in the way of the reading order.
 
 ## Still to come

@@ -189,6 +189,18 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     if (!bars.split(`${rule} {`)[1]?.split("}")[0].includes(`var(${token})`)) fail("assets/site.css", `${rule} must use ${token}, or it can vanish into Geometric's bars in light mode`);
   }
 }
+// Every menu item has a section color, and the bar takes the current one's (JS7-1237).
+{
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const { color } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
+  const ids = [...(await readFile(join(DIST, "index.html"), "utf8")).matchAll(/class="menu-link" data-section="([^"]+)"/g)].map((m) => m[1]);
+  if (!ids.length) fail("index.html", "the menu has no sections");
+  for (const id of ids) if (!rules.includes(`.menubar:has([data-section="${id}"][aria-current]), .menu-link[data-section="${id}"] { --section: var(--color-section-${id}); }`)) fail("assets/site.css", `the menu item "${id}" has no section color`);
+  for (const [style, set] of Object.entries(color)) {
+    const used = ["home", ...ids].map((id) => set[`section-${id}`]?.$value);
+    if (used.includes(undefined) || new Set(used).size !== used.length) fail("design-system/tokens.json", `${style}: each menu section, and home, needs a color of its own`);
+  }
+}
 // The styles differ in shape, not only color, and get there through tokens alone (JS7-1229).
 {
   const { shape } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
