@@ -117,17 +117,18 @@ Case studies are Markdown with YAML frontmatter in `content/case-studies/`. Fron
 First import:
 
 1. In a Figma design file, open **Variables** in the left navigation bar and create a collection.
-2. Drag all the files into the Variables view together. Each one becomes a mode.
-3. Check that the modes are named after their style and mode, and rename any that aren't.
+2. Drag all the files into the Variables view together. Each one becomes a mode, named after its file, such as `teletype-dark`.
+3. Check that every mode is there, and that the collection has as many variables as `npm run figma` reports for each file.
 
 After a token changes:
 
 1. Run `npm run build`.
 2. Right-click a mode, choose **Import mode**, and pick that mode's file. Repeat for each mode.
 
-A variable's name is the token's path without the style: `color.teletype.bg` is `color/bg`. An import updates the variables whose names match, so whatever uses them follows. Rename a token in the repo, and Figma no longer matches it to the old variable. Figma's docs don't say whether importing into a mode adds new tokens. If one is missing afterwards, create a variable with that name and type, then import again.
+A variable's name is the token's path without the style: `color.teletype.bg` is `color/bg`. An import updates the variables whose names match, so whatever uses them follows. Importing the same file again adds no duplicates. Rename a token in the repo, and Figma no longer matches it to the old variable. Figma's docs don't say whether importing into a mode adds new tokens. If one is missing afterwards, create a variable with that name and type, then import again.
 
 - **Fluid sizes** (`clamp()`, `max()`) become two variables: `type/h1` is the size on a 1440px wide screen, and `type/h1-phone` is the size at 390px.
 - **Converted values:** `rem` becomes px, milliseconds become seconds, a font stack becomes its first font, and `grid-line` becomes one color with its opacity.
+- **Descriptions:** a token's description in `tokens.json` becomes the variable's description.
 - **Left out:** shadows, easing curves, letter spacing, line height, multipliers and CSS keywords. `npm run figma` lists each one with the reason.
 - **Version:** each file carries the site's version, under `$extensions`.

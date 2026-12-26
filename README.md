@@ -5,9 +5,9 @@ A Technical Product Manager's portfolio, and the design system it is built with.
 The site is also a working demonstration of the method the four studies describe: structured records, a token-driven system, an agent-drafted backlog and automated checks.
 
 ```bash
-npm run build     # design system kit → design-system-kit/, then tokens.json → tokens.css and content → dist/
+npm run build     # design system kit → design-system-kit/, tokens.json → design-system/figma/ and tokens.css, then content → dist/
 npm run artifact  # optional single-file build → artifact/index.html
-npm test        # unit tests (nav, palette, changelog + versions, content, links), contrast floors, page checks (one h1, meta, canonical, JSON-LD, links, no placeholders); run after a build
+npm test        # unit tests (nav, palette, changelog + versions, content, links), contrast floors, Figma files, page checks (one h1, meta, canonical, JSON-LD, links, no placeholders); run after a build
 npm run serve   # http://localhost:4173 (dist/, clean URLs, 404 page)
 ```
 
@@ -22,6 +22,7 @@ content/
   case-studies/*.md         four studies: Markdown + YAML frontmatter (one record → many outputs)
 design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Teletype, Geometric
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
+  figma/                    the tokens as Figma variables, one file per style and mode; generated, but committed
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
   site.js                   progressive enhancement: style and dark/light mode, lens filter, ⌘K palette, copy, router
