@@ -226,6 +226,13 @@ const chromeBar = (title, extra = "") => `<div class="chrome"><span class="chrom
 // containing block spans the whole scroll and it stays pinned under the menu bar across every page.
 const locationBar = (items) => `<nav aria-label="Breadcrumb" class="crumbs locationbar mono"><div class="page"><ol role="list">${items}</ol></div></nav>`;
 
+/** The menu bar's one control for style and mode: a button showing the current pair, and the panel it opens. */
+const lookControl = () => `<button type="button" class="btn btn-secondary btn-sm look-btn" data-look-toggle aria-expanded="false" aria-controls="look-panel"><span class="look-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span class="look-short">Style</span><span class="look-now"><span class="sr">now </span><span data-look-now>${STYLES.labels[STYLES.list[0]]} · Dark</span></span></button>
+    <div class="look-panel" id="look-panel" role="group" aria-label="Style and mode" hidden>
+      <div role="group" aria-labelledby="look-style-label"><p class="look-label" id="look-style-label">Style</p><div class="look-styles">${STYLES.list.map((r, i) => `<button type="button" class="look-style" data-set-style="${r}" aria-pressed="${i === 0}"><span class="look-sample" data-style="${r}" aria-hidden="true"><span class="look-aa">Aa</span><span class="look-bars"><i></i><i></i></span></span><span class="look-name">${STYLES.labels[r]}</span></button>`).join("")}</div></div>
+      <div role="group" aria-labelledby="look-mode-label"><p class="look-label" id="look-mode-label">Mode</p><div class="seg"><button type="button" class="seg-btn" data-set-mode="dark" aria-pressed="true">Dark</button><button type="button" class="seg-btn" data-set-mode="light" aria-pressed="false">Light</button></div></div>
+    </div>`;
+
 function header(L, current) {
   const item = (id, label, href) => `<li><a href="${href}" class="menu-link" data-section="${id}"${current === id ? ' aria-current="page"' : ""}>${label}</a></li>`;
   return `<a class="skip" href="#main">Skip to content</a>${L.mode === "site" ? `\n${consentBanner}` : ""}
@@ -238,10 +245,7 @@ function header(L, current) {
     ${item("system", "System", L.page("system"))}
   </ul></nav>
   <div class="menubar-tools">
-    <div class="seg" role="group" aria-label="Color mode">
-      <button type="button" class="seg-btn" data-set-mode="dark" aria-pressed="true">Dark</button>
-      <button type="button" class="seg-btn" data-set-mode="light" aria-pressed="false">Light</button>
-    </div>
+    ${lookControl()}
     <button type="button" class="btn btn-secondary btn-sm palette-btn" data-open-palette aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><span aria-hidden="true">&gt;_</span> Run<kbd>⌘K</kbd></button>
   </div>
 </header>`;
@@ -252,7 +256,7 @@ function footer(L, path) {
   <div class="status-line mono">
     <span class="status-ok">● ready</span>
     <span>path: <output data-status-path>${esc(path)}</output></span>
-    <span>style: <output data-status-style>teletype</output></span>
+    <span>style: <button type="button" class="linklike" data-cycle-style><output data-status-style>${STYLES.list[0]}</output></button></span>
     <span>mode: <button type="button" class="linklike" data-cycle-mode><output data-status-mode>dark</output></button></span>
     <span>${L.mode === "site" ? `<a href="/changelog/">v${SITE.version}</a>` : `v${SITE.version}`} · updated <time datetime="${today}">${today}</time></span>
   </div>
@@ -518,6 +522,7 @@ function systemView(L, tokens, contrastMd) {
     ["Readout", "Metric numerals with a plain-language label underneath: VT323 phosphor in Teletype, heavy Manrope in Geometric."],
     ["Meter", "role=meter bar with a mono label and an n/total value."],
     ["Process table", "A real table; on phones each row stacks with its column names as labels."],
+    ["Style panel", "One button in the menu bar for style and mode. It opens a panel with a sample of each style and the Dark / Light control. Escape closes it and returns focus to the button."],
     ["Command palette", "A native modal dialog: ⌘K / Ctrl+K or /. Filter, arrow, enter. Focus returns to the trigger on close."],
     ["Toast", "Polite live region, auto-dismiss after 5s, paused on hover or focus."],
     ["Status bar", "Page footer: path, style, mode, version, build date. A terminal status line in Teletype."],
@@ -528,9 +533,9 @@ function systemView(L, tokens, contrastMd) {
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li>`)}
   <div class="band"><div class="page">
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
-    <p class="lead">One token set, two styles. <strong>Teletype</strong>, the style this site runs on, is a terminal: phosphor green and Hot Wire pink on tube black in dark mode, pink LCD plastic in light mode, windows with title bars, mono labels and a status line. Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML.</p>
-    <p class="lead"><strong>Geometric</strong>, the next style, is a flat gallery of folder cards and round buttons: cream type on near-black with flashes of red, cobalt and yellow in dark mode, and charcoal on sand with navy, brick red and green in light mode. Every component reads roles, never raw values, so a style or a mode can be applied to the whole page or to one panel.</p>
-    <p class="note"><strong>Teletype is live</strong>, in dark mode by default. <strong>Geometric is a work in progress</strong>: you can preview it here and in the kit, in dark and light mode, and the rest of the site doesn't use it yet.</p>
+    <p class="lead">One token set, two styles. <strong>Teletype</strong>, the style new visitors see first, is a terminal: phosphor green and Hot Wire pink on tube black in dark mode, pink LCD plastic in light mode, windows with title bars, mono labels and a status line. Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML.</p>
+    <p class="lead"><strong>Geometric</strong> is a flat gallery of folder cards and round buttons: cream type on near-black with flashes of red, cobalt and yellow in dark mode, and charcoal on sand with navy, brick red and green in light mode. Every component reads roles, never raw values, so a style or a mode can be applied to the whole page or to one panel.</p>
+    <p class="note"><strong>Both styles are live</strong>, each in dark and light mode. The site starts in Teletype, in dark mode. To change either, use the Style button in the menu bar.</p>
     <div class="specimens">${previewThemes().map(specimen).join("")}</div>
     ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in both styles <span aria-hidden="true">→</span></a></p>` : ""}
   </div></div>
@@ -657,7 +662,7 @@ function privacyView(L) {
       <h2 class="h2" id="privacy-cookies">Cookies and browser storage</h2>
       <ul>
         <li><code>_ga</code> and <code>_ga_${GA_ID.replace("G-", "")}</code>: Google Analytics cookies that tell one visitor and one visit from another. They last up to two years, and they're set only when analytics is on.</li>
-        <li>Your cookie choice and your choice of dark or light mode are saved in your browser. They stay there and aren't sent to this site or to Google.</li>
+        <li>Your cookie choice and your choice of style and of dark or light mode are saved in your browser. They stay there and aren't sent to this site or to Google.</li>
       </ul>
     </section>
     <section class="cs-section" aria-labelledby="privacy-kept">
@@ -742,7 +747,7 @@ function kitView(L, kit) {
     <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
     <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the style and mode to see the same markup in each; each card's contract is underneath it.</p>
     <div class="seg seg-wrap" role="group" aria-label="Preview style and mode">${previewThemes().map(({ id, label }, i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
-    <p class="note">Teletype is the live style. Geometric is a work in progress.</p>
+    <p class="note">Teletype and Geometric are both live on this site.</p>
   </div></div>
   ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
   <div class="band"><div class="page">
@@ -760,7 +765,7 @@ function kitView(L, kit) {
 
 
 /** Style list + per-style page colours, read from tokens.json once main() has built the tokens. */
-let STYLES = { list: ["teletype"], bg: {}, fonts: "", previewFonts: [], themes: [] };
+let STYLES = { list: ["teletype"], labels: {}, bg: {}, fonts: "", previewFonts: [], themes: [] };
 const setStyles = (t) => {
   const meta = t.$extensions["com.jessysiete"];
   const bg = Object.fromEntries(meta.styles.map((r) => [r, { light: t.color[r].bg.$value, dark: t.color[r].bg.$extensions["com.jessysiete"].dark }]));
@@ -771,13 +776,14 @@ const setStyles = (t) => {
   });
   // A style with its own font URL isn't the live one: only the pages that preview it load those fonts.
   const previewFonts = meta.styles.map((r) => meta.styleMeta[r].fonts).filter(Boolean);
-  STYLES = { list: meta.styles, bg, fonts: meta.fonts, previewFonts, themes };
+  const labels = Object.fromEntries(meta.styles.map((r) => [r, meta.styleMeta[r].label]));
+  STYLES = { list: meta.styles, labels, bg, fonts: meta.fonts, previewFonts, themes };
 };
 const previewThemes = () => STYLES.themes;
-// Applied before first paint. The frontend runs one style: clear any stale stored one so returning visitors snap
-// back to Teletype. The mode is dark unless the visitor saved a choice. The js7-theme key keeps its old name on
-// purpose: visitors' saved choices live under it, and renaming it would reset them.
-const prefs = () => `<script>{try{const d=document.documentElement;localStorage.removeItem("js7-style");const t=localStorage.getItem("js7-theme");d.dataset.colorMode=(t==="light"||t==="dark")?t:"dark"}catch(e){}}</script>`;
+// Applied before first paint. New visitors get the first style in tokens.json, Teletype, in dark mode; the visitor's
+// own choice of either replaces it. A saved style that no longer exists is cleared. The js7-theme key holds the mode.
+// It keeps its old name on purpose: visitors' saved choices live under it, and renaming it would reset them.
+const prefs = () => `<script>{try{const d=document.documentElement,s=localStorage.getItem("js7-style");if(${JSON.stringify(STYLES.list)}.includes(s))d.dataset.style=s;else if(s!==null)localStorage.removeItem("js7-style");const t=localStorage.getItem("js7-theme");d.dataset.colorMode=(t==="light"||t==="dark")?t:"dark"}catch(e){}}</script>`;
 const themeColor = (mode) => `<meta name="theme-color" media="(prefers-color-scheme: ${mode})" content="${STYLES.bg[STYLES.list[0]]?.[mode]}"${STYLES.list.map((r) => ` data-${r}="${STYLES.bg[r][mode]}"`).join("")}>`;
 
 // GA4, live site only, and only with consent where the law asks for it (src/consent.mjs).
@@ -912,7 +918,7 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${
 ## Site
 
 - [Home](${SITE.url}/): positioning, selected work, skills and technical stack, about and contact
-- [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual styles: Teletype, live in dark and light mode, and Geometric, in progress)
+- [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual styles, Teletype and Geometric, each in dark and light mode)
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
 - [Privacy](${SITE.url}/privacy/): what Google Analytics collects, cookies, retention and how to opt out
 
@@ -956,7 +962,7 @@ async function main() {
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
-    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind two styles, Teletype (live) and Geometric (in progress), with computed contrast and documented components.", path: "/system/" },
+    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind two styles, Teletype and Geometric, each in dark and light mode, with computed contrast and documented components.", path: "/system/" },
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
     privacy: { title: "Privacy · Jessica Mendez", description: "What jessysiete.com collects with Google Analytics, which cookies it uses, how long the data is kept, how to turn analytics off, and who to contact.", path: "/privacy/" },
   };
@@ -982,7 +988,7 @@ async function main() {
     await write(`work/${s.slug}/index.md`, studyMd(s));
   }
   await write("system/index.html", doc({ L: S, ...pagesMeta.system, previews: true, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
-  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in Teletype, in dark and light mode, and in Geometric, a work in progress, with each component's contract.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
+  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in the Teletype and Geometric styles, in dark and light mode, with each component's contract.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
   await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
   await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("changelog", changelogView(S), "~/changelog") }));
   await write("changelog/index.md", changelogMd());

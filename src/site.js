@@ -1,5 +1,5 @@
 // site.js — progressive enhancement only. Every page is complete without it.
-// dark/light mode · role-lens filter · command palette · copy + toasts ·
+// style + dark/light mode · role-lens filter · command palette · copy + toasts ·
 // boot typing · hash router for the single-file bundle.
 {
   const root = document.documentElement;
@@ -31,32 +31,70 @@
     arm();
   };
 
-  /* ── mode: dark or light ── */
-  // The site runs in one style, Teletype. The segmented control switches its mode; dark is the default.
-  // The choice is saved as js7-theme. That key keeps its old name so nobody's saved choice is lost.
-  const STYLE = "teletype";
+  /* ── style and mode ── */
+  // Two separate choices, saved separately: a style (js7-style) and a mode, dark or light (js7-theme, an old name
+  // kept so nobody's saved choice is lost). Only the visitor changes either. The build lists the styles in the panel.
+  const STYLES = $$("[data-set-style]").map((b) => ({ id: b.dataset.setStyle, label: b.textContent.replace(/^Aa/, "").trim() }));
   const MODES = ["dark", "light"];
+  const currentStyle = () => root.dataset.style || STYLES[0].id;
   const syncStatus = () => {
     const mode = root.dataset.colorMode || "dark";
     $$("[data-set-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setMode === mode)));
-    $$("[data-status-style]").forEach((o) => (o.textContent = STYLE));
+    const style = currentStyle();
+    $$("[data-set-style]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setStyle === style)));
+    $$("[data-look-now]").forEach((o) => (o.textContent = `${STYLES.find((s) => s.id === style)?.label} · ${mode === "dark" ? "Dark" : "Light"}`));
+    $$("[data-status-style]").forEach((o) => (o.textContent = style));
     $$("[data-status-mode]").forEach((o) => (o.textContent = mode));
     // browser chrome colour and favicon follow the style (values are data-* attributes from the build)
-    $$('meta[name="theme-color"]').forEach((m) => { if (m.dataset[STYLE]) m.content = m.dataset[STYLE]; });
-    $$('link[rel="icon"]').forEach((l) => { if (l.dataset[STYLE]) l.href = l.dataset[STYLE]; });
+    $$('meta[name="theme-color"]').forEach((m) => { if (m.dataset[style]) m.content = m.dataset[style]; });
+    $$('link[rel="icon"]').forEach((l) => { if (l.dataset[style]) l.href = l.dataset[style]; });
   };
+  const transition = (apply) => { document.startViewTransition && !reduced ? document.startViewTransition(apply) : apply(); };
   const setMode = (mode) => {
     if (!MODES.includes(mode)) return;
-    const apply = () => { root.dataset.colorMode = mode; store.set("js7-theme", mode); syncStatus(); };
-    document.startViewTransition && !reduced ? document.startViewTransition(apply) : apply();
+    transition(() => { root.dataset.colorMode = mode; store.set("js7-theme", mode); syncStatus(); });
   };
+  const setStyle = (style) => {
+    if (!STYLES.some((s) => s.id === style)) return;
+    transition(() => { root.dataset.style = style; store.set("js7-style", style); syncStatus(); });
+  };
+  const cycleStyle = () => setStyle(STYLES[(STYLES.findIndex((s) => s.id === currentStyle()) + 1) % STYLES.length].id);
   const cycleMode = () => setMode(MODES[(MODES.indexOf(root.dataset.colorMode || "dark") + 1) % MODES.length]);
   document.addEventListener("click", (e) => {
     const s = e.target.closest("[data-set-mode]");
     if (s) setMode(s.dataset.setMode);
     if (e.target.closest("[data-cycle-mode]")) { cycleMode(); toast(`Mode: ${root.dataset.colorMode || "dark"}`); }
+    const look = e.target.closest("[data-set-style]");
+    if (look) setStyle(look.dataset.setStyle);
+    if (e.target.closest("[data-cycle-style]")) { cycleStyle(); toast(`Style: ${STYLES.find((s) => s.id === currentStyle()).label}`); }
   });
   syncStatus();
+  // A page that was prerendered, or restored by the Back button, can be older than the visitor's last choice.
+  const restore = () => {
+    const style = store.get("js7-style"), mode = store.get("js7-theme");
+    if (STYLES.some((s) => s.id === style)) root.dataset.style = style;
+    if (MODES.includes(mode)) root.dataset.colorMode = mode;
+    syncStatus();
+  };
+  document.addEventListener("prerenderingchange", restore);
+  addEventListener("pageshow", (e) => { if (e.persisted) restore(); });
+
+  /* ── the menu bar's style panel ── */
+  const lookBtn = $("[data-look-toggle]"), lookPanel = $("#look-panel");
+  if (lookBtn && lookPanel) {
+    const show = (open) => { lookPanel.hidden = !open; lookBtn.setAttribute("aria-expanded", String(open)); };
+    const outside = (el) => !lookPanel.contains(el) && !lookBtn.contains(el);
+    lookBtn.addEventListener("click", () => show(lookPanel.hidden));
+    document.addEventListener("click", (e) => { if (!lookPanel.hidden && outside(e.target)) show(false); });
+    // Escape closes it and puts focus back on the button; tabbing out closes it too.
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || lookPanel.hidden) return;
+      const hadFocus = !outside(document.activeElement);
+      show(false);
+      if (hadFocus) lookBtn.focus();
+    });
+    lookPanel.addEventListener("focusout", (e) => { if (e.relatedTarget && outside(e.relatedTarget)) show(false); });
+  }
 
   /* ── analytics events ── */
   // gtag() and analyticsConsent are defined in the page head (build.mjs, analytics()); the single-file
@@ -236,8 +274,9 @@
       { group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") },
       { group: "Navigate", label: "Privacy", hint: "/privacy/", run: () => go("/privacy/") },
     ]),
-    { group: "Mode", label: "Dark mode", hint: "color theme", run: () => setMode("dark") },
-    { group: "Mode", label: "Light mode", hint: "color theme", run: () => setMode("light") },
+    ...STYLES.map((s) => ({ group: "Style", label: `${s.label} style`, hint: "style", run: () => setStyle(s.id) })),
+    { group: "Mode", label: "Dark mode", hint: "mode", run: () => setMode("dark") },
+    { group: "Mode", label: "Light mode", hint: "mode", run: () => setMode("light") },
     { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copyAndTrack("jessica@jessysiete.com", "Email copied", "copy_email", "palette") },
   ];
   let matches = commands, active = 0;

@@ -24,7 +24,7 @@ design-system/              JS7: README, Components, Accessibility, Motion, Hand
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
 src/
   site.css                  cascade-layered component + layout CSS (reads role tokens only)
-  site.js                   progressive enhancement: dark/light mode, lens filter, ⌘K palette, copy, router
+  site.js                   progressive enhancement: style and dark/light mode, lens filter, ⌘K palette, copy, router
   consent.mjs               who is asked before analytics runs (time zone → banner), inlined into every page head
   nav-active.mjs            scrollspy selection, inlined into site.js at build
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
@@ -70,12 +70,12 @@ Each page follows the evidence tiers from the strategy docs:
 
 ## Visual styles
 
-Teletype is the only live style. Geometric is in progress. Both have a dark and a light mode.
+Two styles, Teletype and Geometric. Both have a dark and a light mode.
 
-- **Teletype** (`teletype`, live): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
-- **Geometric** (`geometric`, in progress): a flat gallery of folder cards and round controls. Cream type, signal red, cobalt bars and construction yellow on near-black in dark mode; charcoal type, brick red, navy bars and green on sand in light mode. `/system/` and `/system/kit/` preview it.
+- **Teletype** (`teletype`, the default): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
+- **Geometric** (`geometric`): a flat gallery of folder cards and round controls. Cream type, signal red, cobalt bars and construction yellow on near-black in dark mode; charcoal type, brick red, navy bars and green on sand in light mode.
 
-The live site renders **Teletype only, dark by default**; the menu-bar control and command palette switch between dark and light mode. An earlier style, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
+New visitors see **Teletype in dark mode**. The Style button in the menu bar, the command palette and the status bar change the style and the mode separately, and the site remembers both. `/system/` and `/system/kit/` show every pair side by side. An earlier style, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 
 ## Built for recruiters, search engines and AI crawlers
 

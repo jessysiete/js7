@@ -1,6 +1,6 @@
 # Geometric
 
-Geometric is a style in progress, selected with `data-style="geometric"` on any element. It has a dark and a light mode. You can preview it on `/system/` and in the kit; the rest of the site runs on [Teletype](Teletype.md).
+Geometric is the second style, selected with `data-style="geometric"` on `<html>` or any element. It has a dark and a light mode. Visitors choose it with the Style button in the menu bar; until they do, the site runs on [Teletype](Teletype.md).
 
 ## Brief
 

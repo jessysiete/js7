@@ -142,6 +142,17 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     if (!html.includes('localStorage.getItem("js7-theme")') || !html.includes("d.dataset.colorMode=")) fail(f, "must restore the saved mode from js7-theme before first paint");
     if (!/<html [^>]*data-color-mode="dark"/.test(html)) fail(f, "must start in dark mode");
   }
+  // The style is a separate choice under its own key. New visitors get the first style in tokens.json (JS7-1164).
+  const { styles, styleMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
+  if (styles[0] !== "teletype") fail("design-system/tokens.json", "Teletype must come first: it's the style new visitors see");
+  for (const f of files) {
+    const html = await readFile(join(DIST, f), "utf8");
+    if (!html.includes(`<html lang="en" data-style="${styles[0]}"`)) fail(f, `must start in ${styles[0]}`);
+    if (!html.includes(`s=localStorage.getItem("js7-style");if(${JSON.stringify(styles)}.includes(s))d.dataset.style=s`)) fail(f, "must restore a saved style before first paint, and only one that exists");
+    for (const r of styles) if (!new RegExp(`data-set-style="${r}"[\\s\\S]*?<span class="look-name">${styleMeta[r].label}</span>`).test(html)) fail(f, `the style panel doesn't offer ${styleMeta[r].label}`);
+    if (!/data-look-toggle aria-expanded="false" aria-controls="look-panel"/.test(html) || !/id="look-panel"[^>]* hidden>/.test(html)) fail(f, "the style panel must start closed, with a button that opens it");
+  }
+  if (!js.includes('store.set("js7-style", style)') || !js.includes("root.dataset.style = style")) fail("assets/site.js", "must save the style as js7-style and set data-style");
   if (!js.includes('store.set("js7-theme", mode)') || !js.includes("root.dataset.colorMode = mode")) fail("assets/site.js", "must save the mode as js7-theme and set data-color-mode");
   for (const m of ["light", "dark"]) if (!tokensCss.includes(`[data-color-mode="${m}"] { color-scheme: ${m}; }`)) fail("design-system/tokens.css", `has no ${m} mode rule`);
 }
@@ -165,6 +176,8 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
       if (!kit.includes(`data-kit-theme="${r}-${mode}"`)) fail("system/kit/index.html", `must offer ${label} in ${mode} mode`);
       if (!bundle.includes(`[data-theme="${r}-${mode}"] {`)) fail("system/kit/components/bundle.css", `has no ${r}-${mode} tokens`);
     }
+    // A live style is never called unfinished. The changelog is history, so it may (JS7-1164).
+    if (short === "Live") for (const f of [...files, "llms.txt"]) if (!/^changelog/.test(f) && new RegExp(`${label}[^.<]{0,40}(in progress|WIP)`, "i").test(await readFile(join(DIST, f), "utf8"))) fail(f, `calls ${label} unfinished, but it's live`);
     if (!concerns.includes(`<th scope="col">${label}</th>`)) fail("system/index.html", `the styles table is missing ${label}`);
     if (!new RegExp(`<p class="note">[^<]*${label}`).test(kit)) fail("system/kit/index.html", `must state ${label}'s status`);
     for (const name of wanted) if (!componentTokens(r).has(name)) fail("assets/site.css", `${label} has no ${name}, so its panels would inherit ${styleMeta[styles[0]].label}'s`);
@@ -321,9 +334,12 @@ if (!/\.palette-list li \{[^}]*cursor: pointer/.test(css)) fail("assets/site.css
   if (!code) fail("assets/site.js", "can't find the palette's command list");
   else {
     const workIndex = home.match(/<script[^>]*id="work-index"[^>]*>([\s\S]*?)<\/script>/)?.[1];
-    const location = {}, opened = new Set();
-    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), setMode() {}, copyAndTrack() {} });
+    const location = {}, opened = new Set(), chosen = [];
+    const { styles, styleMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
+    const styleList = styles.map((id) => ({ id, label: styleMeta[id].label }));
+    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), STYLES: styleList, setStyle: (id) => chosen.push(id), setMode() {}, copyAndTrack() {} });
     for (const c of commands) { delete location.href; c.run(); if (location.href) opened.add(location.href); }
+    if (chosen.join() !== styles.join()) fail("assets/site.js", `the command palette needs one command per style, found ${chosen.join(", ") || "none"}`);
     const pages = files.filter((f) => /(^|[\\/])index\.html$/.test(f)).map((f) => `/${f.replace(/\\/g, "/").replace(/index\.html$/, "")}`);
     for (const page of pages) if (!opened.has(page)) fail("assets/site.js", `the command palette has no entry for ${page}`);
     for (const page of opened) if (!pages.includes(page)) fail("assets/site.js", `a command palette entry opens a missing page: ${page}`);

@@ -8,14 +8,14 @@ Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futuri
 - the footer is a status line
 - the index of work is `top` output
 
-A **style** is a whole look, and a **mode** is dark or light. In this kit, a **theme** is one style in one mode. The live style, Teletype, comes in both modes. A second style, Geometric, is in progress and also comes in both, so there are **four themes**.
+A **style** is a whole look, and a **mode** is dark or light. In this kit, a **theme** is one style in one mode. There are two styles, Teletype and Geometric, and each comes in both modes, so there are **four themes**.
 
 | Theme | Style | In one line |
 |---|---|---|
-| `teletype-dark` | Teletype (live) | Phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
+| `teletype-dark` | Teletype (default) | Phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
 | `teletype-light` | Teletype | Pink LCD plastic `#f3e1ea` (after the Casio 3000): plum ink, deep phosphor `#0b6b3a`, magenta `#b0127a`. |
-| `geometric-dark` | Geometric (in progress) | Cream `#f1ead9` on near-black `#11100e`, signal red `#c72b24`, cobalt bars `#264b98`, construction yellow `#f1b928`. |
-| `geometric-light` | Geometric (in progress) | Charcoal `#303030` on sand `#ebdfcc`, brick red `#a1281a`, navy bars `#17357a`, green rules, links and selection `#4e6851`. |
+| `geometric-dark` | Geometric | Cream `#f1ead9` on near-black `#11100e`, signal red `#c72b24`, cobalt bars `#264b98`, construction yellow `#f1b928`. |
+| `geometric-light` | Geometric | Charcoal `#303030` on sand `#ebdfcc`, brick red `#a1281a`, navy bars `#17357a`, green rules, links and selection `#4e6851`. |
 
 A style sets material, shape, type and motion as well as colour:
 

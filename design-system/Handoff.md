@@ -8,7 +8,7 @@ design-system/tokens.json  ──(build.mjs)──►  design-system/tokens.css 
         └──── tools/contrast.mjs reads the same JSON ────┘  npm test fails below any floor
 ```
 
-`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Style groups (`teletype` is the live one, `geometric` is in progress) share one role vocabulary. A style can leave a role out and inherit it from another (`styleMeta.<id>.inherits`). Styles, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].styleMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming styles.
+`tokens.json` is the only file you edit. It follows the **W3C DTCG** format (`$type`, `$value`, `$description`). Each color's `$value` is its light value; the dark value sits in `$extensions["com.jessysiete"].dark`. Style groups (`teletype`, the default, and `geometric`) share one role vocabulary. A style can leave a role out and inherit it from another (`styleMeta.<id>.inherits`). Styles, labels, fills that carry text and glass/gloss settings live in `$extensions["com.jessysiete"].styleMeta`; `build.mjs`, `site.js` and `tools/contrast.mjs` read them instead of naming styles.
 
 Three optional `styleMeta` fields cover a style that is still being built:
 
@@ -16,7 +16,7 @@ Three optional `styleMeta` fields cover a style that is still being built:
 - `modes: ["dark"]` says it has one mode. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that mode only and fails if the slots differ. To add the other mode, fill in its values and remove `modes`.
 - `fonts` holds its own font URL. Only the pages that preview the style load it: `/system/` and the kit's cards. Move the families into the shared `fonts` URL when the style goes live.
 
-A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses only `fonts` now; the other two went when `/system/` first showed it and when its light mode landed.
+A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses none of the three now. Its fonts moved into the shared URL when visitors could choose it; the browser downloads a font file only when a page uses it.
 
 ## Token naming
 
@@ -52,9 +52,11 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 ```
 
 - `light-dark()` resolves against the element's `color-scheme`, so one declaration covers both modes and any subtree can switch mode.
-- A pre-paint inline script in `<head>` reads the saved mode from `localStorage` and sets `data-color-mode` before first paint, so there's no flash. It clears any stored style, because the site runs only one.
+- A pre-paint inline script in `<head>` reads the saved style and mode from `localStorage` and sets `data-style` and `data-color-mode` before first paint, so there's no flash. A saved style that isn't in `tokens.json` is cleared.
+- The first style in `tokens.json` is the default: new visitors see Teletype, in dark mode. Style and mode are separate choices, and only the visitor changes them: never the page, the device or the time of day.
+- The saved style's key is `js7-style`.
 - The saved mode's key is `js7-theme`. It keeps its old name on purpose: visitors' choices are stored under it, and renaming it would reset them.
-- `<meta name="theme-color">` carries one `data-{style}` value per style (from `tokens.json`), and the favicon carries one per style too; `site.js` applies the live style's.
+- `<meta name="theme-color">` carries one `data-{style}` value per style (from `tokens.json`), and the favicon carries one per style too; `site.js` applies the current style's.
 - Browser support: `light-dark()` is Baseline 2024 (Chrome 123, Safari 17.5, Firefox 120). Older browsers get the light value only if you add a fallback; the current build does not, by choice.
 
 ## CSS architecture

@@ -6,12 +6,12 @@ The design system behind **jessysiete.com**, a product management portfolio. Its
 - the footer is a status line
 - the work index is `top` output
 
-A **style** is a whole look; a **mode** is dark or light. The live style, Teletype, has **both modes**. So does the second, Geometric, which is still in progress; `/system/` and the kit preview it.
+A **style** is a whole look; a **mode** is dark or light. There are two styles, Teletype and Geometric, and each has **both modes**. Visitors pick a style and a mode in the menu bar.
 
 | Style | What it is | Light mode | Dark mode |
 |---|---|---|---|
-| **`teletype`** (live) | A terminal, named for the machines that turned plain text into printed pages. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
-| **`geometric`** (in progress) | A flat gallery of folder cards, round controls, exposed rules and primary-color signals. | **Sand**: charcoal type, navy bars, brick red, green rules and links. | **Near-black**: cream type, signal red, cobalt bars, construction yellow. |
+| **`teletype`** (default) | A terminal, named for the machines that turned plain text into printed pages. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
+| **`geometric`** | A flat gallery of folder cards, round controls, exposed rules and primary-color signals. | **Sand**: charcoal type, navy bars, brick red, green rules and links. | **Near-black**: cream type, signal red, cobalt bars, construction yellow. |
 
 A style sets **material, shape, type and motion** as well as colour:
 
@@ -25,7 +25,7 @@ A style sets **material, shape, type and motion** as well as colour:
 | Accent | Phosphor green + Hot Wire pink | Red + blue; selection is yellow in dark mode, green in light mode |
 | Motion | A blinking pink caret | Linked panels shift on hover |
 
-Full specs: [`Teletype.md`](Teletype.md), [`Geometric.md`](Geometric.md). The site is dark by default.
+Full specs: [`Teletype.md`](Teletype.md), [`Geometric.md`](Geometric.md). The site starts in Teletype, in dark mode.
 
 ## Principles
 

@@ -25,7 +25,7 @@ const STYLES = META.styles.filter((r) => styleOf(r).published !== false);
 // Pin to the author's timezone so CI (which runs in UTC) doesn't report a day ahead.
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
-// The shared font URL, plus the one each previewed style still keeps to itself.
+// The shared font URL, plus any that a style still in progress keeps to itself.
 const FONTS = [META.fonts, ...STYLES.map((r) => styleOf(r).fonts).filter(Boolean)];
 
 /* ── themes: each style's home mode first (teletype-dark, teletype-light) ── */
@@ -56,9 +56,9 @@ for (const r of STYLES) for (const [k, v] of Object.entries(t.font[r])) families
 const typeStyle = (name, size, lh, weight, tracking, sample, use) => ({ name, fontSize: size, lineHeight: lh, fontWeight: weight, ...(tracking ? { letterSpacing: tracking } : {}), sample, usage: use });
 const max = (v) => v.match(/([\d.]+rem)\)?$/)?.[1] || v;
 const b = (r, k) => t.behavior[r][k].$value;
-const [V1, ...PREVIEWS] = STYLES; // the live style, then any that are only previewed
-/** Type samples for the previewed styles. A new one needs an entry here. */
-const PREVIEW_TYPE = {
+const [V1, ...OTHERS] = STYLES; // the default style, then the rest
+/** Type samples for the styles after the default. A new one needs an entry here. */
+const STYLE_TYPE = {
   geometric: {
     display: ["Jessica Mendez", "Heavy, tightly tracked, short lines. Flat: no glow, no gradient."],
     h2: ["Selected work", "Section heading."],
@@ -67,9 +67,9 @@ const PREVIEW_TYPE = {
     readout: ["+47%", "Heavy Manrope numerals. Metrics only."],
   },
 };
-const previewGroup = (r) => {
-  const s = PREVIEW_TYPE[r];
-  if (!s) throw new Error(`export-ds: PREVIEW_TYPE has no type samples for ${r}`);
+const typeGroups = (r) => {
+  const s = STYLE_TYPE[r];
+  if (!s) throw new Error(`export-ds: STYLE_TYPE has no type samples for ${r}`);
   const heading = (name) => typeStyle(name, max(t.type[name].$value), +b(r, "display-leading"), +b(r, "display-weight"), b(r, "display-tracking"), ...s[name]);
   const group = (part, family, styles) => ({ name: `${part} · ${styleOf(r).label}`, family: famKey(r, family), styles });
   return [
@@ -98,7 +98,7 @@ const groups = [
   { name: "Readouts", family: "readout", styles: [
     typeStyle("readout", max(t.type.readout.$value), 0.95, 400, null, "+47%", "Teletype: VT323 phosphor numerals. Metrics only."),
   ] },
-  ...PREVIEWS.flatMap(previewGroup),
+  ...OTHERS.flatMap(typeGroups),
 ];
 
 const dsTokens = {

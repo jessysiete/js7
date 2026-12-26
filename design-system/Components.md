@@ -1,6 +1,6 @@
 # Components
 
-Twelve families. Each reads role tokens only, so it renders in any style, light or dark, wherever it's placed. Live specimens are on `/system/`. The Teletype details below are the live look; for the other style see [Geometric](Geometric.md).
+Thirteen families. Each reads role tokens only, so it renders in any style, light or dark, wherever it's placed. Live specimens are on `/system/`. The details below describe Teletype, the default; for the other style see [Geometric](Geometric.md).
 
 ## Window
 The base container. A `.chrome` title bar (path-style title, optional pill, decorative glyphs) over a `.window-body`. Teletype: an opaque pane with a solid mono title bar. Geometric: a folder, with the title in an outlined tab; its dialogs keep a solid bar. Cards, context panels, decisions, code blocks, dialogs and the deep-dive disclosure are all windows.
@@ -17,7 +17,15 @@ The base container. A `.chrome` title bar (path-style title, optional pill, deco
 - Text is an action verb; confirmation goes to a toast ("Copy email" → "Email copied").
 
 ## Segmented control
-The Dark / Light mode switch in the menu bar. Two `button`s with `aria-pressed`, inside `role="group"` with an `aria-label`. The pressed button takes `--chip-on-bg` (a pink bar in Teletype).
+The Dark / Light switch in the [style panel](#style-panel). Two `button`s with `aria-pressed`, inside `role="group"` with an `aria-label`. The pressed button takes `--chip-on-bg` (a pink bar in Teletype).
+
+## Style panel
+The menu bar's one control for style and mode: a button (`.look-btn`) and the panel it opens (`.look-panel`).
+- **Button:** a three-color swatch and the current pair ("Teletype · Dark"). At 1000px and below it says "Style". Its accessible name always has both.
+- **Panel:** one sample per style, drawn in that style's own tokens, and the Dark / Light segmented control. The samples come from `tokens.json`, so a new style appears by itself.
+- **Behavior:** a choice applies at once and the panel stays open. Escape closes it and returns focus to the button. A click outside, or tabbing out, closes it too.
+- **A11y:** `aria-expanded` and `aria-controls` on the button, a labelled group for each choice, `aria-pressed` on every option. The chosen one is filled, not only outlined.
+- The same choices are in the command palette and the status bar.
 
 ## Input
 Label above, 16px input (no iOS zoom), help text below via `aria-describedby`. Error: `aria-invalid="true"`, error-colored border, and a help line that states the fix in words.
