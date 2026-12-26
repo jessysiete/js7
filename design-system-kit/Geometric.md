@@ -53,7 +53,35 @@ The palette comes from the original portfolio, sampled from its archived pages.
 | Selection | Dark mode: a yellow bar with near-black text. Light mode: a green bar with sand text |
 | Meters | A solid red bar |
 | Linked panels | The edge turns red and the panel shifts by `--lift`. Nothing floats |
+| Accents | Circles, squares and triangles, as decoration: see [Shape accents](#shape-accents) |
 | 88×31 badges | Flat blocks with a 1px rule |
+
+## Shape accents
+
+Shapes are decoration. A shape never stands for a layer, role, type or category, and each one is hidden from assistive technology.
+
+| Placement | Where | How many |
+|---|---|---|
+| Composition | In space the layout already leaves blank: above the name on the home page, under the contact card, and beside a case study's title | One per screen |
+| Heading | Before each `h2`: a circle, a square, then a triangle, in turn | One per heading |
+| List bullet | A red square on unordered lists in case studies and on the Privacy page | One per item |
+| Reading progress | In a case study's location bar, one shape per main section, matching the shape on its heading | Six today |
+
+**Compositions.** The home page has the one from the original portfolio: a red trapezoid, a blue circle, a triangle and a framed rectangle. The other two rearrange the same four pieces. Below 1100px a case study has no blank space beside its title, and below 900px there is none under the contact card, so neither shows.
+
+**Reading progress.** An outline is still to read, the current section's shape fills from the bottom, and a solid shape is read. Under reduced motion the current shape stays half full. It repeats what the "on this page" list and the headings already say, so nothing is lost without it.
+
+**Colors.** Four pigments from the light palette, the same in both modes. Three pieces swap colors with the mode:
+
+| Piece | Light mode | Dark mode |
+|---|---|---|
+| Trapezoid, square, bullets | Brick red `#a1281a` | the same |
+| Circle | Indigo `#2d3e90` | the same |
+| Triangle | Green `#4e6851` | Yellow `#fbc359` |
+| Rectangle | Near-black `#11100e` | Sand `#ebdfcc` |
+| Its frame | Yellow `#fbc359` | Green `#4e6851` |
+
+They live in `--shape-*` in `src/site.css`, not in `tokens.json`, because nothing but the shapes uses them. `npm test` fails if they drift from the palette.
 
 ## Differences from the first draft
 
@@ -74,5 +102,4 @@ The palette comes from the original portfolio, sampled from its archived pages.
 
 ## Still to come
 
-- Circles, squares and triangles as decorative accents. They are accents, not a code: a shape never stands for a layer, role or category.
 - Assembly motion: shapes settle into place once, with nothing looping, and everything stays still under reduced motion.

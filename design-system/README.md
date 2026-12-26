@@ -32,7 +32,7 @@ Full specs: [`Teletype.md`](Teletype.md), [`Geometric.md`](Geometric.md). The si
 1. **Dense but readable.** More content per screen than a marketing site. Text never goes below 13px, and prose stays under 70 characters a line.
 2. **The machine is the metaphor, not the costume.** Window chrome, prompts and status lines must carry real information: a path, a status, a count. A decoration with nothing to say is removed.
 3. **Functional color.** Color means place, type or status. Status always pairs a color with a word.
-4. **Each style has one texture.** Teletype's texture is monospace: IBM Plex Mono for chrome, labels and ids, with prose in Plex Sans. VT323 is for metrics only. Geometric's is flat color.
+4. **Each style has one texture.** Teletype's texture is monospace: IBM Plex Mono for chrome, labels and ids, with prose in Plex Sans. VT323 is for metrics only. Geometric's is flat color and simple shapes. The shapes are decoration, and the one exception to principle 2.
 5. **Honest surfaces, per style.** Teletype surfaces don't float: a hairline edge, no blur, no soft shadow. A style with glass surfaces has its contrast computed on the glass composite, never on the opaque swatch.
 6. **Content first, then effects.** Every page is complete static HTML. The following are all additive: scanlines, the caret and view transitions. Each switches off under reduced motion or increased contrast.
 
@@ -70,6 +70,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
   - Numerals: `--readout-fill`, `--display-fill`.
   - Gradients: `--mode-zero`. Start every gradient that uses a color token with it, or older Safari keeps the old mode's color after a switch.
   - Fills and markers: `--meter-fill`, `--tag-fill`, `--b88-*`, `--h2-prefix`.
+  - Shape accents: `--shape-*`, `--bullet-*`. Geometric draws them; in Teletype they are `none`.
   - Labels: `--nav-on`/`--nav-off`, `--crumb-sep`, `--disclose-open`/`--disclose-close`.
 
 ## Two axes, both scopable

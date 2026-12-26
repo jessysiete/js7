@@ -70,6 +70,7 @@ Changes from Workspace (theme-02): `section-case-studies` → `section-work`, `s
 - **tokens**: generated tokens plus component tokens, with one value per style. They cover:
   - surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`, `--chrome-title-fill`
   - shapes: `--card-*`, `--tab-*`, `--menu-*`, `--seg-*`
+  - shape accents: `--shape-*`, `--bullet-*`
   - buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`
   - lettering: `--display-*`, `--readout-*`
   - fills: `--meter-fill`, `--tag-fill`, `--b88-*`

@@ -224,7 +224,22 @@ const chromeBar = (title, extra = "") => `<div class="chrome"><span class="chrom
 
 // Breadcrumb trail as a sticky location bar: rendered as the first child of a page's article so its
 // containing block spans the whole scroll and it stays pinned under the menu bar across every page.
-const locationBar = (items) => `<nav aria-label="Breadcrumb" class="crumbs locationbar mono"><div class="page"><ol role="list">${items}</ol></div></nav>`;
+const locationBar = (items, extra = "") => `<nav aria-label="Breadcrumb" class="crumbs locationbar mono"><div class="page"><ol role="list">${items}</ol>${extra}</div></nav>`;
+
+/* ── shape accents: decoration only, so hidden from assistive technology. A style shows them through tokens ── */
+const SHAPE_COUNT = 3; // circle, square, triangle: the order site.css numbers them in
+const SHAPE_PATHS = ["M7 0A7 7 0 1 1 7 14A7 7 0 1 1 7 0Z", "M.5 .5H13.5V13.5H.5Z", "M14 0V14H0Z"];
+/** Give each heading on a page the next shape. Dialog titles have none. */
+const withShapes = (html) => { let n = 0; return html.replace(/<h2(?![^>]*chrome-title)([^>]*)>/g, (_, attrs) => `<h2${attrs} data-shape="${(n++ % SHAPE_COUNT) + 1}">`); };
+/** One shape per section id, in heading order, so each matches its section's heading. */
+const readProgress = (ids) => `<span class="read-progress" aria-hidden="true" data-read-progress hidden>${ids.map((id, i) => { const s = i % SHAPE_COUNT; return `<span data-shape="${s + 1}" data-reads="${id}">${["fill", "line"].map((c) => `<svg class="read-${c}" viewBox="0 0 14 14"><path d="${SHAPE_PATHS[s]}"/></svg>`).join("")}</span>`; }).join("")}</span>`;
+const SHAPE_ART = {
+  // the composition from the original portfolio
+  home: ["0 0 285 138", `<path class="red" d="M0 138 75 48H210L285 138Z"/><path class="accent" d="M255 28V103H200Z"/><circle class="blue" cx="171" cy="35" r="33"/><rect class="panel" x="84" y="72" width="26" height="46"/>`],
+  study: ["0 0 300 216", `<circle class="blue" cx="96" cy="84" r="74"/><path class="red" d="M60 216 120 120H240L300 216Z"/><path class="accent" d="M252 12V120H168Z"/><rect class="panel" x="26" y="142" width="44" height="72"/>`],
+  about: ["0 0 480 170", `<path class="red" d="M0 48H204L144 170H60Z"/><circle class="blue" cx="232" cy="116" r="54"/><path class="accent" d="M432 26V170H300Z"/><rect class="panel" x="374" y="98" width="40" height="70"/>`],
+};
+const shapeArt = (name) => `<svg class="shape-art shape-art-${name}" viewBox="${SHAPE_ART[name][0]}" aria-hidden="true" focusable="false">${SHAPE_ART[name][1]}</svg>`;
 
 /** The menu bar's one control for style and mode: a button showing the current pair, and the panel it opens. */
 const lookControl = () => `<button type="button" class="btn btn-secondary btn-sm look-btn" data-look-toggle aria-expanded="false" aria-controls="look-panel"><span class="look-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span class="look-short">Style</span><span class="look-now"><span class="sr">now </span><span data-look-now>${STYLES.labels[STYLES.list[0]]} · Dark</span></span></button>
@@ -347,7 +362,7 @@ function homeView(L, studies) {
 
   return `<section class="hero band" aria-labelledby="hero-title">
   <div class="hero-head page">
-    <h1 id="hero-title" class="display">Jessica Mendez</h1>
+    <div>${shapeArt("home")}<h1 id="hero-title" class="display">Jessica Mendez</h1></div>
     <div class="hero-side">
       <p class="role mono"><span class="prompt-glyph" aria-hidden="true">›</span> ${esc(SITE.jobTitle)} · ${esc(SITE.focus)}</p>
       <p class="lead">${esc(SITE.headline)}</p>
@@ -403,6 +418,7 @@ function homeView(L, studies) {
       <p>My work spans product discovery and requirements, UX design, service-desk and delivery operations in Jira, workflow automation, and applied AI with Claude and the Model Context Protocol. Previously, I worked for industry leaders: Piping Rock Health Products (vertically integrated manufacturer), General Assembly (ed-tech), DailyPay (fintech) and Lyft (ride-sharing). As a hobbyist project, I built and ran an e-commerce business, The Pintern.</p>
       <p>When I'm not working, you can find me cycling the South Shore roads of Long Island, graphic designing, reading a good book, or exploring new technologies.</p>
     </div>
+    <div>
     <div class="window contact" id="contact">
       ${chromeBar("~/contact")}
       <div class="window-body">
@@ -411,6 +427,8 @@ function homeView(L, studies) {
         <p class="contact-mail"><a href="mailto:${SITE.email}" class="mono">${SITE.email}</a></p>
         <p class="cta-row"><button type="button" class="btn btn-primary" data-copy="${SITE.email}" data-copy-label="Email copied" data-track="copy_email" data-track-location="contact">Copy email</button><a class="btn btn-secondary" href="${SITE.sameAs[0]}" rel="me noopener">GitHub</a><a class="btn btn-secondary" href="${SITE.sameAs[1]}" rel="me noopener">LinkedIn</a></p>
       </div>
+    </div>
+    ${shapeArt("about")}
     </div>
   </div>
 </section>`;
@@ -428,12 +446,14 @@ function studyView(L, s, studies) {
   const toc = [...main.flatMap((x, i) => (i === 1 ? [[x.id, x.title], ["decisions", "Key decisions"]] : [[x.id, x.title]])), ...(deep ? [[deep.id, "Deep dive"]] : [])];
   const decisions = `<section class="cs-section" id="${s.slug}-decisions" aria-labelledby="${s.slug}-decisions-h"><h2 id="${s.slug}-decisions-h">Key decisions</h2><ol class="decisions" role="list">${s.decisions.map((d) => `<li class="decision window">${chromeBar("decision")}<div class="window-body"><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p></div></li>`).join("")}</ol></section>`;
   const body = main.map((x, i) => `<section class="cs-section" id="${s.slug}-${x.id}" aria-labelledby="${s.slug}-${x.id}-h"><h2 id="${s.slug}-${x.id}-h">${esc(x.title)}</h2>${markdown(x.body, ctx)}</section>${i === 1 ? decisions : ""}`).join("\n");
+  const readIds = toc.filter(([id]) => id !== deep?.id).map(([id]) => `${s.slug}-${id}`);
   return `<article class="study" aria-labelledby="${s.slug}-title">
-  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.anchor("home", "work")}">work</a></li><li aria-current="page">${esc(s.slug)}</li>`)}
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.anchor("home", "work")}">work</a></li><li aria-current="page">${esc(s.slug)}</li>`, readProgress(readIds))}
   <div class="band study-head">
     <div class="page">
       <p class="card-meta">${esc(s.type)} · ${esc(s.subtitle)}${s.status ? ` ${badge(s.status)}` : ""}</p>
       <h1 id="${s.slug}-title" class="h1">${esc(s.title)}</h1>
+      ${shapeArt("study")}
       ${paras(s.lede).map((t) => `<p class="lead">${esc(t)}</p>`).join("\n      ")}
       ${s.metrics.length ? `<ul class="readouts" role="list" aria-label="Impact at a glance">${s.metrics.map((m) => `<li class="readout-card"><span class="readout">${esc(m.value)}</span><span class="readout-label">${esc(m.label)}</span></li>`).join("")}</ul>` : ""}
     </div>
@@ -477,7 +497,7 @@ const STYLE_NOTES = {
     concerns: {
       Modes: "Dark: near-black gallery with cream text. Light: sand with charcoal text and navy bars",
       Surfaces: "Flat panels, 1px exposed rules, no shadow",
-      Shape: "Round buttons, filters and tags. Cards like folders, with an outlined tab",
+      Shape: "Round buttons, filters and tags. Cards like folders, with an outlined tab. Circles, squares and triangles as decoration",
       Type: "Manrope, DM Mono labels",
       Accent: "Red + blue. Selection is yellow in dark mode, green in light mode",
       Motion: "Linked panels shift on hover",
@@ -958,7 +978,7 @@ async function main() {
   // single-file artifact ship it without an import; it stays one source, tested separately.
   const inlineMod = async (f) => (await readFile(p(f), "utf8")).replace(/^export\s+/gm, "");
   consentJs = (await inlineMod("src/consent.mjs")).replace(/^\s*\/\/.*\n/gm, "").replace(/\n{2,}/g, "\n");
-  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
+  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await inlineMod("src/reading-progress.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
@@ -980,7 +1000,7 @@ async function main() {
   await mkdir(join(out, "assets"), { recursive: true });
   await mkdir(join(out, "design-system"), { recursive: true });
   const write = async (rel, content) => { await mkdir(dirname(join(out, rel)), { recursive: true }); await writeFile(join(out, rel), content); };
-  const shell = (id, inner, path) => `${header(S, id)}<main id="main" tabindex="-1">${inner}</main>${footer(S, path)}`;
+  const shell = (id, inner, path) => `${header(S, id)}<main id="main" tabindex="-1">${withShapes(inner)}</main>${footer(S, path)}`;
 
   await write("index.html", doc({ L: S, ...pagesMeta.home, alt: "/llms.txt", ld: ldHome, body: shell("home", homeView(S, studies), "~") }));
   for (const s of studies) {
@@ -1012,9 +1032,9 @@ async function main() {
   if (process.env.ARTIFACT) {
   const B = linker("bundle");
   const views = [
-    `<div data-view="top" data-path="~">${homeView(B, studies)}</div>`,
-    ...studies.map((s) => `<div data-view="${s.slug}" data-path="~/work/${s.slug}">${studyView(B, s, studies)}</div>`),
-    `<div data-view="system" data-path="~/system">${systemView(B, tokens, contrastMd)}</div>`,
+    `<div data-view="top" data-path="~">${withShapes(homeView(B, studies))}</div>`,
+    ...studies.map((s) => `<div data-view="${s.slug}" data-path="~/work/${s.slug}">${withShapes(studyView(B, s, studies))}</div>`),
+    `<div data-view="system" data-path="~/system">${withShapes(systemView(B, tokens, contrastMd))}</div>`,
   ].join("\n");
   const bundleBody = `${header(B, "home")}<main id="main" tabindex="-1">${views}</main>${footer(B, "~")}`;
   await mkdir(p("artifact"), { recursive: true });

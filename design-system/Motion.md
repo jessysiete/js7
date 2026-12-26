@@ -31,6 +31,7 @@ Motion in JS7 is quick and functional: it confirms a change, it never decorates.
 - **Page navigation.** Cross-document view transitions (`@view-transition { navigation: auto; }`) cross-fade between pages in supporting browsers.
 - **Evidence tier.** `details::details-content` animates `block-size` with `interpolate-size: allow-keywords`; content is in the DOM whether open or not.
 - **Command palette.** Native `<dialog>`; opens without animation so typing can start immediately.
+- **Reading progress (Geometric).** On case studies the current section's shape fills as the reader scrolls. It follows the scroll and never runs by itself. Under reduced motion it holds still at half.
 - **Toast.** Slides up 0.5rem and fades in over `standard`; auto-dismisses at 5s, paused on hover.
 
 ## Reduced motion

@@ -255,6 +255,33 @@
     }
   }
 
+  /* ── reading progress on case studies: a shape per section, in the location bar ──
+     Outline: still to read. Part filled: the current section. Solid: read. Decorative, so the CSS shows it
+     only in styles with shapes. */
+  $$("[data-read-progress]").forEach((bar) => {
+    const marks = $$("[data-reads]", bar).map((mark) => ({ mark, section: document.getElementById(mark.dataset.reads) })).filter((m) => m.section);
+    if (!marks.length) return;
+    let queued = false;
+    const sync = () => {
+      queued = false;
+      if (bar.closest("[data-view][hidden]")) return; // bundle: another view is showing
+      // just under where a jump lands, so the section jumped to is the current one, even on a tall screen
+      const line = bar.closest(".locationbar").getBoundingClientRect().bottom + 96;
+      const atEnd = scrollY > 0 && innerHeight + scrollY >= root.scrollHeight - 2;
+      readShares(marks.map((m) => m.section.getBoundingClientRect()), line, atEnd).forEach((share, i) => {
+        // the current shape always shows some fill and some outline; with reduced motion it holds still at half
+        const shown = share === 0 || share === 1 ? share : reduced ? 0.5 : 0.2 + share * 0.7;
+        marks[i].mark.style.setProperty("--read", `${Math.round(shown * 100)}%`);
+      });
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(sync); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    if (bundle) addEventListener("hashchange", queue);
+    bar.hidden = false;
+    sync();
+  });
+
   /* ── command palette ── */
   const dlg = $("#palette");
   const input = $("#palette-q");

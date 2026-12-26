@@ -139,6 +139,26 @@
     --seg-wrap-gap: 0px;
     --seg-wrap-radius: 0px;
     --close-radius: var(--radius-sm);
+    /* shape accents: none in Teletype */
+    --shape-mark: none;
+    --shape-display: inline;
+    --shape-size: auto;
+    --shape-gap: 0px;
+    --shape-fill-1: transparent;
+    --shape-fill-2: transparent;
+    --shape-fill-3: transparent;
+    --shape-clip-1: none;
+    --shape-clip-2: none;
+    --shape-clip-3: none;
+    --shape-red: transparent;
+    --shape-blue: transparent;
+    --shape-accent: transparent;
+    --shape-panel: transparent;
+    --shape-frame: transparent;
+    --shape-art: none;
+    --shape-progress: none;
+    --bullet-mark: none;
+    --bullet-color: var(--marker-color);
   }
   /* Every token above needs a value here too: a Geometric panel inside a Teletype page inherits any that's missing. */
   [data-style="geometric"] {
@@ -255,6 +275,27 @@
     --seg-wrap-gap: var(--space-2xs);
     --seg-wrap-radius: var(--radius-pill);
     --close-radius: 50%;
+    /* shape accents: decoration only, never a code for a type, role or section. Four pigments from the light
+       palette stay the same in both modes. The triangle, the rectangle and its frame swap colors with the mode. */
+    --shape-red: #a1281a;
+    --shape-blue: #2d3e90;
+    --shape-accent: light-dark(#4e6851, #fbc359);
+    --shape-panel: light-dark(#11100e, #ebdfcc);
+    --shape-frame: light-dark(#fbc359, #4e6851);
+    --shape-mark: "";
+    --shape-display: inline-block;
+    --shape-size: 0.62em;
+    --shape-gap: 0.42em;
+    --shape-fill-1: var(--shape-blue);
+    --shape-fill-2: var(--shape-red);
+    --shape-fill-3: var(--shape-accent);
+    --shape-clip-1: circle(50%);
+    --shape-clip-2: inset(4%);
+    --shape-clip-3: polygon(100% 0, 100% 100%, 0 100%);
+    --shape-art: block;
+    --shape-progress: flex;
+    --bullet-mark: "";
+    --bullet-color: transparent; /* the shape is drawn over the browser's own marker, which stays in the list */
   }
   /* the narrowest phones: all four menu items fit */
   @media (max-width: 374px) { [data-style="teletype"] { --menu-phone-pad: 0.3125rem; } }
@@ -409,7 +450,18 @@
      every breakpoint. Its containing block is the page article, so it stays pinned for the whole
      scroll, not just the hero band. --menubar-h is measured by site.js (fallbacks above). */
   .locationbar { position: sticky; top: calc(var(--menubar-h, 3.5rem) - 2px); margin-top: -2px; z-index: 40; background: color-mix(in srgb, var(--color-bg) 88%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: var(--border-width) solid var(--window-border); }
-  .locationbar .page { padding-block: var(--space-xs) var(--space-xs); }
+  .locationbar .page { display: flex; align-items: center; justify-content: space-between; gap: var(--space-xs); padding-block: var(--space-xs) var(--space-xs); }
+  /* case studies: one shape per section, the same as its heading's. An outline is still to read, the current
+     one fills from the bottom, a solid one is read. site.js shows it and sets --read */
+  .locationbar ol { flex: 1; }
+  .read-progress { flex: none; display: var(--shape-progress); gap: 0.375rem; }
+  .read-progress[hidden] { display: none; }
+  .read-progress > span { display: grid; }
+  .read-progress svg { grid-area: 1 / 1; width: 0.875rem; height: 0.875rem; overflow: visible; }
+  .read-line { fill: none; stroke: var(--color-text-secondary); }
+  .read-fill { fill: var(--shape-fill); clip-path: inset(calc(100% - var(--read, 0%)) 0 0 0); }
+  @media (max-width: 400px) { .read-progress { gap: 0.1875rem; } .read-progress svg { width: 0.625rem; height: 0.625rem; } }
+  @media (max-width: 350px) { .read-progress { gap: 0.125rem; } .read-progress svg { width: 0.5rem; height: 0.5rem; } } /* the longest path stays on one line */
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .locationbar { background: var(--color-bg); } }
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .locationbar { background: var(--color-bg); } }
 
@@ -436,6 +488,20 @@
   .lead + .lead { margin-top: var(--space-sm); }
   @media (max-width: 860px) { .hero-head { grid-template-columns: minmax(0, 1fr); } }
 
+  /* shape compositions: only in space a layout already leaves blank */
+  .shape-art { display: var(--shape-art); height: auto; }
+  .shape-art .red { fill: var(--shape-red); }
+  .shape-art .blue { fill: var(--shape-blue); stroke: var(--color-bg); stroke-width: 4; }
+  .shape-art .accent { fill: var(--shape-accent); }
+  .shape-art .panel { fill: var(--shape-panel); stroke: var(--shape-frame); stroke-width: 4; }
+  .shape-art-home { width: 17.8125rem; margin-bottom: 1.75rem; }
+  .shape-art-about { width: 100%; margin-top: var(--space-2xl); }
+  .study-head .page { position: relative; }
+  .shape-art-study { position: absolute; top: 0; right: max(var(--space-gutter), env(safe-area-inset-right, 0px)); width: 18.75rem; }
+  @media (max-width: 1100px) { .shape-art-study { display: none; } }
+  @media (max-width: 900px) { .shape-art-about { display: none; } }
+  @media (max-width: 860px) { .shape-art-home { width: 13.125rem; margin-bottom: 1.25rem; } }
+
   .work-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-lg); }
   .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-lg); }
   .built-grid, .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); align-items: start; }
@@ -454,10 +520,18 @@
   .study-aside .toc { position: sticky; top: calc(var(--chrome-offset, 6rem) + var(--space-md)); }
   .prose { display: grid; gap: var(--space-xl); max-width: 46rem; }
   .cs-section { display: grid; gap: var(--space-md); }
+  /* one shape before each heading, taken in turn: circle, square, triangle. The build numbers them */
+  [data-shape="1"] { --shape-fill: var(--shape-fill-1); --shape-clip: var(--shape-clip-1); }
+  [data-shape="2"] { --shape-fill: var(--shape-fill-2); --shape-clip: var(--shape-clip-2); }
+  [data-shape="3"] { --shape-fill: var(--shape-fill-3); --shape-clip: var(--shape-clip-3); }
+  h2[data-shape]::before { content: var(--shape-mark) / ""; display: var(--shape-display); width: var(--shape-size); height: var(--shape-size); margin-right: var(--shape-gap); background: var(--shape-fill); clip-path: var(--shape-clip); }
   .cs-section > h2::before { content: var(--h2-prefix) / ""; color: var(--h2-prefix-color); font-family: var(--font-ui); }
   .cs-section h3 { margin-top: var(--space-sm); }
   .cs-section ul:not([role]), .cs-section ol:not([role]) { padding-left: 1.25rem; display: grid; gap: var(--space-xs); }
   .cs-section li::marker { color: var(--marker-color); }
+  .cs-section ul:not([role]) > li { position: relative; }
+  .cs-section ul:not([role]) > li::marker { color: var(--bullet-color); }
+  .cs-section ul:not([role]) > li::before { content: var(--bullet-mark) / ""; position: absolute; left: -1.2rem; top: 0.55em; width: 0.5em; height: 0.5em; background: var(--shape-red); }
   @media (max-width: 1000px) {
     .study-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
     .study-aside .toc { position: static; }

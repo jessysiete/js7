@@ -41,7 +41,7 @@ const js = await readFile(join(DIST, "assets/site.js"), "utf8");
   const { spawnSync } = await import("node:child_process");
   const r = spawnSync(process.execPath, ["--check", join(DIST, "assets/site.js")], { encoding: "utf8" });
   if (r.status !== 0) fail("assets/site.js", `syntax error:\n${r.stderr.trim()}`);
-  if (!/function filterCommands/.test(js) || !/function pickActive/.test(js)) fail("assets/site.js", "inlined helper modules (nav-active, palette-filter) are missing");
+  if (!/function filterCommands/.test(js) || !/function pickActive/.test(js) || !/function readShares/.test(js)) fail("assets/site.js", "inlined helper modules (nav-active, palette-filter, reading-progress) are missing");
 }
 // sitemap.xml and llms.txt must only list pages that exist.
 {
@@ -229,6 +229,35 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   const components = rules.slice(rules.indexOf("@layer reset {"));
   if (/\[data-style/.test(components)) fail("assets/site.css", "a component rule names a style: use a token instead");
 }
+// Shape accents are decoration: hidden from assistive technology, never above content, and only drawn by a
+// style that has them (JS7-1160).
+{
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const own = (style) => rules.match(new RegExp(`\\[data-style="${style}"\\] \\{([^}]*)\\}`))?.[1] || "";
+  const token = (style, name) => own(style).match(new RegExp(`${name}: ([^;]*);`))?.[1];
+  for (const name of ["--shape-mark", "--shape-art", "--shape-progress", "--bullet-mark"]) if (token("teletype", name) !== "none") fail("assets/site.css", `Teletype draws no shapes, so ${name} must be none`);
+  // The shapes keep the light palette's pigments in both modes, so their values follow tokens.json.
+  const { color } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
+  const g = (k) => color.geometric[k].$value, bg = color.geometric.bg;
+  const want = {
+    "--shape-red": g("primary"),
+    "--shape-blue": g("focus-ring"),
+    "--shape-accent": `light-dark(${g("secondary")}, ${g("secondary-on-chrome")})`,
+    "--shape-panel": `light-dark(${bg.$extensions["com.jessysiete"].dark}, ${bg.$value})`,
+    "--shape-frame": `light-dark(${g("secondary-on-chrome")}, ${g("secondary")})`,
+  };
+  for (const [name, value] of Object.entries(want)) if (token("geometric", name) !== value) fail("assets/site.css", `Geometric's ${name} must be ${value}, to match tokens.json`);
+  for (const [, sel, body] of rules.matchAll(/([^{}]*(?:shape-art|read-|\[data-shape\])[^{}]*)\{([^{}]*)\}/g)) if (/z-index/.test(body)) fail("assets/site.css", `${sel.trim()} must not set a z-index: shapes never sit above content`);
+  for (const f of files) {
+    const page = await readFile(join(DIST, f), "utf8");
+    for (const [tag] of page.matchAll(/<(?:svg|span) class="(?:shape-art|read-progress)[^>]*>/g)) if (!tag.includes('aria-hidden="true"')) fail(f, `${tag} must be aria-hidden`);
+    for (const [tag] of page.matchAll(/<h2[^>]*>/g)) if (!/chrome-title/.test(tag) && !/data-shape="[1-3]"/.test(tag)) fail(f, `${tag} has no shape`);
+    // Reading progress: each shape points at a section that exists, and matches the shape on its heading.
+    const marks = [...page.matchAll(/<span data-shape="(\d)" data-reads="([^"]+)">/g)];
+    if (/^work[\\/]/.test(f) && !marks.length) fail(f, "has no reading progress");
+    for (const [, shape, id] of marks) if (page.split(`<section class="cs-section" id="${id}"`)[1]?.match(/<h2[^>]*data-shape="(\d)"/)?.[1] !== shape) fail(f, `the progress shape for #${id} doesn't match its heading`);
+  }
+}
 // Kit page: nothing in it scrolls sideways or gets cut off (JS7-1223). Cards fit their frame, and the file
 // viewer wraps long lines.
 {
@@ -360,7 +389,7 @@ if (!/\.cl-legend > div \{ display: contents; \}/.test(css)) fail("assets/site.c
     const rel = page.match(/<section class="cs-section related"[\s\S]*?<\/section>/)?.[0] || "";
     const shown = [...rel.matchAll(/href="\/work\/([^/]+)\/"/g)].map((m) => m[1]);
     if (JSON.stringify(shown) !== JSON.stringify(r.related || [])) fail(f, `Related work shows [${shown}] but related: is [${r.related || []}]`);
-    if ((r.related || []).length && !/<h2 id="[^"]+-related-h">Related work<\/h2>/.test(rel)) fail(f, "Related work section is missing its heading");
+    if ((r.related || []).length && !/<h2 id="[^"]+-related-h"[^>]*>Related work<\/h2>/.test(rel)) fail(f, "Related work section is missing its heading");
     const pager = page.match(/<nav class="pager"[\s\S]*?<\/nav>/)?.[0] || "";
     const labels = [...pager.matchAll(/<span>([^<]+)<\/span><\/a>/g)].map((m) => decode(m[1]));
     const prev = recs[(i - 1 + recs.length) % recs.length], next = recs[(i + 1) % recs.length];
