@@ -139,7 +139,7 @@
   --link-thickness: 2px;
   --lift: -5px; /* Linked panels displace directly; nothing floats. */
   --scanlines: 0;
-  --grid-line: color-mix(in srgb, var(--color-text) 4%, transparent);
+  --grid-line: color-mix(in srgb, var(--color-text) 14%, transparent); /* Faint dot grid behind the page. Dots are smaller than lines, so they need more color to show. */
   --glass-filter: none;
   --glass-alpha: 100%;
   --chrome-glyphs: "■ ● ▲";

@@ -87,8 +87,7 @@
   /* Every token above needs a value here too: a Geometric panel inside a Teletype page inherits any that's missing. */
   [data-style="geometric"] {
     --page-backdrop:
-      linear-gradient(var(--grid-line) var(--mode-zero) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, var(--grid-line) var(--mode-zero) 1px, transparent 1px) 0 0 / 48px 48px;
+      radial-gradient(circle, var(--grid-line) var(--mode-zero) 1px, transparent 1.5px) 0 0 / 24px 24px;
     --window-fill: var(--color-surface);
     --window-border: var(--color-border);
     --bar-fill: var(--color-chrome);

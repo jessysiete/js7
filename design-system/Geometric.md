@@ -12,7 +12,7 @@ It should feel curious, precise and tactile: part study desk, part design archiv
 
 | Role | Value |
 |---|---|
-| Ground | Near-black `#11100e`, with a faint cream grid |
+| Ground | Near-black `#11100e`, with a faint grid of cream dots, 24px apart |
 | Panels | `#191816`, edged with a 1px cream rule |
 | Text | Warm cream `#f1ead9` |
 | Primary | Signal red `#c72b24` |
@@ -27,7 +27,7 @@ The palette comes from the original portfolio, sampled from its archived pages.
 
 | Role | Value |
 |---|---|
-| Ground and panels | Sand `#ebdfcc`, with a faint charcoal grid. Panels are outlined, not filled |
+| Ground and panels | Sand `#ebdfcc`, with a faint grid of charcoal dots, 24px apart. Panels are outlined, not filled |
 | Panel edges | A 1px green rule `#4e6851` |
 | Text | Charcoal `#303030` |
 | Primary | Brick red `#a1281a`, also the readouts |
