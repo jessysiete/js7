@@ -76,4 +76,3 @@ The palette comes from the original portfolio, sampled from its archived pages.
 
 - Circles, squares and triangles as decorative accents. They are accents, not a code: a shape never stands for a layer, role or category.
 - Assembly motion: shapes settle into place once, with nothing looping, and everything stays still under reduced motion.
-- A control for choosing the style on the live site.

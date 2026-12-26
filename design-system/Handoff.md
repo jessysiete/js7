@@ -16,7 +16,7 @@ Three optional `styleMeta` fields cover a style that is still being built:
 - `modes: ["dark"]` says it has one mode. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that mode only and fails if the slots differ. To add the other mode, fill in its values and remove `modes`.
 - `fonts` holds its own font URL. Only the pages that preview the style load it: `/system/` and the kit's cards. Move the families into the shared `fonts` URL when the style goes live.
 
-A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses none of the three now. Its fonts moved into the shared URL when visitors could choose it; the browser downloads a font file only when a page uses it.
+A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `STYLE_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses none of the three now. Its fonts moved into the shared URL when visitors could choose it; the browser downloads a font file only when a page uses it.
 
 ## Token naming
 

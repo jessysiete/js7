@@ -105,7 +105,7 @@ The favicon is `favicon.svg`: a `>` prompt with a pink caret.
 
 ## Components
 
-Twelve families: **Window, Button, Input, Badge/Tag, Readout, Meter, Process table, Command palette, Toast, Status bar, Evidence tier, 88×31 badge.** Contracts, states and accessibility notes: [`Components.md`](Components.md).
+Thirteen families: **Window, Button, Input, Badge/Tag, Readout, Meter, Process table, Style panel, Command palette, Toast, Status bar, Evidence tier, 88×31 badge.** Contracts, states and accessibility notes: [`Components.md`](Components.md).
 
 ## More
 

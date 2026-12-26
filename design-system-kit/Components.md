@@ -47,13 +47,13 @@ The work index as `top` output. A real `<table>` with a caption and `scope="col"
 `button.chip[aria-pressed]` in a labelled `role="group"`. Filters the process table and the work grid together; an `<output aria-live="polite">` announces "2 of 4 shown". With JavaScript off, everything shows.
 
 ## Command palette
-A native modal `<dialog>`: ⌘K / Ctrl+K or `/` opens it, Esc closes it, focus returns to the trigger. The input is a `combobox` controlling a `listbox`; ↑/↓ move `aria-activedescendant`, Enter runs. Commands: open any page, switch mode, copy email. Values are written with `textContent`.
+A native modal `<dialog>`: ⌘K / Ctrl+K or `/` opens it, Esc closes it, focus returns to the trigger. The input is a `combobox` controlling a `listbox`; ↑/↓ move `aria-activedescendant`, Enter runs. Commands: open any page, choose a style or mode, copy email. Values are written with `textContent`.
 
 ## Toast
 Polite live region, bottom-right. Auto-dismiss at 5s, paused on hover. Never the only place an outcome is stated for a destructive action (there are none on this site).
 
 ## Status bar
-The page footer: `● ready · path · style · mode · version · build date` (a terminal status line in Teletype), then contact, machine-readable links, and the 88×31 badges. The mode value is a button that switches between dark and light.
+The page footer: `● ready · path · style · mode · version · build date` (a terminal status line in Teletype), then contact, machine-readable links, and the 88×31 badges. The style and mode values are buttons: each switches to the next style or mode.
 
 ## Location bar
 The breadcrumb trail (`nav.crumbs.locationbar`) rendered as the first child of a page's `<article>`, so it sticks under the menu bar for the whole scroll, not just the hero. Sits at `top: var(--menubar-h)` (measured by `site.js` into `--menubar-h` / `--chrome-offset`, with static fallbacks that grow under 760px where the menu bar wraps). The menu bar itself stays sticky at every breakpoint; the context rail (`.study-aside`) and anchor `scroll-padding-top` both offset by `--chrome-offset`. Translucent fill that goes opaque under reduced transparency / increased contrast / no `backdrop-filter`. Home has none (it is the root).
