@@ -46,6 +46,8 @@ tools/
   link-test.mjs             unit tests for src/inline-markdown.mjs (unsafe, external and same-site links)
   serve.mjs                 tiny static server
   export-ds.mjs             writes the generated half of design-system-kit/ (tokens, bundle.css, docs); runs first in npm run build
+  export-figma.mjs          writes design-system/figma/, the tokens as Figma variables; runs in npm run build (npm run figma lists what it leaves out)
+  figma-test.mjs            the Figma files share one set of names, and every color matches tokens.json
 build.mjs                   the generator
 Procfile                    Heroku: web process (tools/serve.mjs)
 .githooks/pre-commit        rejects build outputs and local files

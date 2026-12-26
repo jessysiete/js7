@@ -1,0 +1,933 @@
+{
+  "$extensions": {
+    "com.figma.modeName": "Geometric dark",
+    "com.jessysiete": {
+      "version": "3.7.0",
+      "source": "design-system/tokens.json",
+      "generator": "tools/export-figma.mjs"
+    }
+  },
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.06666666666666667,
+          0.06274509803921569,
+          0.054901960784313725
+        ],
+        "alpha": 1,
+        "hex": "#11100e"
+      },
+      "$description": "Page ground: near-black gallery in dark mode, sand in light mode."
+    },
+    "surface": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09803921568627451,
+          0.09411764705882353,
+          0.08627450980392157
+        ],
+        "alpha": 1,
+        "hex": "#191816"
+      },
+      "$description": "Panels. In light mode they match the ground, and their edges do the work."
+    },
+    "surface-sunken": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.03529411764705882,
+          0.03137254901960784,
+          0.023529411764705882
+        ],
+        "alpha": 1,
+        "hex": "#090806"
+      },
+      "$description": "Recessed wells, code and metadata bands."
+    },
+    "chrome": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.14901960784313725,
+          0.29411764705882354,
+          0.596078431372549
+        ],
+        "alpha": 1,
+        "hex": "#264b98"
+      },
+      "$description": "Solid bars: cobalt in dark mode, navy in light mode."
+    },
+    "chrome-hi": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.19215686274509805,
+          0.34901960784313724,
+          0.6784313725490196
+        ],
+        "alpha": 1,
+        "hex": "#3159ad"
+      },
+      "$description": "Chrome highlight stop."
+    },
+    "chrome-lo": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09019607843137255,
+          0.21176470588235294,
+          0.43529411764705883
+        ],
+        "alpha": 1,
+        "hex": "#17366f"
+      },
+      "$description": "Chrome shadow stop."
+    },
+    "chrome-text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 1,
+        "hex": "#f1ead9"
+      },
+      "$description": "Text on chrome."
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 1,
+        "hex": "#f1ead9"
+      },
+      "$description": "Exposed rules and panel edges: cream in dark mode, green in light mode."
+    },
+    "text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 1,
+        "hex": "#f1ead9"
+      },
+      "$description": "Primary reading text."
+    },
+    "text-secondary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7686274509803922,
+          0.7372549019607844,
+          0.6745098039215687
+        ],
+        "alpha": 1,
+        "hex": "#c4bcac"
+      },
+      "$description": "Secondary prose and metadata."
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.592156862745098,
+          0.5607843137254902,
+          0.5019607843137255
+        ],
+        "alpha": 1,
+        "hex": "#978f80"
+      },
+      "$description": "Quiet labels only."
+    },
+    "text-on-accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 1,
+        "hex": "#f1ead9"
+      },
+      "$description": "Text on the red primary fill."
+    },
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7803921568627451,
+          0.16862745098039217,
+          0.1411764705882353
+        ],
+        "alpha": 1,
+        "hex": "#c72b24"
+      },
+      "$description": "Red: primary action and emphasis. Signal red in dark mode, brick red in light mode."
+    },
+    "primary-hover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6431372549019608,
+          0.12941176470588237,
+          0.10980392156862745
+        ],
+        "alpha": 1,
+        "hex": "#a4211c"
+      },
+      "$description": "Primary hover / pressed. Deepens in both modes, so text-on-accent stays above 4.5:1."
+    },
+    "primary-text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.4392156862745098,
+          0.4
+        ],
+        "alpha": 1,
+        "hex": "#ff7066"
+      },
+      "$description": "Red used as text."
+    },
+    "primary-on-chrome": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 1,
+        "hex": "#f1ead9"
+      },
+      "$description": "Accent text on chrome."
+    },
+    "secondary-on-chrome": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.7254901960784313,
+          0.1568627450980392
+        ],
+        "alpha": 1,
+        "hex": "#f1b928"
+      },
+      "$description": "Yellow on chrome in both modes: the wordmark [@], the pressed mode button, focus."
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.7254901960784313,
+          0.1568627450980392
+        ],
+        "alpha": 1,
+        "hex": "#f1b928"
+      },
+      "$description": "Selection bars and chips that are on: construction yellow in dark mode, green in light mode."
+    },
+    "secondary-text": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.803921568627451,
+          0.403921568627451
+        ],
+        "alpha": 1,
+        "hex": "#f4cd67"
+      },
+      "$description": "Secondary accent used as text."
+    },
+    "text-on-secondary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.06666666666666667,
+          0.06274509803921569,
+          0.054901960784313725
+        ],
+        "alpha": 1,
+        "hex": "#11100e"
+      },
+      "$description": "Text on secondary fills."
+    },
+    "link": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.7176470588235294,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#9bb7ff"
+      },
+      "$description": "Inline links: pale blue in dark mode, green in light mode."
+    },
+    "link-hover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7803921568627451,
+          0.8352941176470589,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#c7d5ff"
+      },
+      "$description": "Link hover."
+    },
+    "focus-ring": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.7254901960784313,
+          0.1568627450980392
+        ],
+        "alpha": 1,
+        "hex": "#f1b928"
+      },
+      "$description": "High-contrast keyboard focus."
+    },
+    "glow": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0,
+        "hex": "#000000"
+      },
+      "$description": "No glow: geometry stays flat."
+    },
+    "scanline": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0,
+          0,
+          0
+        ],
+        "alpha": 0,
+        "hex": "#000000"
+      },
+      "$description": "No scanlines."
+    },
+    "readout-hi": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 1,
+        "hex": "#f1ead9"
+      },
+      "$description": "Display/readout high stop."
+    },
+    "readout-lo": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8745098039215686,
+          0.20392156862745098,
+          0.16862745098039217
+        ],
+        "alpha": 1,
+        "hex": "#df342b"
+      },
+      "$description": "Display/readout low stop."
+    },
+    "mesh-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.06666666666666667,
+          0.06274509803921569,
+          0.054901960784313725
+        ],
+        "alpha": 1,
+        "hex": "#11100e"
+      },
+      "$description": "Flat ground; no mesh bloom."
+    },
+    "mesh-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.06666666666666667,
+          0.06274509803921569,
+          0.054901960784313725
+        ],
+        "alpha": 1,
+        "hex": "#11100e"
+      },
+      "$description": "Flat ground; no mesh bloom."
+    },
+    "mesh-3": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.06666666666666667,
+          0.06274509803921569,
+          0.054901960784313725
+        ],
+        "alpha": 1,
+        "hex": "#11100e"
+      },
+      "$description": "Flat ground; no mesh bloom."
+    },
+    "success": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4745098039215686,
+          0.7254901960784313,
+          0.5843137254901961
+        ],
+        "alpha": 1,
+        "hex": "#79b995"
+      },
+      "$description": "Status: live or complete."
+    },
+    "warning": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.7254901960784313,
+          0.1568627450980392
+        ],
+        "alpha": 1,
+        "hex": "#f1b928"
+      },
+      "$description": "Status: review."
+    },
+    "error": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1,
+          0.4392156862745098,
+          0.4
+        ],
+        "alpha": 1,
+        "hex": "#ff7066"
+      },
+      "$description": "Status: error."
+    },
+    "info": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.7176470588235294,
+          1
+        ],
+        "alpha": 1,
+        "hex": "#9bb7ff"
+      },
+      "$description": "Status: informational."
+    },
+    "section-home": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6274509803921569,
+          0.1803921568627451,
+          0.6705882352941176
+        ],
+        "alpha": 1,
+        "hex": "#a02eab"
+      },
+      "$description": "Section accent: home, and pages outside the menu. Magenta."
+    },
+    "section-work": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1843137254901961,
+          0.3686274509803922,
+          0.7450980392156863
+        ],
+        "alpha": 1,
+        "hex": "#2f5ebe"
+      },
+      "$description": "Section accent: work and case studies. Blue."
+    },
+    "section-system": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.32941176470588235,
+          0.40784313725490196,
+          0.3254901960784314
+        ],
+        "alpha": 1,
+        "hex": "#546853"
+      },
+      "$description": "Section accent: system. Green."
+    },
+    "section-about": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6941176470588235,
+          0.2196078431372549,
+          0.13333333333333333
+        ],
+        "alpha": 1,
+        "hex": "#b13822"
+      },
+      "$description": "Section accent: about. Red."
+    },
+    "section-skills": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43529411764705883,
+          0.3176470588235294,
+          0.6784313725490196
+        ],
+        "alpha": 1,
+        "hex": "#6f51ad"
+      },
+      "$description": "Section accent: skills. Purple."
+    }
+  },
+  "font": {
+    "display": {
+      "$type": "fontFamily",
+      "$value": "Manrope",
+      "$description": "Heavy geometric display for compressed, poster-scale statements."
+    },
+    "body": {
+      "$type": "fontFamily",
+      "$value": "Manrope",
+      "$description": "Neutral sans for prose."
+    },
+    "ui": {
+      "$type": "fontFamily",
+      "$value": "DM Mono",
+      "$description": "Compact technical labels and navigation."
+    },
+    "readout": {
+      "$type": "fontFamily",
+      "$value": "Manrope",
+      "$description": "Heavy geometric metrics."
+    },
+    "mono": {
+      "$type": "fontFamily",
+      "$value": "DM Mono",
+      "$description": "Code, ids and technical values."
+    }
+  },
+  "shape": {
+    "radius": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Cards, panels and the tabs on them."
+    },
+    "radius-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Wells, code and toasts."
+    },
+    "radius-pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "Buttons, chips, tags, badges and meters: fully round."
+    },
+    "radius-control": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Inputs and command rows. Softer than a pill, so long text has room."
+    },
+    "border-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      }
+    },
+    "border-strong": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "space": {
+    "3xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "2xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "xs": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "3xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "section": {
+      "$type": "dimension",
+      "$value": {
+        "value": 89.6,
+        "unit": "px"
+      },
+      "$description": "Gap between page bands."
+    },
+    "section-phone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Gap between page bands."
+    },
+    "gutter": {
+      "$type": "dimension",
+      "$value": {
+        "value": 57.6,
+        "unit": "px"
+      },
+      "$description": "Side gutter; never below 16px."
+    },
+    "gutter-phone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Side gutter; never below 16px."
+    },
+    "page": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1240,
+        "unit": "px"
+      },
+      "$description": "Max content width (1240px)."
+    },
+    "tap": {
+      "$type": "dimension",
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Minimum touch target."
+    }
+  },
+  "type": {
+    "display": {
+      "$type": "dimension",
+      "$value": {
+        "value": 72,
+        "unit": "px"
+      },
+      "$description": "Hero name only."
+    },
+    "display-phone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 41.2,
+        "unit": "px"
+      },
+      "$description": "Hero name only."
+    },
+    "h1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 52,
+        "unit": "px"
+      }
+    },
+    "h1-phone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32.58,
+        "unit": "px"
+      }
+    },
+    "h2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 34,
+        "unit": "px"
+      }
+    },
+    "h2-phone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24.29,
+        "unit": "px"
+      }
+    },
+    "h3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      }
+    },
+    "body-lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 19,
+        "unit": "px"
+      }
+    },
+    "body": {
+      "$type": "dimension",
+      "$value": {
+        "value": 17,
+        "unit": "px"
+      }
+    },
+    "body-sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 15,
+        "unit": "px"
+      }
+    },
+    "label": {
+      "$type": "dimension",
+      "$value": {
+        "value": 13,
+        "unit": "px"
+      },
+      "$description": "Floor. Nothing smaller than 13px."
+    },
+    "readout": {
+      "$type": "dimension",
+      "$value": {
+        "value": 60,
+        "unit": "px"
+      },
+      "$description": "Metric numerals (× readout-scale): VT323 in Teletype."
+    },
+    "readout-phone": {
+      "$type": "dimension",
+      "$value": {
+        "value": 41.36,
+        "unit": "px"
+      },
+      "$description": "Metric numerals (× readout-scale): VT323 in Teletype."
+    }
+  },
+  "motion": {
+    "duration-micro": {
+      "$type": "duration",
+      "$value": {
+        "value": 0.09,
+        "unit": "s"
+      }
+    },
+    "duration-fast": {
+      "$type": "duration",
+      "$value": {
+        "value": 0.14,
+        "unit": "s"
+      }
+    },
+    "duration-standard": {
+      "$type": "duration",
+      "$value": {
+        "value": 0.22,
+        "unit": "s"
+      }
+    },
+    "duration-complex": {
+      "$type": "duration",
+      "$value": {
+        "value": 0.36,
+        "unit": "s"
+      }
+    },
+    "duration-blink": {
+      "$type": "duration",
+      "$value": {
+        "value": 1.06,
+        "unit": "s"
+      },
+      "$description": "Caret blink period (steps(1))."
+    },
+    "duration-type": {
+      "$type": "duration",
+      "$value": {
+        "value": 0.022,
+        "unit": "s"
+      },
+      "$description": "Per-character typing delay in the boot line."
+    }
+  },
+  "behavior": {
+    "display-weight": {
+      "$type": "number",
+      "$value": 800
+    },
+    "link-thickness": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "lift": {
+      "$type": "dimension",
+      "$value": {
+        "value": -5,
+        "unit": "px"
+      },
+      "$description": "Linked panels displace directly; nothing floats."
+    },
+    "grid-line": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9450980392156862,
+          0.9176470588235294,
+          0.8509803921568627
+        ],
+        "alpha": 0.14,
+        "hex": "#f1ead9"
+      },
+      "$description": "Faint dot grid behind the page. Dots are smaller than lines, so they need more color to show."
+    },
+    "chrome-glyphs": {
+      "$type": "string",
+      "$value": "■ ● ▲"
+    },
+    "readout-weight": {
+      "$type": "number",
+      "$value": 800
+    }
+  }
+}
