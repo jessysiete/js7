@@ -4,7 +4,7 @@
    PICTURE the hero window: layer meters + a live, filterable process table of the work
    COLOUR Teletype: phosphor green + Hot Wire pink on violet-black (pink LCD plastic in light mode)
    TYPE   Teletype: IBM Plex Mono for chrome and headings, Plex Sans for prose, VT323 readouts
-   NEXT   Geometric (in progress, previewed on /system/ and the kit): near-black, cream, flat, square
+   NEXT   Geometric (in progress, previewed on /system/ and the kit): near-black and cream, or sand and navy; flat, square
    LAYOUT title across the top, the hero window full width beneath; windows in grids
           that collapse to one column under 600px; status bar at the foot
 
@@ -44,9 +44,15 @@
     --h2-prefix: "## ";
     --h2-prefix-color: var(--color-secondary-text);
     --marker-color: var(--color-secondary-text);
-    --wm-at-color: var(--color-secondary-text);
+    --wm-at-color: var(--color-secondary-on-chrome);
     --chip-on-bg: var(--color-secondary);
     --chip-on-fg: var(--color-text-on-secondary);
+    --chrome-chip-on-bg: var(--color-secondary);
+    --chrome-chip-on-fg: var(--color-text-on-secondary);
+    --chrome-focus: var(--color-focus-ring);
+    --chrome-link: var(--color-link);
+    --chrome-link-hover: var(--color-link-hover);
+    --chrome-muted: var(--color-text-muted);
     --h3-tracking: var(--display-tracking);
     --display-color: var(--color-text);
     --display-fill: none;
@@ -100,9 +106,16 @@
     --h2-prefix: "";
     --h2-prefix-color: var(--color-primary-text);
     --marker-color: var(--color-primary-text);
-    --wm-at-color: var(--color-secondary-text);
+    --wm-at-color: var(--color-secondary-on-chrome);
     --chip-on-bg: var(--color-secondary);
     --chip-on-fg: var(--color-text-on-secondary);
+    /* the light accent, green, is too dark to show on a navy bar, so what sits on a bar is yellow in both modes */
+    --chrome-chip-on-bg: var(--color-secondary-on-chrome);
+    --chrome-chip-on-fg: light-dark(var(--color-text), var(--color-text-on-secondary)); /* ink in both */
+    --chrome-focus: var(--color-secondary-on-chrome);
+    --chrome-link: var(--color-chrome-text);
+    --chrome-link-hover: var(--color-chrome-text);
+    --chrome-muted: color-mix(in srgb, var(--color-chrome-text) 70%, transparent);
     --h3-tracking: -0.03em; /* the display tracking closes the word gaps at card-title size */
     --display-color: var(--color-text);
     --display-fill: none;
@@ -246,9 +259,10 @@
   .menu { display: flex; gap: var(--space-2xs); }
   /* chrome context: control edges on bars draw with the chrome ink */
   .menubar, .statusbar, .chrome { --color-border: color-mix(in srgb, var(--color-chrome-text) 60%, transparent); }
+  :is(.menubar, .statusbar, .chrome, .code-bar) :focus-visible { outline-color: var(--chrome-focus); }
   .menubar .btn-secondary { background: transparent; color: var(--color-chrome-text); }
   .menu-link { display: inline-flex; align-items: center; min-height: var(--space-tap); padding-inline: var(--space-sm); font: 500 var(--text-body-sm)/1 var(--font-ui); color: inherit; text-decoration: none; border-radius: var(--radius-pill); }
-  .menu-link::before { content: var(--nav-off) / ""; color: var(--color-text-muted); }
+  .menu-link::before { content: var(--nav-off) / ""; color: var(--chrome-muted); }
   .menu-link[aria-current="page"] { background: color-mix(in srgb, var(--color-chrome-text) 10%, transparent); color: inherit; }
   /* Hover pill only on real pointers: on touch the :hover sticks on the last-tapped link,
      showing two filled pills at once alongside the aria-current one. */
@@ -273,6 +287,8 @@
   .statusbar { margin-top: var(--space-2xl); background: var(--bar-fill); -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); color: var(--color-chrome-text); border-top: var(--border-width) solid var(--window-border); }
   .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) var(--space-lg); padding: var(--space-xs) var(--space-gutter); font-size: var(--text-label); border-bottom: var(--rule); }
   /* status fields: plain text in Teletype; the chip tokens let a style box them */
+  .status-line a { color: var(--chrome-link); }
+  .status-line a:hover { color: var(--chrome-link-hover); }
   .status-line > span { padding: var(--status-chip-pad); background: var(--status-chip-fill); border-radius: var(--radius-pill); }
   .status-ok { color: var(--color-primary-on-chrome); }
   .footer-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: var(--space-lg); align-items: start; padding: var(--space-lg) var(--space-gutter) var(--space-xl); }
@@ -356,6 +372,7 @@
   .seg-btn { min-height: 2.25rem; min-width: 2.75rem; padding: 0 var(--space-sm); border: 0; background: transparent; font: 600 var(--text-label)/1 var(--font-ui); }
   .seg-btn + .seg-btn { border-left: var(--border-width) solid var(--color-border); }
   .seg-btn[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
+  .menubar .seg-btn[aria-pressed="true"] { background: var(--chrome-chip-on-bg); color: var(--chrome-chip-on-fg); }
 
   /* wraps on phones; each button draws its own edges so a second row stays boxed */
   .seg-wrap { flex-wrap: wrap; max-width: 100%; margin-top: var(--space-md); padding: 0 1px 1px 0; border: 0; overflow: visible; }
@@ -575,7 +592,7 @@
   .palette .when-touch { display: none; }
   /* real close control in the title bar, styled like a window's [x] */
   .window-close { margin: calc(var(--space-2xs) * -1) calc(var(--space-xs) * -1) calc(var(--space-2xs) * -1) auto; min-width: var(--space-tap); min-height: var(--space-tap); padding: 0 var(--space-xs); border: 0; background: transparent; color: inherit; font: 500 var(--text-label)/1 var(--font-ui); cursor: pointer; border-radius: var(--radius-sm); }
-  .window-close:hover { background: color-mix(in srgb, var(--color-chrome-text) 12%, transparent); color: var(--color-secondary-text); }
+  .window-close:hover { background: color-mix(in srgb, var(--color-chrome-text) 12%, transparent); color: var(--color-secondary-on-chrome); }
   .palette::backdrop { background: color-mix(in srgb, var(--color-bg) 75%, transparent); backdrop-filter: blur(2px); }
   .palette-body { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm) var(--space-md); border-bottom: var(--rule); }
   .prompt { color: var(--color-primary-text); font-weight: 600; }
@@ -624,7 +641,7 @@
   .b88-i b { font-weight: inherit; color: var(--color-secondary-text); }
 
   /* design system page */
-  .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); } /* two across: one style per row, dark beside light */
   .specimen { padding: var(--space-lg); background: var(--page-backdrop); background-color: var(--color-bg); color: var(--color-text); font-family: var(--font-body); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
   @media (max-width: 400px) { .specimen .chrome-glyphs { display: none; } } /* room for the style name */
   .spec-body { display: grid; gap: var(--space-md); }

@@ -16,7 +16,7 @@ Three optional `styleMeta` fields cover a style that is still being built:
 - `modes: ["dark"]` says it has one mode. Each color repeats that value in both slots, and `tools/contrast.mjs --check` checks that mode only and fails if the slots differ. To add the other mode, fill in its values and remove `modes`.
 - `fonts` holds its own font URL. Only the pages that preview the style load it: `/system/` and the kit's cards. Move the families into the shared `fonts` URL when the style goes live.
 
-A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses `modes` and `fonts`; its `published` flag went when `/system/` first showed it.
+A style the site serves also needs a `[data-style="…"]` block of component tokens in `src/site.css`, an entry in `STYLE_NOTES` (`build.mjs`) and type samples in `PREVIEW_TYPE` (`tools/export-ds.mjs`). `npm test` or the build fails without them. Geometric uses only `fonts` now; the other two went when `/system/` first showed it and when its light mode landed.
 
 ## Token naming
 
@@ -24,7 +24,7 @@ A style the site serves also needs a `[data-style="…"]` block of component tok
 
 ```
 --color-{bg|surface|surface-sunken|chrome|chrome-hi|chrome-lo|chrome-text|border|text|text-secondary|text-muted|text-on-accent}
---color-{primary|primary-hover|primary-text|primary-on-chrome|secondary|secondary-text|text-on-secondary}
+--color-{primary|primary-hover|primary-text|primary-on-chrome|secondary|secondary-text|secondary-on-chrome|text-on-secondary}
 --color-{link|link-hover|focus-ring|glow|scanline|readout-hi|readout-lo|mesh-1|mesh-2|mesh-3}
 --color-{success|warning|error|info}
 --color-section-{home|work|system|about|builds}

@@ -21,6 +21,7 @@
   --color-primary-hover: light-dark(#075a30, #a3ffc8); /* Primary hover / pressed. */
   --color-primary-text: light-dark(#075a30, #74ffad); /* Green as small text on bg, surface and surface-sunken: prompts, ps1. */
   --color-primary-on-chrome: light-dark(#075a30, #74ffad); /* Green as text on chrome: ● ready, current-nav ●. */
+  --color-secondary-on-chrome: light-dark(#9c0f6b, #ff6ec4); /* Pink on chrome: the wordmark [@]. */
   --color-secondary: light-dark(#b0127a, #ff4fb8); /* Hot Wire pink: selection bars, the caret, chips that are on, the ## prefix, focus. */
   --color-secondary-text: light-dark(#9c0f6b, #ff6ec4); /* Pink as small text: the wordmark [@], list markers, ## prefixes, 88×31 badges. */
   --color-text-on-secondary: light-dark(#ffffff, #1a0612); /* Text on a pink selection bar (the '87 file-menu highlight). */
@@ -75,44 +76,45 @@
   --readout-weight: 400;
 }
 [data-style="geometric"] {
-  --color-bg: light-dark(#11100e, #11100e); /* Page ground: near-black gallery. */
-  --color-surface: light-dark(#191816, #191816); /* Primary panels and project surfaces. */
-  --color-surface-sunken: light-dark(#090806, #090806); /* Recessed wells, code and metadata bands. */
-  --color-chrome: light-dark(#264b98, #264b98); /* Cobalt structural chrome. */
-  --color-chrome-hi: light-dark(#3159ad, #3159ad); /* Cobalt highlight stop. */
-  --color-chrome-lo: light-dark(#17366f, #17366f); /* Cobalt shadow stop. */
-  --color-chrome-text: light-dark(#f1ead9, #f1ead9); /* Text on cobalt chrome. */
-  --color-border: light-dark(#f1ead9, #f1ead9); /* Exposed rules and panel edges. */
-  --color-text: light-dark(#f1ead9, #f1ead9); /* Primary reading text. */
-  --color-text-secondary: light-dark(#c4bcac, #c4bcac); /* Secondary prose and metadata. */
-  --color-text-muted: light-dark(#978f80, #978f80); /* Quiet labels only. */
-  --color-text-on-accent: light-dark(#f1ead9, #f1ead9); /* Text on the red primary fill. */
-  --color-primary: light-dark(#c72b24, #c72b24); /* Signal red: primary action and emphasis. */
-  --color-primary-hover: light-dark(#a4211c, #a4211c); /* Primary hover / pressed. Deepens instead of brightening: any lighter red drops text-on-accent below 4.5:1. */
-  --color-primary-text: light-dark(#ff7066, #ff7066); /* Red used as text. */
-  --color-primary-on-chrome: light-dark(#f1ead9, #f1ead9); /* Accent text on cobalt chrome. */
-  --color-secondary: light-dark(#f1b928, #f1b928); /* Construction yellow: selection bars, chips that are on. */
-  --color-secondary-text: light-dark(#f4cd67, #f4cd67); /* Secondary accent used as text. */
-  --color-text-on-secondary: light-dark(#11100e, #11100e); /* Text on secondary fills. */
-  --color-link: light-dark(#9bb7ff, #9bb7ff); /* Inline links. */
-  --color-link-hover: light-dark(#c7d5ff, #c7d5ff); /* Link hover. */
-  --color-focus-ring: light-dark(#f1b928, #f1b928); /* High-contrast keyboard focus. */
+  --color-bg: light-dark(#ebdfcc, #11100e); /* Page ground: near-black gallery in dark mode, sand in light mode. */
+  --color-surface: light-dark(#ebdfcc, #191816); /* Panels. In light mode they match the ground, and their edges do the work. */
+  --color-surface-sunken: light-dark(#dcd1bf, #090806); /* Recessed wells, code and metadata bands. */
+  --color-chrome: light-dark(#17357a, #264b98); /* Title bars, menu bar, status bar: cobalt in dark mode, navy in light mode. */
+  --color-chrome-hi: light-dark(#2d3e90, #3159ad); /* Chrome highlight stop. */
+  --color-chrome-lo: light-dark(#102657, #17366f); /* Chrome shadow stop. */
+  --color-chrome-text: light-dark(#ebdfcc, #f1ead9); /* Text on chrome. */
+  --color-border: light-dark(#4e6851, #f1ead9); /* Exposed rules and panel edges: cream in dark mode, green in light mode. */
+  --color-text: light-dark(#303030, #f1ead9); /* Primary reading text. */
+  --color-text-secondary: light-dark(#484745, #c4bcac); /* Secondary prose and metadata. */
+  --color-text-muted: light-dark(#5c5954, #978f80); /* Quiet labels only. */
+  --color-text-on-accent: light-dark(#ebdfcc, #f1ead9); /* Text on the red primary fill. */
+  --color-primary: light-dark(#a1281a, #c72b24); /* Red: primary action and emphasis. Signal red in dark mode, brick red in light mode. */
+  --color-primary-hover: light-dark(#7f1e13, #a4211c); /* Primary hover / pressed. Deepens in both modes, so text-on-accent stays above 4.5:1. */
+  --color-primary-text: light-dark(#a1281a, #ff7066); /* Red used as text. */
+  --color-primary-on-chrome: light-dark(#ebdfcc, #f1ead9); /* Accent text on chrome. */
+  --color-secondary-on-chrome: light-dark(#fbc359, #f1b928); /* Yellow on chrome in both modes: the wordmark [@], the pressed mode button, focus. */
+  --color-secondary: light-dark(#4e6851, #f1b928); /* Selection bars and chips that are on: construction yellow in dark mode, green in light mode. */
+  --color-secondary-text: light-dark(#405743, #f4cd67); /* Secondary accent used as text. */
+  --color-text-on-secondary: light-dark(#ebdfcc, #11100e); /* Text on secondary fills. */
+  --color-link: light-dark(#405743, #9bb7ff); /* Inline links: pale blue in dark mode, green in light mode. */
+  --color-link-hover: light-dark(#2b3d2e, #c7d5ff); /* Link hover. */
+  --color-focus-ring: light-dark(#2d3e90, #f1b928); /* High-contrast keyboard focus. */
   --color-glow: light-dark(#00000000, #00000000); /* No glow: geometry stays flat. */
   --color-scanline: light-dark(#00000000, #00000000); /* No scanlines. */
-  --color-readout-hi: light-dark(#f1ead9, #f1ead9); /* Display/readout high stop. */
-  --color-readout-lo: light-dark(#df342b, #df342b); /* Display/readout low stop. */
-  --color-mesh-1: light-dark(#11100e, #11100e); /* Flat ground; no mesh bloom. */
-  --color-mesh-2: light-dark(#11100e, #11100e); /* Flat ground; no mesh bloom. */
-  --color-mesh-3: light-dark(#11100e, #11100e); /* Flat ground; no mesh bloom. */
-  --color-success: light-dark(#79b995, #79b995); /* Status: live or complete. */
-  --color-warning: light-dark(#f1b928, #f1b928); /* Status: review. */
-  --color-error: light-dark(#ff7066, #ff7066); /* Status: error. */
-  --color-info: light-dark(#9bb7ff, #9bb7ff); /* Status: informational. */
-  --color-section-home: light-dark(#9bb7ff, #9bb7ff); /* Section accent: home. */
-  --color-section-work: light-dark(#df342b, #df342b); /* Section accent: work. */
-  --color-section-system: light-dark(#79b995, #79b995); /* Section accent: system. */
-  --color-section-about: light-dark(#f1b928, #f1b928); /* Section accent: about. */
-  --color-section-builds: light-dark(#c4a7ef, #c4a7ef); /* Section accent: builds. */
+  --color-readout-hi: light-dark(#a1281a, #f1ead9); /* Display/readout high stop. */
+  --color-readout-lo: light-dark(#2d3e90, #df342b); /* Display/readout low stop. */
+  --color-mesh-1: light-dark(#ebdfcc, #11100e); /* Flat ground; no mesh bloom. */
+  --color-mesh-2: light-dark(#ebdfcc, #11100e); /* Flat ground; no mesh bloom. */
+  --color-mesh-3: light-dark(#ebdfcc, #11100e); /* Flat ground; no mesh bloom. */
+  --color-success: light-dark(#405743, #79b995); /* Status: live or complete. */
+  --color-warning: light-dark(#6b4d00, #f1b928); /* Status: review. */
+  --color-error: light-dark(#a1281a, #ff7066); /* Status: error. */
+  --color-info: light-dark(#2d3e90, #9bb7ff); /* Status: informational. */
+  --color-section-home: light-dark(#2d3e90, #9bb7ff); /* Section accent: home. */
+  --color-section-work: light-dark(#a1281a, #df342b); /* Section accent: work. */
+  --color-section-system: light-dark(#4e6851, #79b995); /* Section accent: system. */
+  --color-section-about: light-dark(#765600, #f1b928); /* Section accent: about. */
+  --color-section-builds: light-dark(#513874, #c4a7ef); /* Section accent: builds. */
   --font-display: Manrope, system-ui, sans-serif;
   --font-body: Manrope, system-ui, sans-serif;
   --font-ui: "DM Mono", ui-monospace, monospace;
@@ -180,7 +182,6 @@
 }
 [data-color-mode="light"] { color-scheme: light; }
 [data-color-mode="dark"] { color-scheme: dark; }
-[data-style="geometric"] { color-scheme: dark; } /* one mode so far, whatever data-color-mode says */
 @media (prefers-reduced-motion: reduce) {
   :root { --duration-micro: 0ms; --duration-fast: 0ms; --duration-standard: 0ms; --duration-complex: 0ms; --duration-type: 0ms; }
 }

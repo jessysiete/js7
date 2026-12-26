@@ -56,7 +56,7 @@ const PAIRS = [
   ["secondary-text", "bg", 4.5, "pink/lilac text"],
   ["secondary-text", "surface", 4.5, "pink/lilac text on windows"],
   ["secondary-text", "surface-sunken", 4.5, "pink/lilac text in wells, 88×31"],
-  ["secondary-text", "chrome", 4.5, "pink/lilac text on chrome: wordmark [@]"],
+  ["secondary-on-chrome", "chrome", 4.5, "secondary accent on chrome: wordmark [@]"],
   ["readout-hi", "bg", 3, "readout / display gradient, highlight stop (large)"],
   ["readout-lo", "bg", 3, "readout / display gradient, shadow stop (large)"],
   ["readout-hi", "surface", 3, "readout gradient on windows, highlight stop"],

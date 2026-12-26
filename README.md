@@ -70,10 +70,10 @@ Each page follows the evidence tiers from the strategy docs:
 
 ## Visual styles
 
-Teletype is the only live style, in dark and light mode. Geometric is in progress, in dark mode only.
+Teletype is the only live style. Geometric is in progress. Both have a dark and a light mode.
 
 - **Teletype** (`teletype`, live): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
-- **Geometric** (`geometric`, in progress): a near-black gallery. Cream type, square flat panels, signal red, cobalt title bars and construction yellow. `/system/` and `/system/kit/` preview it.
+- **Geometric** (`geometric`, in progress): a flat gallery of square panels. Cream type, signal red, cobalt title bars and construction yellow on near-black in dark mode; charcoal type, brick red, navy title bars and green on sand in light mode. `/system/` and `/system/kit/` preview it.
 
 The live site renders **Teletype only, dark by default**; the menu-bar control and command palette switch between dark and light mode. An earlier style, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 

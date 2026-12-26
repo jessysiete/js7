@@ -471,11 +471,11 @@ const STYLE_NOTES = {
   geometric: {
     readout: "heavy Manrope numerals",
     concerns: {
-      Modes: "Dark: near-black gallery with cream text. Light: not built yet",
-      Surfaces: "Flat panels, 1px cream rules, no shadow",
+      Modes: "Dark: near-black gallery with cream text. Light: sand with charcoal text and navy bars",
+      Surfaces: "Flat panels, 1px exposed rules, no shadow",
       Shape: "Square corners throughout",
       Type: "Manrope, DM Mono labels",
-      Accent: "Signal red + cobalt, yellow for selection",
+      Accent: "Red + blue. Selection is yellow in dark mode, green in light mode",
       Motion: "Linked panels shift on hover",
     },
   },
@@ -511,7 +511,7 @@ function systemView(L, tokens, contrastMd) {
     </div></div>
   </div>`;
   const comps = [
-    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Teletype: opaque, hairline edge. Geometric: a flat panel under a cobalt bar."],
+    ["Window", "The base container: chrome bar with a path-style title, body, optional status pill. Cards, dialogs, context panels and code blocks are all windows. Teletype: opaque, hairline edge. Geometric: a flat panel under a solid blue bar."],
     ["Button", "Primary (one per view), secondary, ghost; sm and default sizes. Teletype: square mono keys, the border lights on hover, a 1px nudge on press. Geometric: the same keys with square corners and a red primary."],
     ["Input", "Label above, 16px text, help below; error state sets aria-invalid and states the fix in words."],
     ["Badge / Tag", "Status badges always pair a dot with a word. Tags are mono, lowercase-friendly, non-interactive."],
@@ -529,8 +529,8 @@ function systemView(L, tokens, contrastMd) {
   <div class="band"><div class="page">
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
     <p class="lead">One token set, two styles. <strong>Teletype</strong>, the style this site runs on, is a terminal: phosphor green and Hot Wire pink on tube black in dark mode, pink LCD plastic in light mode, windows with title bars, mono labels and a status line. Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML.</p>
-    <p class="lead"><strong>Geometric</strong>, the next style, is a near-black gallery: cream type, square panels, and flashes of red, cobalt and yellow. Every component reads roles, never raw values, so a style or a mode can be applied to the whole page or to one panel.</p>
-    <p class="note"><strong>Teletype is live</strong>, in dark mode by default. <strong>Geometric is a work in progress</strong>: you can preview it here and in the kit, in dark mode only, and the rest of the site doesn't use it yet.</p>
+    <p class="lead"><strong>Geometric</strong>, the next style, is a flat gallery of square panels: cream type on near-black with flashes of red, cobalt and yellow in dark mode, and charcoal on sand with navy, brick red and green in light mode. Every component reads roles, never raw values, so a style or a mode can be applied to the whole page or to one panel.</p>
+    <p class="note"><strong>Teletype is live</strong>, in dark mode by default. <strong>Geometric is a work in progress</strong>: you can preview it here and in the kit, in dark and light mode, and the rest of the site doesn't use it yet.</p>
     <div class="specimens">${previewThemes().map(specimen).join("")}</div>
     ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in both styles <span aria-hidden="true">→</span></a></p>` : ""}
   </div></div>
@@ -742,7 +742,7 @@ function kitView(L, kit) {
     <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
     <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the style and mode to see the same markup in each; each card's contract is underneath it.</p>
     <div class="seg seg-wrap" role="group" aria-label="Preview style and mode">${previewThemes().map(({ id, label }, i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
-    <p class="note">Teletype is the live style. Geometric is a work in progress, in dark mode only.</p>
+    <p class="note">Teletype is the live style. Geometric is a work in progress.</p>
   </div></div>
   ${groups.map((g) => `<div class="band"><div class="page">${section(g)}</div></div>`).join("")}
   <div class="band"><div class="page">

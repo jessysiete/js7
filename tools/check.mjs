@@ -182,6 +182,13 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     if (named.length && named.length !== styles.length) fail("system/kit/index.html", `a card names ${named} but no other style`);
   }
 }
+// A bar can be darker than the page in light mode, so what sits on one uses the on-chrome tokens (JS7-1159).
+{
+  const bars = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [rule, token] of [['.menubar .seg-btn[aria-pressed="true"]', "--chrome-chip-on-bg"], [".status-line a", "--chrome-link"], [".menu-link::before", "--chrome-muted"], [":is(.menubar, .statusbar, .chrome, .code-bar) :focus-visible", "--chrome-focus"]]) {
+    if (!bars.split(`${rule} {`)[1]?.split("}")[0].includes(`var(${token})`)) fail("assets/site.css", `${rule} must use ${token}, or it can vanish into Geometric's bars in light mode`);
+  }
+}
 // Kit page: nothing in it scrolls sideways or gets cut off (JS7-1223). Cards fit their frame, and the file
 // viewer wraps long lines.
 {

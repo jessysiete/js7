@@ -1,6 +1,6 @@
 # Accessibility
 
-JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype in light and dark and Geometric in dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `node tools/contrast.mjs --published`.
+JS7 targets **WCAG 2.2 AA** as the floor. Every color pair below is **computed** from `tokens.json` by `tools/contrast.mjs`, for Teletype and Geometric, each in light and dark; `npm test` fails the build if a required pair drops below its floor. Regenerate this table with `node tools/contrast.mjs --published`.
 
 Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries and focus indicators 3:1.
 
@@ -29,7 +29,7 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `secondary-text` on `bg` (pink/lilac text) | #9c0f6b / #f3e1ea | 6.2:1 | AA |
 | `secondary-text` on `surface` (pink/lilac text on windows) | #9c0f6b / #fcf3f8 | 7.2:1 | AAA |
 | `secondary-text` on `surface-sunken` (pink/lilac text in wells, 88×31) | #9c0f6b / #ecd4e0 | 5.6:1 | AA |
-| `secondary-text` on `chrome` (pink/lilac text on chrome: wordmark [@]) | #9c0f6b / #e4c6d6 | 5.0:1 | AA |
+| `secondary-on-chrome` on `chrome` (secondary accent on chrome: wordmark [@]) | #9c0f6b / #e4c6d6 | 5.0:1 | AA |
 | `readout-hi` on `bg` (readout / display gradient, highlight stop (large)) | #0b6b3a / #f3e1ea | 5.3:1 | AA |
 | `readout-lo` on `bg` (readout / display gradient, shadow stop (large)) | #0b6b3a / #f3e1ea | 5.3:1 | AA |
 | `readout-hi` on `surface` (readout gradient on windows, highlight stop) | #0b6b3a / #fcf3f8 | 6.1:1 | AA |
@@ -77,7 +77,7 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `secondary-text` on `bg` (pink/lilac text) | #ff6ec4 / #0b0912 | 7.8:1 | AAA |
 | `secondary-text` on `surface` (pink/lilac text on windows) | #ff6ec4 / #13101d | 7.4:1 | AAA |
 | `secondary-text` on `surface-sunken` (pink/lilac text in wells, 88×31) | #ff6ec4 / #07060c | 8.0:1 | AAA |
-| `secondary-text` on `chrome` (pink/lilac text on chrome: wordmark [@]) | #ff6ec4 / #1c1529 | 7.0:1 | AA |
+| `secondary-on-chrome` on `chrome` (secondary accent on chrome: wordmark [@]) | #ff6ec4 / #1c1529 | 7.0:1 | AA |
 | `readout-hi` on `bg` (readout / display gradient, highlight stop (large)) | #74ffad / #0b0912 | 15.7:1 | AAA |
 | `readout-lo` on `bg` (readout / display gradient, shadow stop (large)) | #74ffad / #0b0912 | 15.7:1 | AAA |
 | `readout-hi` on `surface` (readout gradient on windows, highlight stop) | #74ffad / #13101d | 14.9:1 | AAA |
@@ -100,6 +100,49 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `link` on `mesh-1` bloom (bare page) | #ff7cc8 / #2a0c2a | 7.6:1 | AAA |
 | `readout-hi` on `mesh-1` bloom (bare page) | #74ffad / #2a0c2a | 14.1:1 | AAA |
 | `readout-lo` on `mesh-1` bloom (bare page) | #74ffad / #2a0c2a | 14.1:1 | AAA |
+
+### Geometric · light
+
+| Pair | Values | Ratio | Verdict |
+|---|---|---|---|
+| `text` on `bg` (body) | #303030 / #ebdfcc | 10.0:1 | AAA |
+| `text` on `surface` (body on windows) | #303030 / #ebdfcc | 10.0:1 | AAA |
+| `text-secondary` on `bg` (secondary) | #484745 / #ebdfcc | 7.1:1 | AAA |
+| `text-secondary` on `surface` (secondary on windows) | #484745 / #ebdfcc | 7.1:1 | AAA |
+| `text-secondary` on `surface-sunken` (secondary in wells, table heads) | #484745 / #dcd1bf | 6.1:1 | AA |
+| `text-muted` on `surface` (labels ≥ large / non-essential) | #5c5954 / #ebdfcc | 5.3:1 | AA |
+| `chrome-text` on `chrome` (title bars) | #ebdfcc / #17357a | 8.7:1 | AAA |
+| `chrome-text` on `chrome-hi` (title bar, highlight stop) | #ebdfcc / #2d3e90 | 7.2:1 | AAA |
+| `chrome-text` on `chrome-lo` (title bar, shadow stop) | #ebdfcc / #102657 | 11.1:1 | AAA |
+| `link` on `bg` (links) | #405743 / #ebdfcc | 6.0:1 | AA |
+| `link` on `surface` (links on windows) | #405743 / #ebdfcc | 6.0:1 | AA |
+| `text-on-accent` on `primary` (primary button) | #ebdfcc / #a1281a | 5.6:1 | AA |
+| `text-on-secondary` on `secondary` (selection bar, chips on) | #ebdfcc / #4e6851 | 4.7:1 | AA |
+| `primary` on `surface` (caret, meters, UI) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `primary-text` on `bg` (accent text: prompts, markers) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `primary-text` on `surface` (accent text on windows) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `primary-on-chrome` on `chrome` (accent on chrome: wordmark, status) | #ebdfcc / #17357a | 8.7:1 | AAA |
+| `secondary-text` on `bg` (pink/lilac text) | #405743 / #ebdfcc | 6.0:1 | AA |
+| `secondary-text` on `surface` (pink/lilac text on windows) | #405743 / #ebdfcc | 6.0:1 | AA |
+| `secondary-text` on `surface-sunken` (pink/lilac text in wells, 88×31) | #405743 / #dcd1bf | 5.2:1 | AA |
+| `secondary-on-chrome` on `chrome` (secondary accent on chrome: wordmark [@]) | #fbc359 / #17357a | 7.1:1 | AAA |
+| `readout-hi` on `bg` (readout / display gradient, highlight stop (large)) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `readout-lo` on `bg` (readout / display gradient, shadow stop (large)) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
+| `readout-hi` on `surface` (readout gradient on windows, highlight stop) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `readout-lo` on `surface` (readout gradient on windows, shadow stop) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
+| `border` on `bg` (UI boundary) | #4e6851 / #ebdfcc | 4.7:1 | AA |
+| `border` on `surface` (UI boundary on windows) | #4e6851 / #ebdfcc | 4.7:1 | AA |
+| `focus-ring` on `bg` (focus) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
+| `focus-ring` on `surface` (focus on windows) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
+| `warning` on `surface` (status text) | #6b4d00 / #ebdfcc | 5.9:1 | AA |
+| `info` on `surface` (status text) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
+| `success` on `surface` (status text) | #405743 / #ebdfcc | 6.0:1 | AA |
+| `error` on `surface` (status text) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `section-home` on `bg` (indicator) | #2d3e90 / #ebdfcc | 7.2:1 | AAA |
+| `section-work` on `bg` (indicator) | #a1281a / #ebdfcc | 5.6:1 | AA |
+| `section-system` on `bg` (indicator) | #4e6851 / #ebdfcc | 4.7:1 | AA |
+| `section-about` on `bg` (indicator) | #765600 / #ebdfcc | 5.1:1 | AA |
+| `section-builds` on `bg` (indicator) | #513874 / #ebdfcc | 7.4:1 | AAA |
 
 ### Geometric · dark
 
@@ -125,7 +168,7 @@ Floors: normal text 4.5:1; large text (≥24px, or ≥19px bold), UI boundaries 
 | `secondary-text` on `bg` (pink/lilac text) | #f4cd67 / #11100e | 12.5:1 | AAA |
 | `secondary-text` on `surface` (pink/lilac text on windows) | #f4cd67 / #191816 | 11.6:1 | AAA |
 | `secondary-text` on `surface-sunken` (pink/lilac text in wells, 88×31) | #f4cd67 / #090806 | 13.1:1 | AAA |
-| `secondary-text` on `chrome` (pink/lilac text on chrome: wordmark [@]) | #f4cd67 / #264b98 | 5.4:1 | AA |
+| `secondary-on-chrome` on `chrome` (secondary accent on chrome: wordmark [@]) | #f1b928 / #264b98 | 4.6:1 | AA |
 | `readout-hi` on `bg` (readout / display gradient, highlight stop (large)) | #f1ead9 / #11100e | 15.9:1 | AAA |
 | `readout-lo` on `bg` (readout / display gradient, shadow stop (large)) | #df342b / #11100e | 4.2:1 | AA-large / UI |
 | `readout-hi` on `surface` (readout gradient on windows, highlight stop) | #f1ead9 / #191816 | 14.8:1 | AAA |
@@ -149,7 +192,7 @@ _All required pairs meet their floor._
 ## Known limits (flagged, not hidden)
 
 - **`text-muted`** passes AA in every combination, but it is still reserved for prompts, placeholders and labels, not body copy.
-- **Pink and green as text** always go through `secondary-text` / `primary-text` / `primary-on-chrome`. The raw `secondary` (Hot Wire) and `primary` are fills, caret and UI only.
+- **Pink and green as text** always go through `secondary-text` / `secondary-on-chrome` / `primary-text` / `primary-on-chrome`. The raw `secondary` (Hot Wire) and `primary` are fills, caret and UI only.
 - **Scanlines** add a 1px stripe every 3px at very low opacity, in dark Teletype only. They paint **behind** content (page ground only), never over text, so every glyph keeps one solid, measurable color. They're removed under `prefers-contrast: more` and in print.
 - **VT323 readouts** render optically small for their size. They are always ≥40px and always paired with a full-size text label.
 

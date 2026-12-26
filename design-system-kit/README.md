@@ -8,29 +8,30 @@ Its look was drawn from the `inspo-ui` board (purples, pinks, lilacs, Y2K-futuri
 - the footer is a status line
 - the index of work is `top` output
 
-A **style** is a whole look, and a **mode** is dark or light. In this kit, a **theme** is one style in one mode. The live style, Teletype, comes in both modes. A second style, Geometric, is in progress in dark mode only, so there are **three themes**.
+A **style** is a whole look, and a **mode** is dark or light. In this kit, a **theme** is one style in one mode. The live style, Teletype, comes in both modes. A second style, Geometric, is in progress and also comes in both, so there are **four themes**.
 
 | Theme | Style | In one line |
 |---|---|---|
 | `teletype-dark` | Teletype (live) | Phosphor green `#74ffad` and Hot Wire pink `#ff4fb8` on violet-black `#0b0912`, pink links, VT323 readouts, scanlines, a magenta horizon glow. |
 | `teletype-light` | Teletype | Pink LCD plastic `#f3e1ea` (after the Casio 3000): plum ink, deep phosphor `#0b6b3a`, magenta `#b0127a`. |
 | `geometric-dark` | Geometric (in progress) | Cream `#f1ead9` on near-black `#11100e`, signal red `#c72b24`, cobalt title bars `#264b98`, construction yellow `#f1b928`. |
+| `geometric-light` | Geometric (in progress) | Charcoal `#303030` on sand `#ebdfcc`, brick red `#a1281a`, navy title bars `#17357a`, green rules, links and selection `#4e6851`. |
 
 A style sets material, shape, type and motion as well as colour:
 
 | | Teletype | Geometric |
 |---|---|---|
-| Surfaces | Opaque windows, 1px hairline, no blur | Flat panels, 1px cream rule, no shadow |
+| Surfaces | Opaque windows, 1px hairline, no blur | Flat panels, 1px exposed rule, no shadow |
 | Shape | 3px corners, square keys | Square corners throughout |
-| Title bars | Solid chrome, mono path, `[_] [▢] [x]` | Cobalt, mono path, `■ ● ▲` |
+| Title bars | Solid chrome, mono path, `[_] [▢] [x]` | Solid blue, mono path, `■ ● ▲` |
 | Type | IBM Plex Mono display and UI, Plex Sans prose, VT323 readouts | Manrope display, prose and readouts, DM Mono UI |
-| Selection | Hot Wire pink bar | Construction yellow bar |
+| Selection | Hot Wire pink bar | Yellow bar in dark mode, green in light mode |
 | Motion | Pink block caret | Linked panels shift on hover |
 | Badges | 88×31 pixel buttons | 88×31 flat blocks |
 
 ## See it live
 
-Every card in `components/` is rendered at **https://jessysiete.com/system/kit/**, in all three themes. Link a theme directly with `?theme=teletype-dark`, `teletype-light` or `geometric-dark`. GitHub shows the cards' HTML as source; the kit page shows them working.
+Every card in `components/` is rendered at **https://jessysiete.com/system/kit/**, in all four themes. Link a theme directly with `?theme=teletype-dark`, `teletype-light`, `geometric-dark` or `geometric-light`. GitHub shows the cards' HTML as source; the kit page shows them working.
 
 ## Which files to edit
 
@@ -42,8 +43,8 @@ Every card in `components/` is rendered at **https://jessysiete.com/system/kit/*
 
 ## How to use this project
 
-- **Themes:** set `data-theme` to one of the three ids on any element. `components/bundle.css` defines every token per theme, plus all component CSS. With no `data-theme`, you get `teletype-dark`.
-- **Tokens:** `tokens.json` flattens the source DTCG tokens per theme: 38 colours, 5 font families per style, type groups, spacing, radius, shadow and border. Each colour's `usage` says what it is for.
+- **Themes:** set `data-theme` to one of the four ids on any element. `components/bundle.css` defines every token per theme, plus all component CSS. With no `data-theme`, you get `teletype-dark`.
+- **Tokens:** `tokens.json` flattens the source DTCG tokens per theme: 39 colours, 5 font families per style, type groups, spacing, radius, shadow and border. Each colour's `usage` says what it is for.
 - **Components:** `components/<Name>/preview.html` is a live card; `README.md` is its contract. Cards reuse the site's class names, so markup here is markup there.
 - **Assets:** `assets/Logos/` holds the favicon.
 - **Regenerate:** `npm run build` (or `npm run ds`) in the repo rewrites `tokens.json`, `components/bundle.css` and the copied docs. It never touches cards, assets, this README or `design-system.json`.
@@ -68,8 +69,9 @@ Roles, not swatches. Each has a value in every theme.
 - **Grounds:** `bg`, `surface`, `surface-sunken`, `chrome`, `chrome-hi`, `chrome-lo`, `mesh-1`–`mesh-3` (backdrop blooms).
 - **Text:** `text`, `text-secondary`, `text-muted`, `chrome-text`, `text-on-accent`, `text-on-secondary`.
 - **Accents:**
-  - `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`: green in Teletype; red in Geometric, cream on chrome.
-  - `secondary`, `secondary-text`: Hot Wire pink in Teletype, yellow in Geometric.
+  - `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`: green in Teletype; red in Geometric, cream or sand on chrome.
+  - `secondary`, `secondary-text`: Hot Wire pink in Teletype; yellow in Geometric in dark mode, green in light mode.
+  - `secondary-on-chrome`: the same accent on a title bar. Pink in Teletype, yellow in Geometric.
 - **Interaction:** `link`, `link-hover`, `focus-ring`, `border`.
 - **Effects:** `glow`, `scanline`, `readout-hi`, `readout-lo` (two stops for gradient lettering; no style uses the gradient yet).
 - **Status and place:** `success`, `warning`, `error`, `info`, `section-*`.

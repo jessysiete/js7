@@ -6,22 +6,22 @@ The design system behind **jessysiete.com**, a product management portfolio. Its
 - the footer is a status line
 - the work index is `top` output
 
-A **style** is a whole look; a **mode** is dark or light. The live style, Teletype, has **both modes**. A second, Geometric, is in progress in dark mode only; `/system/` and the kit preview it.
+A **style** is a whole look; a **mode** is dark or light. The live style, Teletype, has **both modes**. So does the second, Geometric, which is still in progress; `/system/` and the kit preview it.
 
 | Style | What it is | Light mode | Dark mode |
 |---|---|---|---|
 | **`teletype`** (live) | A terminal, named for the machines that turned plain text into printed pages. | **Pink LCD plastic** (after the Casio 3000 handheld): plum ink, deep phosphor and magenta. | **Tube black with a violet cast**: phosphor green and Hot Wire pink, scanlines, a magenta horizon glow. |
-| **`geometric`** (in progress) | A flat gallery of square panels, exposed rules and primary-color signals. | Not built yet. | **Near-black**: cream type, signal red, cobalt title bars, construction yellow. |
+| **`geometric`** (in progress) | A flat gallery of square panels, exposed rules and primary-color signals. | **Sand**: charcoal type, navy title bars, brick red, green rules and links. | **Near-black**: cream type, signal red, cobalt title bars, construction yellow. |
 
 A style sets **material, shape, type and motion** as well as colour:
 
 | | Teletype | Geometric |
 |---|---|---|
-| Surfaces | Opaque windows, 1px hairlines | Flat panels, 1px cream rules |
+| Surfaces | Opaque windows, 1px hairlines | Flat panels, 1px exposed rules |
 | Shape | 3px corners, square keys | Square corners throughout |
-| Title bars | Mono path, `[_] [▢] [x]` | Cobalt, mono path, `■ ● ▲` |
+| Title bars | Mono path, `[_] [▢] [x]` | Solid blue, mono path, `■ ● ▲` |
 | Type | IBM Plex Mono / Sans, VT323 readouts | Manrope, DM Mono labels |
-| Accent | Phosphor green + Hot Wire pink | Signal red + cobalt, yellow for selection |
+| Accent | Phosphor green + Hot Wire pink | Red + blue; selection is yellow in dark mode, green in light mode |
 | Motion | A blinking pink caret | Linked panels shift on hover |
 
 Full specs: [`Teletype.md`](Teletype.md), [`Geometric.md`](Geometric.md). The site is dark by default.
@@ -41,9 +41,9 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 
 ## Foundations
 
-- **Color.** 38 role tokens. Each is one `light-dark()` declaration, so both modes live together.
+- **Color.** 39 role tokens. Each is one `light-dark()` declaration, so both modes live together.
   - Grounds and text: `bg`, `surface`, `surface-sunken`, `chrome`, `chrome-hi`, `chrome-lo`, `chrome-text`, `border`, `text`, `text-secondary`, `text-muted`, `text-on-accent`.
-  - Accents: `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`, and the new second accent `secondary`, `secondary-text`, `text-on-secondary`.
+  - Accents: `primary`, `primary-hover`, `primary-text`, `primary-on-chrome`, and the new second accent `secondary`, `secondary-text`, `secondary-on-chrome`, `text-on-secondary`.
   - Interaction: `link`, `link-hover`, `focus-ring`.
   - Effects: `glow`, `scanline`, `readout-hi`, `readout-lo`, and the three backdrop blooms `mesh-1`–`mesh-3`.
   - Status and place: the status set and five `section-*` accents.
@@ -62,6 +62,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 - **Component tokens** (in `src/site.css`'s token layer): fills, gradients and strings that are too component-specific for `tokens.json`:
   - Surfaces: `--page-backdrop`, `--window-fill`, `--window-border`, `--bar-fill`.
   - Title bars: `--chrome-title-fill`.
+  - Controls on a bar: `--chrome-chip-on-*`, `--chrome-link*`, `--chrome-muted`, `--chrome-focus`. A bar can be darker than the page in light mode, so page colors may not show on it.
   - Buttons: `--btn-fill`, `--btn-gloss`, `--btn-shadow`, `--btn-press`.
   - Numerals: `--readout-fill`, `--display-fill`.
   - Gradients: `--mode-zero`. Start every gradient that uses a color token with it, or older Safari keeps the old mode's color after a switch.
