@@ -92,7 +92,7 @@ export const AGENTS = [
 
 // Built in public: this portfolio's own numbers. The release count is computed in
 // build.mjs. The epics and tickets aren't in this repo, so those counts are set by hand.
-// Source: the JS7 epic boards. Checked 2026-12-27. Check both again at every release.
+// Source: the JS7 epic boards. Checked 2026-12-26. Check both again at every release.
 export const BUILT_IN_PUBLIC = {
   epics: 7, // epics with status Done
   tickets: 80, // Done tickets whose change is in this repo; excludes local-only work, spikes and setup with no code

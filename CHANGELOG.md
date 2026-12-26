@@ -3,7 +3,7 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
-## 3.8.0 · 2026-12-27 · feature
+## 3.8.0 · 2026-12-26 · feature
 
 **Visitors can choose between two styles, Teletype and Geometric, on every page; Geometric is live in dark and light mode with its own shapes and menu colors; the Dark/Light control shows its whole focus outline.**
 

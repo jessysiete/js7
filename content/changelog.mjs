@@ -16,7 +16,7 @@
 export const CHANGELOG = [
   {
     version: "3.8.0",
-    date: "2026-12-27",
+    date: "2026-12-26",
     type: "feature",
     tag: "Site",
     title: "Choose how the site looks: Teletype or Geometric",
