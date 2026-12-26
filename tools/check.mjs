@@ -198,6 +198,9 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   for (const [rule, token] of [[".btn", "--radius-pill"], [".chip", "--radius-pill"], [".tag", "--radius-pill"], [".field input", "--radius-control"], [".palette-list li", "--radius-control"], [".menu-link", "--menu-link-radius"]]) {
     if (!rules.split(`  ${rule} {`)[1]?.split("}")[0].includes(`border-radius: var(${token})`)) fail("assets/site.css", `${rule} must take its corners from ${token}`);
   }
+  // The Dark/Light control must not clip: that cuts off its buttons' focus outline (JS7-1236).
+  if (/\.seg \{[^}]*overflow(?!: visible)/.test(rules)) fail("assets/site.css", ".seg must not clip its overflow: it hides the focus outline on Dark and Light");
+  if (!/\.seg-btn:focus-visible \{[^}]*z-index: 1/.test(rules)) fail("assets/site.css", "a focused .seg-btn must sit above its neighbor, or the neighbor covers its outline");
   const components = rules.slice(rules.indexOf("@layer reset {"));
   if (/\[data-style/.test(components)) fail("assets/site.css", "a component rule names a style: use a token instead");
 }

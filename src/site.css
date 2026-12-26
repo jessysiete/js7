@@ -121,9 +121,6 @@
     --card-stage-radius: 0px;
     --card-stage-end: 0px;
     --note-radius: 0px;
-    --seg-overflow: hidden;
-    --seg-start-radius: 0px;
-    --seg-end-radius: 0px;
     --seg-wrap-gap: 0px;
     --seg-wrap-radius: 0px;
     --close-radius: var(--radius-sm);
@@ -226,9 +223,6 @@
     --card-stage-radius: 0 calc(var(--radius) - 1px) 0 0;
     --card-stage-end: calc(var(--radius) - 1px);
     --note-radius: var(--radius);
-    --seg-overflow: visible; /* the ends are round themselves, so nothing cuts the focus outline */
-    --seg-start-radius: var(--radius-pill) 0 0 var(--radius-pill);
-    --seg-end-radius: 0 var(--radius-pill) var(--radius-pill) 0;
     --seg-wrap-gap: var(--space-2xs);
     --seg-wrap-radius: var(--radius-pill);
     --close-radius: 50%;
@@ -469,11 +463,12 @@
   .linklike { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline dotted; min-height: 1.5em; }
 
   /* segmented control (Dark / Light mode toggle) */
-  .seg { display: inline-flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); overflow: var(--seg-overflow); }
+  /* The end buttons round their own corners to fit inside the border. Never clip here: it cuts off the focus outline. */
+  .seg { --seg-corner: calc(var(--radius-pill) - var(--border-width)); display: inline-flex; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); }
   .seg-btn { min-height: 2.25rem; min-width: 2.75rem; padding: 0 var(--space-sm); border: 0; background: transparent; font: 600 var(--text-label)/1 var(--font-ui); }
-  .seg-btn:first-child { border-radius: var(--seg-start-radius); }
-  .seg-btn:last-child { border-radius: var(--seg-end-radius); }
-  .seg-btn:focus-visible { position: relative; z-index: 1; }
+  .seg-btn:first-child { border-radius: var(--seg-corner) 0 0 var(--seg-corner); }
+  .seg-btn:last-child { border-radius: 0 var(--seg-corner) var(--seg-corner) 0; }
+  .seg-btn:focus-visible { z-index: 1; }
   .seg-btn + .seg-btn { border-left: var(--border-width) solid var(--color-border); }
   .seg-btn[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-fg); }
   .menubar .seg-btn[aria-pressed="true"] { background: var(--menu-chip-on-bg); color: var(--menu-chip-on-fg); }
