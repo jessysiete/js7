@@ -1,10 +1,10 @@
 // Pure command-palette logic — shared by site.js (inlined at build, like nav-active.mjs) and
 // tools/palette-test.mjs. No DOM.
 
-/** Commands whose label, hint or group contain the query (case-insensitive, trimmed). */
+/** Commands whose label, hint, group or hidden search words contain the query (case-insensitive, trimmed). */
 export function filterCommands(commands, query) {
   const q = String(query ?? "").trim().toLowerCase();
-  return commands.filter((c) => `${c.label} ${c.hint} ${c.group ?? ""}`.toLowerCase().includes(q));
+  return commands.filter((c) => `${c.label} ${c.hint} ${c.group ?? ""} ${c.search ?? ""}`.toLowerCase().includes(q));
 }
 
 /** Arrow-key movement: wraps at both ends; 0 when the list is empty. */

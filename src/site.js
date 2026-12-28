@@ -290,7 +290,7 @@
   const go = (u) => { if (bundle || u.startsWith("#")) location.hash = u.replace(/^.*#/, ""); else location.href = u; };
   let workIndex = [];
   try { workIndex = JSON.parse($("#work-index")?.textContent || "[]"); } catch {}
-  // group = the eyebrow shown on touch screens; hint = the path shown on desktop
+  // group = the eyebrow shown on touch screens; hint = the path shown on desktop; search = extra words that find it, never shown
   const commands = [
     { group: "Navigate", label: "Home", hint: "~", run: () => go(href("top")) },
     ...workIndex.map((w) => ({ group: "Work", label: w.title, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
@@ -301,9 +301,9 @@
       { group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") },
       { group: "Navigate", label: "Privacy", hint: "/privacy/", run: () => go("/privacy/") },
     ]),
-    ...STYLES.map((s) => ({ group: "Style", label: `${s.label} style`, hint: "style", run: () => setStyle(s.id) })),
-    { group: "Mode", label: "Dark mode", hint: "mode", run: () => setMode("dark") },
-    { group: "Mode", label: "Light mode", hint: "mode", run: () => setMode("light") },
+    ...STYLES.map((s) => ({ group: "Style", label: `${s.label} style`, hint: "style", search: "theme", run: () => setStyle(s.id) })),
+    { group: "Mode", label: "Dark mode", hint: "mode", search: "theme", run: () => setMode("dark") },
+    { group: "Mode", label: "Light mode", hint: "mode", search: "theme", run: () => setMode("light") },
     { group: "Contact", label: "Copy email address", hint: "jessica@jessysiete.com", run: () => copyAndTrack("jessica@jessysiete.com", "Email copied", "copy_email", "palette") },
   ];
   let matches = commands, active = 0;

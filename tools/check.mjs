@@ -4,6 +4,7 @@ import { readFile, readdir, access } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pageIntegrity } from "./page-integrity.mjs";
+import { filterCommands } from "../src/palette-filter.mjs";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
 const files = (await readdir(DIST, { recursive: true })).filter((f) => f.endsWith(".html"));
@@ -363,12 +364,17 @@ if (!/\.palette-list li \{[^}]*cursor: pointer/.test(css)) fail("assets/site.css
   if (!code) fail("assets/site.js", "can't find the palette's command list");
   else {
     const workIndex = home.match(/<script[^>]*id="work-index"[^>]*>([\s\S]*?)<\/script>/)?.[1];
-    const location = {}, opened = new Set(), chosen = [];
+    const location = {}, opened = new Set(), chosen = [], modes = [];
     const { styles, styleMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
     const styleList = styles.map((id) => ({ id, label: styleMeta[id].label }));
-    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), STYLES: styleList, setStyle: (id) => chosen.push(id), setMode() {}, copyAndTrack() {} });
+    const commands = runInNewContext(`${code}\ncommands`, { bundle: false, location, $: () => ({ textContent: workIndex }), STYLES: styleList, setStyle: (id) => chosen.push(id), setMode: (mode) => modes.push(mode), copyAndTrack() {} });
     for (const c of commands) { delete location.href; c.run(); if (location.href) opened.add(location.href); }
     if (chosen.join() !== styles.join()) fail("assets/site.js", `the command palette needs one command per style, found ${chosen.join(", ") || "none"}`);
+    // Visitors who say "theme" find every style and mode, though the palette never shows that word (JS7-1238).
+    chosen.length = modes.length = 0;
+    for (const c of filterCommands(commands, "theme")) c.run();
+    if (chosen.join() !== styles.join() || modes.join() !== "dark,light") fail("assets/site.js", `typing "theme" in the command palette must find every style and mode, found ${[...chosen, ...modes].join(", ") || "none"}`);
+    for (const c of commands) if (/^(Style|Mode)$/.test(c.group) && /theme/i.test(`${c.group} ${c.label} ${c.hint}`)) fail("assets/site.js", `the command palette must not show the word "theme": ${c.label}`);
     const pages = files.filter((f) => /(^|[\\/])index\.html$/.test(f)).map((f) => `/${f.replace(/\\/g, "/").replace(/index\.html$/, "")}`);
     for (const page of pages) if (!opened.has(page)) fail("assets/site.js", `the command palette has no entry for ${page}`);
     for (const page of opened) if (!pages.includes(page)) fail("assets/site.js", `a command palette entry opens a missing page: ${page}`);
