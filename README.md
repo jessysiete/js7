@@ -34,6 +34,7 @@ src/
   study-schema.mjs          case-study frontmatter rules; the build stops with a readable message on a bad study
   inline-markdown.mjs       inline Markdown for study text: link safety, external-link markup, escaping
   study-metrics.mjs         card headline and "Impact at a glance" metric normalization
+  roadmap-format.mjs        the format of a published roadmap ticket, and the rules that keep private details out
 static/                     robots.txt, favicon.svg, humans.txt, site.webmanifest
 tools/
   contrast.mjs              WCAG matrix for all style × mode pairs (--check fails the build)
@@ -47,6 +48,7 @@ tools/
   changelog-test.mjs        both changelogs agree, and site, package, lockfile and token versions match
   content-test.mjs          case-study schema, metrics, cross-links, skills and archive guards (no build needed)
   link-test.mjs             unit tests for src/inline-markdown.mjs (unsafe, external and same-site links)
+  roadmap-test.mjs          unit tests for src/roadmap-format.mjs, run on the made-up tickets in tools/fixtures/roadmap/
   serve.mjs                 tiny static server
   export-ds.mjs             writes the generated half of design-system-kit/ (tokens, bundle.css, docs); runs first in npm run build
   export-figma.mjs          writes design-system/figma/, the tokens as Figma variables; runs in npm run build (npm run figma lists what it leaves out)
