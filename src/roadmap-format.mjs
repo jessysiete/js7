@@ -12,6 +12,8 @@
 export const TYPES = ["Release", "Feature", "Improvement", "Fix"];
 // Backlog is an idea that may change or never happen. Planned is agreed and ready to start.
 export const TICKET_STATUSES = ["Backlog", "Planned", "In progress", "Blocked", "Shipped", "Won't do"];
+// How far work in progress has got, from first design to waiting for its launch. A ticket may leave it out.
+export const STAGES = ["In design", "In development", "In review", "In testing", "Ready to deploy"];
 export const TOPICS = ["Accessibility", "Mobile"];
 export const GOAL_STATUSES = ["Planned", "In progress", "Done"];
 
@@ -31,6 +33,7 @@ export const FIELDS = {
     title: { required: true, test: text },
     type: { required: true, test: oneOf(TYPES) },
     status: { required: true, test: oneOf(TICKET_STATUSES) },
+    stage: { test: oneOf(STAGES) },
     release: { test: (v) => VERSION.test(v) },
     date: { test: (v) => DATE.test(v) },
     area: { required: true, test: text },
@@ -100,6 +103,7 @@ export function publishedProblems(kind, src) {
   }
   for (const [k, f] of Object.entries(FIELDS[kind])) if (f.required && !Object.hasOwn(data, k)) add(1, "field", "a missing field", k);
   if (kind === "ticket") {
+    if (data.stage && data.status !== "In progress") add(at("stage"), "value", "a stage on a ticket that isn't in progress", data.stage);
     const shipped = data.status === "Shipped", dropped = data.status === "Won't do";
     // Work goes live before its version is published, so a shipped ticket always has a date but may have no release yet.
     if (shipped && !data.date) add(at("status"), "value", "a shipped ticket with no date");

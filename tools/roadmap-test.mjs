@@ -2,7 +2,7 @@
 // The samples in tools/fixtures/roadmap/ are made up. No real ticket text belongs in this repository.
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { FIELDS, parsePublished, formatPublished, publishedProblems, collectionProblems, textProblems } from "../src/roadmap-format.mjs";
+import { FIELDS, STAGES, parsePublished, formatPublished, publishedProblems, collectionProblems, textProblems } from "../src/roadmap-format.mjs";
 
 let fails = 0;
 const ok = (name, cond, detail = "") => { if (!cond) { fails++; console.error(`✗ ${name}${detail ? `: ${detail}` : ""}`); } };
@@ -48,6 +48,14 @@ for (const s of ["Backlog", "Planned"]) {
   eq(`${s} needs no date`, rules(swap("status: Shipped\nrelease: v0.0.1\ndate: 2020-01-01\n", `status: ${s}\n`)), []);
   stops(`a release on work that is ${s}`, "value", swap("status: Shipped", `status: ${s}`));
 }
+const unfinished = (more) => swap("status: Shipped\nrelease: v0.0.1\ndate: 2020-01-01\n", `status: ${more}\n`);
+for (const s of STAGES) {
+  eq(`work in progress can be ${s}`, rules(unfinished(`In progress\nstage: ${s}`)), []);
+  stops(`${s} on planned work`, "value", unfinished(`Planned\nstage: ${s}`));
+}
+eq("work in progress needs no stage", rules(unfinished("In progress")), []);
+stops("a stage on shipped work", "value", swap("status: Shipped", "status: Shipped\nstage: In testing"));
+stops("an unknown stage", "value", unfinished("In progress\nstage: Almost"));
 stops("a title over 60 characters", "value", swap("Sample ticket that shipped", "x".repeat(61)));
 stops("a repeated field", "format", swap("area: Site", "area: Site\narea: Home"));
 stops("a file with no fields", "format", "Just text.\n");
