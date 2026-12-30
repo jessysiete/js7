@@ -40,6 +40,10 @@ stops("a shipped ticket with no date", "value", swap("date: 2020-01-01\n", ""));
 stops("an unknown topic", "value", swap("area: Site", "area: Site\ntopics: Mobile, Secret"));
 stops("a repeated topic", "value", swap("area: Site", "area: Site\ntopics: Mobile, Mobile"));
 eq("a shipped ticket may wait for its version", rules(swap("release: v0.0.1\n", "")), []);
+const dropped = swap("status: Shipped\nrelease: v0.0.1\n", "status: Won't do\n");
+eq("a ticket that won't be done has a date and no release", rules(dropped), []);
+stops("a ticket that won't be done, with no date", "value", dropped.replace("date: 2020-01-01\n", ""));
+stops("a ticket that won't be done, with a release", "value", swap("status: Shipped", "status: Won't do"));
 stops("a release on planned work", "value", swap("status: Shipped", "status: Planned"));
 stops("a title over 60 characters", "value", swap("Sample ticket that shipped", "x".repeat(61)));
 stops("a repeated field", "format", swap("area: Site", "area: Site\narea: Home"));
@@ -51,7 +55,7 @@ stops("an [ask] placeholder", "placeholder", swap(line, "- It took [ask someone]
 stops("a TODO", "placeholder", swap(line, "- TODO: finish this."));
 eq("names the line", textProblems("fine\nfine\nme@example.com").map((p) => [p.line, p.found]), [[3, "me@example.com"]]);
 eq("a commit hash, a version and a route aren't keys or paths", textProblems("`f472848` shipped in v3.8.0 at /system/roadmap/"), []);
-ok("stops a goal with more done than there are", publishedProblems("goal", samples.find((s) => s.kind === "goal").src.replace("done: 2", "done: 9")).length === 1);
+ok("stops a goal with more done than there are", publishedProblems("goal", samples.find((s) => s.kind === "goal").src.replace("done: 3", "done: 9")).length === 1);
 let threw = false; try { formatPublished("ticket", { key: "JS7-0001", source: "x" }, "y"); } catch { threw = true; }
 ok("formatPublished refuses an unknown field", threw);
 

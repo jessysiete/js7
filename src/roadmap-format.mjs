@@ -10,7 +10,7 @@
 // No real names, tickets or private paths belong in this file or its tests: this repository is public.
 
 export const TYPES = ["Release", "Feature", "Improvement", "Fix"];
-export const TICKET_STATUSES = ["Planned", "In progress", "Blocked", "Shipped"];
+export const TICKET_STATUSES = ["Planned", "In progress", "Blocked", "Shipped", "Won't do"];
 export const TOPICS = ["Accessibility", "Mobile"];
 export const GOAL_STATUSES = ["Planned", "In progress", "Done"];
 
@@ -99,10 +99,12 @@ export function publishedProblems(kind, src) {
   }
   for (const [k, f] of Object.entries(FIELDS[kind])) if (f.required && !Object.hasOwn(data, k)) add(1, "field", "a missing field", k);
   if (kind === "ticket") {
-    const shipped = data.status === "Shipped";
+    const shipped = data.status === "Shipped", dropped = data.status === "Won't do";
     // Work goes live before its version is published, so a shipped ticket always has a date but may have no release yet.
     if (shipped && !data.date) add(at("status"), "value", "a shipped ticket with no date");
-    if (!shipped && (data.release || data.date)) add(at("status"), "value", "a release or date on a ticket that hasn't shipped");
+    // A ticket that was turned down has the date of the decision, and never a release.
+    if (dropped && !data.date) add(at("status"), "value", "a ticket that won't be done, with no date");
+    if (!shipped && (data.release || (data.date && !dropped))) add(at("status"), "value", "a release or date on a ticket that hasn't shipped");
   }
   if (kind === "goal" && Number(data.done) > Number(data.tickets)) add(at("done"), "value", "more tickets done than there are", data.done);
   if (!body) add(1, "format", "no text");
