@@ -50,6 +50,7 @@ tools/
   link-test.mjs             unit tests for src/inline-markdown.mjs (unsafe, external and same-site links)
   roadmap-test.mjs          unit tests for src/roadmap-format.mjs, run on the made-up tickets in tools/fixtures/roadmap/
   serve.mjs                 tiny static server
+  serve-test.mjs            starts serve.mjs and checks that it answers, even to addresses it can't read
   export-ds.mjs             writes the generated half of design-system-kit/ (tokens, bundle.css, docs); runs first in npm run build
   export-figma.mjs          writes design-system/figma/, the tokens as Figma variables; runs in npm run build (npm run figma lists what it leaves out)
   figma-test.mjs            the Figma files share one set of names, and every color matches tokens.json
