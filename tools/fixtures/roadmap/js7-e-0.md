@@ -3,8 +3,8 @@ key: JS7-E-0
 title: Sample goal for the tests
 status: In progress
 area: Site
-tickets: 3
-done: 1
+tickets: 4
+done: 2
 behind_the_scenes: 1
 ---
 

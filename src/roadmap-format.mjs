@@ -11,6 +11,7 @@
 
 export const TYPES = ["Release", "Feature", "Improvement", "Fix"];
 export const TICKET_STATUSES = ["Planned", "In progress", "Blocked", "Shipped"];
+export const TOPICS = ["Accessibility", "Mobile"];
 export const GOAL_STATUSES = ["Planned", "In progress", "Done"];
 
 const KEY = /^JS7-\d{4}$/;
@@ -19,6 +20,7 @@ const VERSION = /^v\d+\.\d+\.\d+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const COUNT = /^\d+$/;
 const oneOf = (list) => (v) => list.includes(v);
+const listOf = (list) => (v) => { const a = v.split(", "); return a.every((x) => list.includes(x)) && new Set(a).size === a.length; };
 const text = (v) => v.length > 0 && v.length <= 60;
 
 /** Every field a published file may have. Anything else is an error, never passed through. */
@@ -31,6 +33,7 @@ export const FIELDS = {
     release: { test: (v) => VERSION.test(v) },
     date: { test: (v) => DATE.test(v) },
     area: { required: true, test: text },
+    topics: { test: listOf(TOPICS) },
     goal: { required: true, test: (v) => GOAL_KEY.test(v) },
     written_after: { test: (v) => v === "true" },
   },
@@ -97,7 +100,8 @@ export function publishedProblems(kind, src) {
   for (const [k, f] of Object.entries(FIELDS[kind])) if (f.required && !Object.hasOwn(data, k)) add(1, "field", "a missing field", k);
   if (kind === "ticket") {
     const shipped = data.status === "Shipped";
-    if (shipped && !(data.release && data.date)) add(at("status"), "value", "a shipped ticket with no release or date");
+    // Work goes live before its version is published, so a shipped ticket always has a date but may have no release yet.
+    if (shipped && !data.date) add(at("status"), "value", "a shipped ticket with no date");
     if (!shipped && (data.release || data.date)) add(at("status"), "value", "a release or date on a ticket that hasn't shipped");
   }
   if (kind === "goal" && Number(data.done) > Number(data.tickets)) add(at("done"), "value", "more tickets done than there are", data.done);
