@@ -35,7 +35,7 @@ stops("an unknown field", "field", swap("area: Site", "area: Site\nsource: somew
 stops("a field named like an object method", "field", swap("area: Site", "area: Site\nconstructor: x"));
 stops("a missing field", "field", swap("area: Site\n", ""));
 stops("an unknown type", "value", swap("type: Feature", "type: Spike"));
-stops("a private status", "value", swap("status: Shipped", "status: Backlog"));
+stops("a private status", "value", swap("status: Shipped", "status: In review"));
 stops("a shipped ticket with no date", "value", swap("date: 2020-01-01\n", ""));
 stops("an unknown topic", "value", swap("area: Site", "area: Site\ntopics: Mobile, Secret"));
 stops("a repeated topic", "value", swap("area: Site", "area: Site\ntopics: Mobile, Mobile"));
@@ -44,7 +44,10 @@ const dropped = swap("status: Shipped\nrelease: v0.0.1\n", "status: Won't do\n")
 eq("a ticket that won't be done has a date and no release", rules(dropped), []);
 stops("a ticket that won't be done, with no date", "value", dropped.replace("date: 2020-01-01\n", ""));
 stops("a ticket that won't be done, with a release", "value", swap("status: Shipped", "status: Won't do"));
-stops("a release on planned work", "value", swap("status: Shipped", "status: Planned"));
+for (const s of ["Backlog", "Planned"]) {
+  eq(`${s} needs no date`, rules(swap("status: Shipped\nrelease: v0.0.1\ndate: 2020-01-01\n", `status: ${s}\n`)), []);
+  stops(`a release on work that is ${s}`, "value", swap("status: Shipped", `status: ${s}`));
+}
 stops("a title over 60 characters", "value", swap("Sample ticket that shipped", "x".repeat(61)));
 stops("a repeated field", "format", swap("area: Site", "area: Site\narea: Home"));
 stops("a file with no fields", "format", "Just text.\n");

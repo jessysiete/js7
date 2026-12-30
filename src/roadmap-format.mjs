@@ -10,7 +10,8 @@
 // No real names, tickets or private paths belong in this file or its tests: this repository is public.
 
 export const TYPES = ["Release", "Feature", "Improvement", "Fix"];
-export const TICKET_STATUSES = ["Planned", "In progress", "Blocked", "Shipped", "Won't do"];
+// Backlog is an idea that may change or never happen. Planned is agreed and ready to start.
+export const TICKET_STATUSES = ["Backlog", "Planned", "In progress", "Blocked", "Shipped", "Won't do"];
 export const TOPICS = ["Accessibility", "Mobile"];
 export const GOAL_STATUSES = ["Planned", "In progress", "Done"];
 
