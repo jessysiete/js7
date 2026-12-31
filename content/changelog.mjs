@@ -15,14 +15,6 @@
 
 export const CHANGELOG = [
   {
-    version: "3.9.1",
-    date: "2026-12-30",
-    type: "feature",
-    tag: "Site",
-    title: "See how this site has grown since 2024",
-    summary: "A new Site history page shows the five versions of this site, from a one-page contact card in August 2024 to the platform you see today. Each one has its date, what it added, and screenshots from a desktop and a phone, in dark and light mode where it had both. You can sort them with the oldest or the newest version first, and select any screenshot to see it larger. Find the page in the System menu or with ⌘K.",
-  },
-  {
     version: "3.9.0",
     date: "2026-12-30",
     type: "feature",
@@ -31,6 +23,7 @@ export const CHANGELOG = [
     summary: [
       "The System page is now a hub showing you how this site is built. It introduces each part with a set of sub-pages, and a new menu takes you from one to the next. The design system and its kit now live within this hub, with the same content as before. The roadmap is coming soon.",
       "There are two new pages: AI Agents page explains what each of the five agents behind this site does, and where a person approves its work. The new Source code page shows a few favorite pieces of code, the guide every case study follows, and a demo of the color contrast checker code that you can try with your own colors.",
+      "There's also a new Site history page. It shows the five versions of this site, from a one-page contact card in August 2024 to the platform you see today. Each one has its date, what it added, and screenshots from a desktop and a phone, in dark and light mode where it had both. You can sort them with the oldest or the newest version first, and select any screenshot to see it larger.",
       "When using the Geometric style, you'll now see shapes throughout the site: compositions on the home page and case studies, one beside each section title, and a row on case studies that fills in as you read. And typing “theme” in the ⌘K menu finds the styles and modes again.",
     ],
   },

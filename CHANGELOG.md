@@ -3,25 +3,9 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
-## 3.9.1 · 2026-12-30 · feature
-
-**A Site history page at `/system/history/` shows the site's five versions since August 2024, with dates and screenshots.**
-
-### System
-
-- **`/system/history/` is a timeline of v1, v1.1, v2, v3 beta and v3.** Each version has its date, what it added, and desktop and phone screenshots in the modes it had. The text is in `content/history.mjs` and the 26 screenshots are in `static/history/`, as WebP files that load only when needed. Each one links to its own file, so it opens larger without JavaScript. The page is in the System menu, the overview, ⌘K, `sitemap.xml` and `llms.txt`. A sort puts the oldest or the newest version first (`src/version-order.mjs`), and keeps the choice in the address as `?order=newest`. **Why:** the repo starts at 3.1.0, so nothing public showed the versions before it. (JS7-1240)
-
-### Platform
-
-- **`tools/serve.mjs` sends `.webp` files as `image/webp`.** They're the site's first images that aren't icons. (JS7-1240)
-
-### Tests
-
-- **The timeline.** `tools/history-test.mjs` covers the sort, and fails if a version lacks a date or text, or if a screenshot is missing, unused, the wrong size or over 150 KB. `tools/check.mjs` checks the built page: the order, the sort, and alt text for every screenshot. `tools/serve-test.mjs` checks the image type. (JS7-1240)
-
 ## 3.9.0 · 2026-12-30 · feature
 
-**`/system/` is now an overview of this site is built, with a side menu for its hub pages; the design system moved under `/system/design/`and the design kit moved under `/system/design/kit`; Two New pages are dedicated to the site's AI agents and Source code; Geometric theme draws its own shapes.**
+**`/system/` is now an overview of this site is built, with a side menu for its hub pages; the design system moved under `/system/design/`and the design kit moved under `/system/design/kit`; Two New pages are dedicated to the site's AI agents and Source code; a Site history page at `/system/history/` shows the site's five versions since August 2024; Geometric theme draws its own shapes.**
 
 ### System
 
@@ -30,6 +14,7 @@ Semver; types follow the site framework (`new-release` = MAJOR, a launch or rede
 - **`/system/agents/` describes the five AI agents** that help run the repo: what each does, what none may do, and where a person approves. The text is in `content/system.mjs`. The agent count on the home page goes from four to five, because the coordinator is included. (JS7-1266)
 - **`/system/source/` features five pieces of the site's code.** Each is copied from its file at build, which stops if the code can't be found. A contrast checker runs the same math as the tests (`src/contrast-math.mjs`), on the site's own color pairs or any two colors. (JS7-1267)
 - **The case study guide is public,** at `content/NEW-CASE-STUDY.md`, and shown on `/system/source/`. (JS7-1270)
+- **`/system/history/` is a timeline of v1, v1.1, v2, v3 beta and v3.** Each version has its date, what it added, and desktop and phone screenshots in the modes it had. The text is in `content/history.mjs` and the 26 screenshots are in `static/history/`, as WebP files that load only when needed. Each one links to its own file, so it opens larger without JavaScript. The page is in the System menu, the overview, ⌘K, `sitemap.xml` and `llms.txt`. A sort puts the oldest or the newest version first (`src/version-order.mjs`), and keeps the choice in the address as `?order=newest`. **Why:** the repo starts at 3.1.0, so nothing public showed the versions before it. (JS7-1240)
 - **The roadmap is listed as "coming soon".** It has no page yet, so it's plain text, not a link. It becomes one when its page is built. (JS7-1195)
 
 ### Design system
@@ -44,6 +29,7 @@ Semver; types follow the site framework (`new-release` = MAJOR, a launch or rede
 ### Platform
 
 - **An address that can't be read no longer stops the server.** `tools/serve.mjs` answers one like `/%zz` with a 400. Before, it crashed the process. (JS7-1265)
+- **`tools/serve.mjs` sends `.webp` files as `image/webp`.** They're the site's first images that aren't icons. (JS7-1240)
 
 ### Tests
 
@@ -51,6 +37,7 @@ All in `npm test`.
 
 - **The System section.** `tools/check.mjs` fails if a System page is missing, unlisted or not marked in the menu, if a link uses an old address, if breadcrumb data leads nowhere, or if anything links to the roadmap before its page exists. (JS7-1198)
 - **New test files.** `tools/contrast-test.mjs`, `tools/highlight-test.mjs` and `tools/serve-test.mjs` cover the contrast math, the code colors, and the server's answers and redirects. (JS7-1265, JS7-1267)
+- **The timeline.** `tools/history-test.mjs` covers the sort, and fails if a version lacks a date or text, or if a screenshot is missing, unused, the wrong size or over 150 KB. `tools/check.mjs` checks the built page: the order, the sort, and alt text for every screenshot. `tools/serve-test.mjs` checks the image type. (JS7-1240)
 
 ### Tooling
 
