@@ -1,13 +1,16 @@
 // Computes the WCAG 2.x contrast matrix for every style × mode from
 // design-system/tokens.json. `node tools/contrast.mjs` prints Markdown;
 // `--check` exits 1 if any required pair misses its floor (used by `npm test`).
-// `--published` prints only what /system/ shows: no style marked `published: false`, and no
+// `--summary` prints how many text pairs reach AAA, and every pair's colors, as JSON, for /system/source/.
+// `--published` prints only what /system/design/ shows: no style marked `published: false`, and no
 // pair marked check-only. `--check` always covers everything.
 //
 // Styles, their labels, inheritance, fills and glass settings are read from
 // $extensions["com.jessysiete"] — nothing here names a style.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { hex, ratio } from "../src/contrast-math.mjs";
+export { ratio };
 
 const tokens = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8"));
 const META = tokens.$extensions["com.jessysiete"];
@@ -17,11 +20,7 @@ const STYLES = META.styles.filter((r) => !PUBLISHED || meta(r).published !== fal
 /** The modes a style has values for: all of them, unless styleMeta narrows it (`modes: ["dark"]`). */
 export const modesOf = (style) => meta(style).modes || META.modes;
 
-const hex = (h) => { h = h.replace("#", ""); return [0, 2, 4, 6].map((i) => (i < h.length ? parseInt(h.slice(i, i + 2), 16) : 255)); };
 const toHex = (rgb) => "#" + rgb.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-const lum = (h) => { const [r, g, b] = hex(h); return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b); };
-export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 /** `top` at `alpha` (0–1) composited over the opaque `under`. */
 export const over = (top, alpha, under) => { const t = hex(top), u = hex(under); return toHex(t.map((v, i) => v * alpha + u[i] * (1 - alpha))); };
 
@@ -41,6 +40,8 @@ const PAIRS = [
   ["text-secondary", "surface", 4.5, "secondary on windows"],
   ["text-secondary", "surface-sunken", 4.5, "secondary in wells, table heads"],
   ["text-muted", "surface", 3, "labels ≥ large / non-essential"],
+  ["text-muted", "surface", 4.5, "a part that's coming soon, in the System menu", true],
+  ["text-muted", "bg", 4.5, "the same, in the narrow System menu and on the System page", true],
   ["chrome-text", "chrome", 4.5, "title bars"],
   ["chrome-text", "chrome-hi", 4.5, "title bar, highlight stop"],
   ["chrome-text", "chrome-lo", 4.5, "title bar, shadow stop"],
@@ -82,8 +83,11 @@ const short = (h) => h.slice(0, 7);
 let failures = 0;
 const problems = [];
 const lines = [];
+const summary = {}; // per style and mode: how many text pairs there are, and how many reach AAA
+let counts;
 const row = (label, fg, bg, floor) => {
   const r = ratio(fg, bg);
+  if (floor === 4.5) { counts.text++; if (r >= 7) counts.aaa++; }
   if (r < floor) failures++;
   lines.push(`| ${label} | ${short(fg)} / ${short(bg)} | ${r.toFixed(1)}:1 | ${verdict(r, floor)} |`);
 };
@@ -96,6 +100,7 @@ for (const style of STYLES) {
   }
   for (const mode of modesOf(style)) {
     const c = resolve(style, mode);
+    counts = summary[`${style}-${mode}`] = { label: `${m.label || style} · ${mode[0].toUpperCase()}${mode.slice(1)}`, text: 0, aaa: 0, pairs: Object.fromEntries(PAIRS.map(([fg, bg]) => [`${fg}/${bg}`, [short(c[fg] || ""), short(c[bg] || "")]])) };
     lines.push(`\n### ${m.label || style} · ${mode}\n`, "| Pair | Values | Ratio | Verdict |", "|---|---|---|---|");
     for (const k of new Set([...PAIRS.flatMap(([fg, bg]) => [fg, bg]), ...SECTIONS])) if (!c[k]) problems.push(`${style} · ${mode}: no value for ${k}, so its pairs can't be checked`);
     for (const [fg, bg, floor, note, checkOnly] of PAIRS) if (c[fg] && c[bg] && !(PUBLISHED && checkOnly)) row(`\`${fg}\` on \`${bg}\` (${note})`, c[fg], c[bg], floor);
@@ -128,6 +133,8 @@ if (process.argv[1] !== fileURLToPath(import.meta.url)) {
   if (failures) console.log(lines.filter((l) => l.includes("✗")).join("\n"));
   if (problems.length) console.log(problems.join("\n"));
   process.exit(failures || problems.length ? 1 : 0);
+} else if (process.argv.includes("--summary")) {
+  console.log(JSON.stringify(summary));
 } else {
   console.log(lines.join("\n"));
   console.log(`\n_${failures ? failures + " pair(s) below floor" : "All required pairs meet their floor."}_`);

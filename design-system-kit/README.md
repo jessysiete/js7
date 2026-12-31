@@ -31,7 +31,7 @@ A style sets material, shape, type and motion as well as colour:
 
 ## See it live
 
-Every card in `components/` is rendered at **https://jessysiete.com/system/kit/**, in all four themes. Link a theme directly with `?theme=teletype-dark`, `teletype-light`, `geometric-dark` or `geometric-light`. GitHub shows the cards' HTML as source; the kit page shows them working.
+Every card in `components/` is rendered at **https://jessysiete.com/system/design/kit/**, in all four themes. Link a theme directly with `?theme=teletype-dark`, `teletype-light`, `geometric-dark` or `geometric-light`. GitHub shows the cards' HTML as source; the kit page shows them working.
 
 ## Which files to edit
 

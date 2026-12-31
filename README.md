@@ -19,6 +19,8 @@ Node 24. **No dependencies**: `npm install` only enables the git hook.
 content/
   site.mjs                  person, positioning, lenses, agent catalog, built-in-public facts
   changelog.mjs             visitor release notes for /changelog/, kept in step with CHANGELOG.md
+  system.mjs                the AI agents page, and which code the Source code page features
+  NEW-CASE-STUDY.md         how a case study file is written; shown on the Source code page
   case-studies/*.md         four studies: Markdown + YAML frontmatter (one record → many outputs)
 design-system/              JS7: README, Components, Accessibility, Motion, Handoff, Teletype, Geometric
   tokens.json               source of truth (W3C DTCG); tokens.css is generated
@@ -29,6 +31,8 @@ src/
   consent.mjs               who is asked before analytics runs (time zone → banner), inlined into every page head
   nav-active.mjs            scrollspy selection, inlined into site.js at build
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
+  contrast-math.mjs         color contrast math, shared by tools/contrast.mjs and the checker on /system/source/, inlined into site.js at build
+  highlight.mjs             colors the featured code on /system/source/ at build
   reading-progress.mjs      how much of each case-study section is read, inlined into site.js at build
   frontmatter.mjs           frontmatter + YAML-subset parser, shared by build.mjs and the content tests
   study-schema.mjs          case-study frontmatter rules; the build stops with a readable message on a bad study
@@ -43,6 +47,8 @@ tools/
   artifact-check.mjs        checks the single-file build's views and links (npm run test:artifact)
   nav-test.mjs              unit tests for src/nav-active.mjs
   palette-test.mjs          unit tests for src/palette-filter.mjs
+  highlight-test.mjs        unit tests for src/highlight.mjs, and a contrast check of its colors
+  contrast-test.mjs         unit tests for src/contrast-math.mjs
   reading-test.mjs          unit tests for src/reading-progress.mjs
   consent-test.mjs          unit tests for src/consent.mjs
   changelog-test.mjs        both changelogs agree, and site, package, lockfile and token versions match
@@ -50,6 +56,7 @@ tools/
   link-test.mjs             unit tests for src/inline-markdown.mjs (unsafe, external and same-site links)
   roadmap-test.mjs          unit tests for src/roadmap-format.mjs, run on the made-up tickets in tools/fixtures/roadmap/
   serve.mjs                 tiny static server
+  redirects.mjs             addresses that moved; serve.mjs sends visitors on, check.mjs tests them
   serve-test.mjs            starts serve.mjs and checks that it answers, even to addresses it can't read
   export-ds.mjs             writes the generated half of design-system-kit/ (tokens, bundle.css, docs); runs first in npm run build
   export-figma.mjs          writes design-system/figma/, the tokens as Figma variables; runs in npm run build (npm run figma lists what it leaves out)
@@ -61,7 +68,7 @@ Procfile                    Heroku: web process (tools/serve.mjs)
 .gitignore.example          ignore template
 dist/                       production output (generated, not committed)
 artifact/index.html         optional single-file build (`npm run artifact`, not committed)
-design-system-kit/          JS7 design system kit: hand-made component cards, plus generated tokens, styles and docs; served live at /system/kit/
+design-system-kit/          JS7 design system kit: hand-made component cards, plus generated tokens, styles and docs; served live at /system/design/kit/
 ```
 
 ## The four entries
@@ -83,15 +90,15 @@ Two styles, Teletype and Geometric. Both have a dark and a light mode.
 - **Teletype** (`teletype`, the default): a terminal. Phosphor green and Hot Wire pink on violet-black in dark mode, pink LCD plastic in light mode, hairline windows, prompts, a status line, VT323 readouts and pixel 88×31 badges.
 - **Geometric** (`geometric`): a flat gallery of folder cards and round controls. Cream type, signal red, cobalt bars and construction yellow on near-black in dark mode; charcoal type, brick red, navy bars and green on sand in light mode.
 
-New visitors see **Teletype in dark mode**. The Style button in the menu bar, the command palette and the status bar change the style and the mode separately, and the site remembers both. `/system/` and `/system/kit/` show every pair side by side. An earlier style, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
+New visitors see **Teletype in dark mode**. The Style button in the menu bar, the command palette and the status bar change the style and the mode separately, and the site remembers both. `/system/design/` and `/system/design/kit/` show every pair side by side. An earlier style, Boardroom, left the site in 3.2.0 and is archived in `archive/boardroom/`.
 
 ## Built for recruiters, search engines and AI crawlers
 
 | Concern | How |
 |---|---|
 | Readable without JS | Every page is complete static HTML; JS only enhances |
-| One page per URL | `/`, `/work/<slug>/`, `/system/`, `/system/kit/`, `/changelog/`, `/privacy/`, `404.html`; canonical on each |
-| Structured data | JSON-LD `@graph`: `WebSite`, `Person` (jobTitle, knowsAbout, sameAs, email, roles sought), `ProfilePage` + `ItemList` (home), `Article` + `BreadcrumbList` (studies), `TechArticle` (system) |
+| One page per URL | `/`, `/work/<slug>/`, `/system/`, `/system/design/`, `/system/design/kit/`, `/system/agents/`, `/system/source/`, `/changelog/`, `/privacy/`, `404.html`; canonical on each |
+| Structured data | JSON-LD `@graph`: `WebSite`, `Person` (jobTitle, knowsAbout, sameAs, email, roles sought), `ProfilePage` + `ItemList` (home), `Article` + `BreadcrumbList` (studies), `TechArticle` (design system and kit), `CollectionPage` (system, changelog) |
 | Snippets & sharing | Meta description per page, Open Graph, Twitter card, `theme-color` per scheme |
 | Discovery | `sitemap.xml`, `robots.txt` that explicitly welcomes GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others |
 | LLM-native content | `/llms.txt` (index with per-study summaries and agent notes), `/llms-full.txt` (all studies), and a Markdown twin of every study at `/work/<slug>/index.md`, linked with `rel="alternate" type="text/markdown"` |
@@ -116,6 +123,7 @@ The repo itself is run with a small set of AI agents. Each has one narrow job, d
 | Changelog scribe | Drafts the technical release entries in [`CHANGELOG.md`](CHANGELOG.md), with their version numbers and dates, and the commit subjects |
 | Release-notes scribe | Drafts the plain-language notes on the public [changelog](https://jessysiete.com/changelog/) (`content/changelog.mjs`) |
 | Knowledge steward | Keeps the developer documentation, this README included, matched to the code, and proposes exact edits for review |
+| Agent coordinator | Passes handoffs between the other agents and tracks where each one stands. It does none of the work |
 
 Jessica makes the product decisions, writes the case studies, approves each change, and makes every commit and release. `tools/changelog-test.mjs` checks that the two changelogs stay in step.
 

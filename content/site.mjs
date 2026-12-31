@@ -96,5 +96,5 @@ export const AGENTS = [
 export const BUILT_IN_PUBLIC = {
   epics: 7, // epics with status Done
   tickets: 80, // Done tickets whose change is in this repo; excludes local-only work, spikes and setup with no code
-  agents: 4, // the agents listed in README.md › "How the repo is maintained"; tools/check.mjs compares them
+  agents: 5, // the agents listed in README.md › "How the repo is maintained"; tools/check.mjs compares them
 };

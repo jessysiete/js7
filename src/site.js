@@ -146,10 +146,10 @@
 
   /* ── copy ── */
   // Resolves to true only when the text reached the clipboard, so a blocked copy is never counted.
-  const copy = async (text, label = "Copied") => {
+  const copy = async (text, label = "Copied", message = text) => {
     try { await navigator.clipboard.writeText(text); }
-    catch { toast("Copy blocked by the browser", text); return false; }
-    toast(label, text);
+    catch { toast("Copy blocked by the browser", message); return false; }
+    toast(label, message);
     return true;
   };
   const copyAndTrack = async (text, label, event, location) => { if (await copy(text, label)) track(event, { location }); };
@@ -158,7 +158,7 @@
     if (b?.dataset.track) copyAndTrack(b.dataset.copy, b.dataset.copyLabel, b.dataset.track, b.dataset.trackLocation);
     else if (b) copy(b.dataset.copy, b.dataset.copyLabel);
     const c = e.target.closest("[data-copy-code]");
-    if (c) copy(c.closest(".code").querySelector("code").textContent, "Code copied");
+    if (c) copy(c.closest(".code").querySelector("code").textContent, "Code copied", c.previousElementSibling?.textContent);
   });
 
   /* ── role lens filter ── */
@@ -286,7 +286,7 @@
   const dlg = $("#palette");
   const input = $("#palette-q");
   const list = $("#palette-list");
-  const href = (id) => (bundle ? `#${id}` : id === "top" ? "/" : id === "system" ? "/system/" : `/work/${id}/`);
+  const href = (id) => (bundle ? `#${id}` : id === "top" ? "/" : id === "system" ? "/system/design/" : `/work/${id}/`);
   const go = (u) => { if (bundle || u.startsWith("#")) location.hash = u.replace(/^.*#/, ""); else location.href = u; };
   let workIndex = [];
   try { workIndex = JSON.parse($("#work-index")?.textContent || "[]"); } catch {}
@@ -294,10 +294,13 @@
   const commands = [
     { group: "Navigate", label: "Home", hint: "~", run: () => go(href("top")) },
     ...workIndex.map((w) => ({ group: "Work", label: w.title, hint: `~/work/${w.slug}`, run: () => go(href(w.slug)) })),
-    { group: "Navigate", label: "Design system", hint: "~/system", run: () => go(href("system")) },
+    ...(bundle ? [] : [{ group: "Navigate", label: "How this site is built", hint: "~/system", run: () => go("/system/") }]),
+    { group: "Navigate", label: "Design system", hint: bundle ? "~/system" : "~/system/design", run: () => go(href("system")) },
     // pages the single-file build doesn't include
     ...(bundle ? [] : [
-      { group: "Navigate", label: "Design system kit", hint: "~/system/kit", run: () => go("/system/kit/") },
+      { group: "Navigate", label: "Design system kit", hint: "~/system/design/kit", run: () => go("/system/design/kit/") },
+      { group: "Navigate", label: "AI agents", hint: "~/system/agents", run: () => go("/system/agents/") },
+      { group: "Navigate", label: "Source code", hint: "~/system/source", search: "github", run: () => go("/system/source/") },
       { group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") },
       { group: "Navigate", label: "Privacy", hint: "/privacy/", run: () => go("/privacy/") },
     ]),
@@ -356,14 +359,14 @@
     });
   }
 
-  /* ── /system/kit/: the cards' theme, which is one style in one mode (teletype-dark) ── */
+  /* ── /system/design/kit/: the cards' theme, which is one style in one mode (teletype-dark) ── */
   const kitBtns = $$("[data-kit-theme]");
   if (kitBtns.length) {
     const frames = $$(".kit-frame");
     const root = document.documentElement;
     const mode = root.dataset.colorMode || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const valid = (t) => kitBtns.some((b) => b.dataset.kitTheme === t);
-    const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/kit/?theme=teletype-light
+    const asked = new URLSearchParams(location.search).get("theme"); // deep link: /system/design/kit/?theme=teletype-light
     let current = valid(asked) ? asked : `${root.dataset.style || "teletype"}-${mode}`;
     if (!valid(current)) current = kitBtns[0].dataset.kitTheme;
     // Fit each frame to its card. The html box is measured, not scrollHeight, which never drops below the
@@ -391,7 +394,9 @@
       const lb = locbar();
       const lh = lb ? Math.round(lb.getBoundingClientRect().height) : 0;
       root.style.setProperty("--menubar-h", `${mh}px`);
-      root.style.setProperty("--chrome-offset", `${mh + lh}px`);
+      const row = $$(".side-fold > summary").find((x) => x.offsetHeight && getComputedStyle(x.parentElement).position === "sticky");
+      root.style.setProperty("--fold-top", `${mh + lh - 2}px`); // the location bar sits 2px up, under the menu bar
+      root.style.setProperty("--chrome-offset", `${mh + lh + (row ? row.offsetHeight : 0)}px`);
     };
     setOffsets();
     addEventListener("resize", setOffsets);
@@ -400,7 +405,40 @@
     if (bundle) addEventListener("hashchange", () => requestAnimationFrame(setOffsets));
   }
 
-  /* ── /system/kit/: lazy-load each file's source the first time its row is expanded ── */
+  /* ── the System menu at the side: near the end of a page the footer leaves it less room, so its list gets
+     shorter and scrolls, instead of sliding up under the location bar ── */
+  $$(".side-nav").forEach((nav) => {
+    const win = $(".window", nav), list = $(".side-list", nav), GAP = 16, LEAST = 88; // two links
+    let waiting = false;
+    const fit = () => {
+      waiting = false;
+      if (!win.offsetHeight || getComputedStyle(win).position !== "sticky") { list.style.maxHeight = ""; return; }
+      const top = parseFloat(getComputedStyle(win).top), rest = win.offsetHeight - list.offsetHeight;
+      const room = Math.min(innerHeight - GAP, nav.getBoundingClientRect().bottom) - top - rest;
+      const short = room < list.scrollHeight;
+      list.style.maxHeight = short ? `${Math.max(Math.floor(room), LEAST)}px` : "";
+      const here = short && $("[aria-current]", list);
+      if (here && !list.contains(document.activeElement)) list.scrollTop = here.offsetTop - list.offsetTop + here.offsetHeight - list.clientHeight;
+    };
+    const queue = () => { if (!waiting) { waiting = true; requestAnimationFrame(fit); } };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    addEventListener("load", queue);
+    fit();
+  });
+
+  /* ── the folded page menu: closes after a jump on the same page, on Escape, and on a tap or Tab elsewhere ──
+     Safari doesn't focus a link when it's pressed: the focus goes to <main> instead. So a lost focus only counts
+     after the Tab key. Closing on any lost focus hid the link before the click reached it. */
+  $$(".side-fold").forEach((fold) => {
+    fold.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a?.hash && a.pathname === location.pathname) setTimeout(() => { fold.open = false; }); });
+    addEventListener("pagehide", () => { fold.open = false; }); // so Back doesn't return to an open menu
+    fold.addEventListener("keydown", (e) => { if (e.key === "Escape" && fold.open) { fold.open = false; fold.firstElementChild.focus({ preventScroll: true }); } });
+    document.addEventListener("click", (e) => { if (!fold.contains(e.target)) fold.open = false; });
+    document.addEventListener("keyup", (e) => { if (e.key === "Tab" && !fold.contains(document.activeElement)) fold.open = false; });
+  });
+
+  /* ── /system/design/kit/: lazy-load each file's source the first time its row is expanded ── */
   $$(".kit-file-d").forEach((d) => {
     const code = $("code[data-file-src]", d);
     if (!code) return;
@@ -427,6 +465,95 @@
       }
     });
   });
+
+  /* ── /system/source/: the live contrast checker, on the same math the tests use ── */
+  const demo = $("[data-contrast-demo]");
+  if (demo) {
+    const looks = JSON.parse($("[data-cd-looks]", demo).textContent), look = $("[data-cd-look]", demo), pairs = $$("[data-cd-pair]", demo);
+    const colors = {}, NAMES = { small: "small text", large: "large text", ui: "UI components" };
+    let chosen = 0; // the pair picked last
+    // Both scales are kept as they are, not rounded, so moving one slider never shifts the others.
+    const set = (id, color, hsl = hslOf(color)) => {
+      if (!hsl[1] && colors[id]) hsl[0] = colors[id].hsl[0]; // a gray has no hue of its own, so keep the last one
+      colors[id] = { hex: color, hsl, rgb: rgbOf(color) };
+    };
+    const mark = (id, bad) => { $(`[data-cd-hex="${id}"]`, demo).setAttribute("aria-invalid", String(bad)); $(`[data-cd-help="${id}"]`, demo).hidden = !bad; };
+    /** Shows the colors everywhere except in `from`, the field being typed in. */
+    const show = (from) => {
+      const r = ratio(colors.fg.hex, colors.bg.hex), sample = $("[data-cd-sample]", demo);
+      $("[data-cd-ratio]", demo).textContent = showRatio(r);
+      sample.style.color = colors.fg.hex;
+      sample.style.backgroundColor = colors.bg.hex;
+      for (const id in colors) {
+        $(`[data-cd-pick="${id}"]`, demo).value = colors[id].hex;
+        const field = $(`[data-cd-hex="${id}"]`, demo);
+        if (field !== from) { field.value = colors[id].hex; mark(id, false); }
+      }
+      $$("[data-cd-scale]", demo).forEach((x) => {
+        const { cdScale, cdColor, cdPart, unit } = x.dataset, v = String(Math.round(colors[cdColor][cdScale][cdPart]));
+        if (x !== from) x.value = v;
+        if (x.type === "range") x.setAttribute("aria-valuetext", v + unit);
+      });
+      pairs.forEach((b, i) => {
+        const [fg, bg] = looks[look.value][i].split(" "), chip = b.firstElementChild;
+        chip.style.color = fg;
+        chip.style.backgroundColor = bg;
+        b.setAttribute("aria-pressed", String(i === chosen && fg === colors.fg.hex && bg === colors.bg.hex));
+      });
+      for (const [id, levels] of Object.entries(FLOORS)) for (const [level, floor] of Object.entries(levels)) {
+        const b = document.createElement("span"), pass = r >= floor;
+        b.className = `badge badge-${pass ? "success" : "error"}`;
+        b.textContent = pass ? "✓ Pass" : "✗ Fail";
+        $(`[data-cd-result="${id}-${level}"]`, demo).replaceChildren(b);
+      }
+    };
+    // Said once a color is settled, not at every step of a drag.
+    const say = () => {
+      const r = ratio(colors.fg.hex, colors.bg.hex), aa = Object.keys(FLOORS).filter((id) => r >= FLOORS[id].AA).map((id) => NAMES[id]);
+      $("[data-cd-status]", demo).textContent = `Contrast ratio ${showRatio(r)}. ${aa.length ? `Passes AA for ${aa.join(", ")}.` : "Fails AA for everything."}`;
+    };
+    const load = (i) => { const [fg, bg] = looks[look.value][i].split(" "); chosen = i; set("fg", fg); set("bg", bg); show(); };
+    demo.addEventListener("input", (e) => {
+      const x = e.target, { cdPick, cdHex, cdScale, cdColor, cdPart } = x.dataset, id = cdPick || cdHex || cdColor;
+      if (!id) return;
+      if (cdScale) {
+        if (x.value === "") return; // still typing
+        const parts = [...colors[id][cdScale]];
+        parts[cdPart] = Math.min(x.max, Math.max(0, Number(x.value)));
+        if (cdScale === "hsl") set(id, fromHsl(parts), parts);
+        else set(id, fromRgb(parts));
+      } else {
+        const color = readHex(x.value);
+        if (!color) return;
+        set(id, color);
+        mark(id, false);
+      }
+      show(x);
+    });
+    demo.addEventListener("change", (e) => {
+      const id = e.target.dataset.cdHex;
+      if (id && !readHex(e.target.value)) return mark(id, true);
+      if (e.target === look) load(Math.max(0, pairs.findIndex((b) => b.getAttribute("aria-pressed") === "true")));
+      else show();
+      say();
+    });
+    demo.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.cdPair) load(Number(b.dataset.cdPair));
+      else if ("cdSwap" in b.dataset) { [colors.fg, colors.bg] = [colors.bg, colors.fg]; show(); }
+      else if (b.dataset.cdUse) {
+        $$("[data-cd-use]", demo).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        $$("[data-cd-sliders]", demo).forEach((x) => { x.hidden = x.dataset.cdSliders !== b.dataset.cdUse; });
+        return;
+      }
+      say();
+    });
+    // Starts from the look the visitor has now.
+    look.value = `${currentStyle()}-${root.dataset.colorMode || "dark"}`;
+    load(0);
+    demo.hidden = false;
+  }
 
   /* ── 404: echo the missing path ── */
   const miss = $("[data-404-path]");

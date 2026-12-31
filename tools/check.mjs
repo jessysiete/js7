@@ -4,6 +4,7 @@ import { readFile, readdir, access } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pageIntegrity } from "./page-integrity.mjs";
+import { REDIRECTS, redirect } from "./redirects.mjs";
 import { filterCommands } from "../src/palette-filter.mjs";
 
 const DIST = fileURLToPath(new URL("../dist", import.meta.url));
@@ -43,6 +44,64 @@ const js = await readFile(join(DIST, "assets/site.js"), "utf8");
   const r = spawnSync(process.execPath, ["--check", join(DIST, "assets/site.js")], { encoding: "utf8" });
   if (r.status !== 0) fail("assets/site.js", `syntax error:\n${r.stderr.trim()}`);
   if (!/function filterCommands/.test(js) || !/function pickActive/.test(js) || !/function readShares/.test(js)) fail("assets/site.js", "inlined helper modules (nav-active, palette-filter, reading-progress) are missing");
+}
+// /system/ introduces every part of the build, and the old addresses still work (JS7-1195, JS7-1196, JS7-1198).
+{
+  const { SITE } = await import("../content/site.mjs");
+  const built = (path) => access(join(DIST, path, path.endsWith("/") ? "index.html" : "")).then(() => true, () => false);
+  const hub = await readFile(join(DIST, "system/index.html"), "utf8").catch(() => "");
+  const listed = [...(hub.match(/<ul class="hub-list"[\s\S]*?<\/ul>/)?.[0] || "").matchAll(/<a class="hub-link" href="([^"]+)"/g)].map((m) => m[1]);
+  for (const path of ["/system/design/", "/system/design/kit/", "/system/agents/", "/system/source/", "/changelog/"]) {
+    if (!(await built(path))) fail("system", `${path} is missing`);
+    if (!listed.includes(path)) fail("system/index.html", `must link to ${path}`);
+  }
+  const sitemap = await readFile(join(DIST, "sitemap.xml"), "utf8");
+  // The roadmap has no page yet, so the System page and its menu show it as plain text with "coming soon". Once its page is built it must be a link like the rest.
+  const roadmapLive = await built("/system/roadmap/");
+  const soonRows = [...hub.matchAll(/<li class="hub-row is-soon">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  if (roadmapLive ? soonRows.length : soonRows.length !== 1 || /<(a|button)\b/.test(soonRows[0]) || !/Roadmap <small>coming soon<\/small>[\s\S]*<p>[^<]+<\/p>/.test(soonRows[0])) fail("system/index.html", roadmapLive ? "the roadmap is live, so its row can't say it's coming soon" : 'must list the roadmap once, as plain text with "coming soon" and a description');
+  for (const f of files.filter((x) => /^(system|changelog)[\\/]/.test(x) && x.endsWith("index.html"))) {
+    const path = `/${f.replaceAll("\\", "/").replace(/index\.html$/, "")}`, html = await readFile(join(DIST, f), "utf8");
+    // A page straight under /system/ is a part of the build, so the list needs it.
+    if (/^\/system\/[^/]+\/$/.test(path) && !listed.includes(path)) fail("system/index.html", `must link to ${path}`);
+    if (!sitemap.includes(`<loc>${SITE.url}${path}</loc>`)) fail("sitemap.xml", `is missing ${path}`);
+    const current = [...html.matchAll(/<a[^>]*class="menu-link"[^>]*>/g)].map((m) => m[0]).filter((a) => a.includes('aria-current="page"'));
+    if (current.length !== 1 || !current[0].includes('data-section="system"')) fail(f, "System must be the one current menu item");
+    // The section's menu starts with the System page, lists the same parts as it does, and marks the closest one to this page.
+    const menus = [...html.matchAll(/<ul class="side-list"[\s\S]*?<\/ul>/g)].map((m) => [...m[0].matchAll(/<a([^>]*?) href="([^"]+)"/g)]);
+    const lists = [...html.matchAll(/<ul class="side-list"[\s\S]*?<\/ul>/g)].map((m) => m[0]);
+    for (const list of lists) {
+      const soon = [...list.matchAll(/<li>((?:(?!<\/li>)[\s\S])*class="side-soon"[\s\S]*?)<\/li>/g)].map((m) => m[1]);
+      if (roadmapLive ? soon.length : soon.join() !== '<span class="side-soon">Roadmap <small>coming soon</small></span>') fail(f, roadmapLive ? "the roadmap is live, so the System menu can't say it's coming soon" : 'the System menu must show the roadmap once, as plain text with "coming soon"');
+    }
+    if (menus.length !== 2) fail(f, "must have the System menu, beside the page and folded up for phones");
+    for (const links of menus) {
+      if (links.map((l) => l[2]).join() !== ["/system/", ...listed].join()) fail(f, "the System menu and the System page list different parts");
+      const here = links.filter((l) => l[1].includes("aria-current"));
+      const closest = links.map((l) => l[2]).filter((href) => path.startsWith(href)).sort((a, b) => b.length - a.length)[0];
+      if (here.length !== 1 || here[0][2] !== closest) fail(f, "the System menu must mark the part this page belongs to");
+    }
+  }
+  for (const f of files) {
+    const html = await readFile(join(DIST, f), "utf8");
+    for (const [, href] of html.matchAll(/(?:href|src|data-file-src)="(\/[^"]*)"/g)) {
+      if (!roadmapLive && href.startsWith("/system/roadmap")) fail(f, `links to the roadmap, which has no page yet: ${href}`);
+      if (redirect(href)) fail(f, `links to an old address: ${href}`);
+      if (/^\/system\/#./.test(href)) fail(f, `${href}: the design system's sections are on /system/design/`);
+    }
+    // Breadcrumb data, read by search engines. An address must have the site's address once, and lead to a page.
+    for (const [, ld] of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) for (const node of JSON.parse(ld)["@graph"] || []) if (node["@type"] === "BreadcrumbList") for (const { item } of node.itemListElement) {
+      if (!item.startsWith(`${SITE.url}/`) || item.split(SITE.url).length !== 2) fail(f, `breadcrumb address must start with ${SITE.url} exactly once: ${item}`);
+      else if (!(await built(item.slice(SITE.url.length).split("#")[0]))) fail(f, `breadcrumb leads to a page that wasn't built: ${item}`);
+    }
+  }
+  for (const [from, to] of REDIRECTS) {
+    if (await built(`${from}/`)) fail("tools/redirects.mjs", `${from}/ is a page, so it can't redirect`);
+    if (!(await built(`${to}/`))) fail("tools/redirects.mjs", `${from}/ leads to a missing page: ${to}/`);
+  }
+  for (const [old, now] of [["/system/kit", "/system/design/kit/"], ["/system/kit/", "/system/design/kit/"], ["/system/kit/?theme=teletype-light", "/system/design/kit/?theme=teletype-light"], ["/system/kit/tokens.json", "/system/design/kit/tokens.json"], ["/system/kitten/", null], ["/system/", null]]) {
+    if (redirect(old) !== now) fail("tools/redirects.mjs", `${old} must ${now ? `lead to ${now}` : "not redirect"}, got ${redirect(old)}`);
+  }
 }
 // sitemap.xml and llms.txt must only list pages that exist.
 {
@@ -91,6 +150,10 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   // The agents this repo is run with: the rows of the README's maintenance table, minus its header.
   const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   const agents = (readme.split("## How the repo is maintained")[1]?.split("\n## ")[0].match(/^\| (?!Agent \|)/gm) || []).length;
+  // The AI agents page describes those same agents.
+  const guide = [...(await readFile(join(DIST, "system/agents/index.html"), "utf8")).matchAll(/<h3 class="h3">([^<]+)<\/h3>/g)].map((m) => m[1]);
+  const named = [...(readme.split("## How the repo is maintained")[1]?.split("\n## ")[0] || "").matchAll(/^\| (?!Agent \|)([^|-][^|]*?) \|/gm)].map((m) => m[1].replace("-", " "));
+  if (guide.join() !== named.join()) fail("system/agents/index.html", `describes ${guide.join(", ")}, but README.md lists ${named.join(", ")}`);
   const expected = {
     "epics completed": BUILT_IN_PUBLIC.epics,
     "tickets shipped": BUILT_IN_PUBLIC.tickets,
@@ -124,7 +187,7 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
 // the changelog, the launch note in the kit's design-system.json, and one line in Teletype.md saying what it was called.
 {
   const RETIRED = ["boardroom", "nightshift"];
-  const history = /^(changelog[\\/]|system[\\/]kit[\\/]design-system\.json$)/;
+  const history = /^(changelog[\\/]|system[\\/]design[\\/]kit[\\/]design-system\.json$)/;
   for (const f of await readdir(DIST, { recursive: true })) {
     if (history.test(f)) continue;
     let text = /\.(html|css|js|json|md|txt|xml|svg|webmanifest)$/.test(f) ? await readFile(join(DIST, f), "utf8") : "";
@@ -157,12 +220,12 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   if (!js.includes('store.set("js7-theme", mode)') || !js.includes("root.dataset.colorMode = mode")) fail("assets/site.js", "must save the mode as js7-theme and set data-color-mode");
   for (const m of ["light", "dark"]) if (!tokensCss.includes(`[data-color-mode="${m}"] { color-scheme: ${m}; }`)) fail("design-system/tokens.css", `has no ${m} mode rule`);
 }
-// /system/ and the kit show every style in tokens.json, in every mode it has, with its status (JS7-1163).
+// /system/design/ and the kit show every style in tokens.json, in every mode it has, with its status (JS7-1163).
 {
   const { modesOf } = await import("./contrast.mjs");
   const { styles, styleMeta } = JSON.parse(await readFile(new URL("../design-system/tokens.json", import.meta.url), "utf8")).$extensions["com.jessysiete"];
-  const system = await readFile(join(DIST, "system/index.html"), "utf8"), kit = await readFile(join(DIST, "system/kit/index.html"), "utf8");
-  const bundle = await readFile(join(DIST, "system/kit/components/bundle.css"), "utf8");
+  const system = await readFile(join(DIST, "system/design/index.html"), "utf8"), kit = await readFile(join(DIST, "system/design/kit/index.html"), "utf8");
+  const bundle = await readFile(join(DIST, "system/design/kit/components/bundle.css"), "utf8");
   const concerns = system.match(/id="system-styles"[\s\S]*?<\/table>/)?.[0] || "";
   // A panel in one style inside a page in another inherits any component token its own block leaves out.
   const own = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -173,27 +236,27 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
     const { label, short, fonts } = styleMeta[r];
     for (const mode of modesOf(r)) {
       const specimen = system.split(`<div class="specimen" data-style="${r}" data-color-mode="${mode}">`)[1]?.split('<div class="specimen"')[0] || "";
-      if (!specimen.includes(`<span class="chrome-pill">${short}</span>`)) fail("system/index.html", `must preview ${label} in ${mode} mode, with its status (${short})`);
-      if (!kit.includes(`data-kit-theme="${r}-${mode}"`)) fail("system/kit/index.html", `must offer ${label} in ${mode} mode`);
-      if (!bundle.includes(`[data-theme="${r}-${mode}"] {`)) fail("system/kit/components/bundle.css", `has no ${r}-${mode} tokens`);
+      if (!specimen.includes(`<span class="chrome-pill">${short}</span>`)) fail("system/design/index.html", `must preview ${label} in ${mode} mode, with its status (${short})`);
+      if (!kit.includes(`data-kit-theme="${r}-${mode}"`)) fail("system/design/kit/index.html", `must offer ${label} in ${mode} mode`);
+      if (!bundle.includes(`[data-theme="${r}-${mode}"] {`)) fail("system/design/kit/components/bundle.css", `has no ${r}-${mode} tokens`);
     }
     // A live style is never called unfinished. The changelog is history, so it may (JS7-1164).
     if (short === "Live") for (const f of [...files, "llms.txt"]) if (!/^changelog/.test(f) && new RegExp(`${label}[^.<]{0,40}(in progress|WIP)`, "i").test(await readFile(join(DIST, f), "utf8"))) fail(f, `calls ${label} unfinished, but it's live`);
-    if (!concerns.includes(`<th scope="col">${label}</th>`)) fail("system/index.html", `the styles table is missing ${label}`);
-    if (!new RegExp(`<p class="note">[^<]*${label}`).test(kit)) fail("system/kit/index.html", `must state ${label}'s status`);
+    if (!concerns.includes(`<th scope="col">${label}</th>`)) fail("system/design/index.html", `the styles table is missing ${label}`);
+    if (!new RegExp(`<p class="note">[^<]*${label}`).test(kit)) fail("system/design/kit/index.html", `must state ${label}'s status`);
     for (const name of wanted) if (!componentTokens(r).has(name)) fail("assets/site.css", `${label} has no ${name}, so its panels would inherit ${styleMeta[styles[0]].label}'s`);
     // A style that isn't live doesn't cost the other pages its fonts.
     if (fonts) for (const f of files) {
-      const loads = (await readFile(join(DIST, f), "utf8")).includes(`<link rel="stylesheet" href="${fonts}">`), previews = /^system[\\/]index\.html$/.test(f);
+      const loads = (await readFile(join(DIST, f), "utf8")).includes(`<link rel="stylesheet" href="${fonts}">`), previews = /^system[\\/]design[\\/]index\.html$/.test(f);
       if (loads !== previews) fail(f, `${previews ? "must" : "must not"} load ${label}'s fonts`);
     }
-    if (fonts && !bundle.includes(`@import url("${fonts}")`)) fail("system/kit/components/bundle.css", `doesn't load ${label}'s fonts`);
+    if (fonts && !bundle.includes(`@import url("${fonts}")`)) fail("system/design/kit/components/bundle.css", `doesn't load ${label}'s fonts`);
   }
   // The cards are the same in every style, so one that names a style in its text needs a line for each.
   for (const [, doc] of kit.matchAll(/<iframe class="kit-frame"[^>]*srcdoc="([^"]*)"/g)) {
     const body = doc.split("&lt;body&gt;")[1]?.replace(/&lt;!--[\s\S]*?--&gt;/g, "").toLowerCase() || "";
     const named = styles.filter((r) => body.includes(styleMeta[r].label.toLowerCase()));
-    if (named.length && named.length !== styles.length) fail("system/kit/index.html", `a card names ${named} but no other style`);
+    if (named.length && named.length !== styles.length) fail("system/design/kit/index.html", `a card names ${named} but no other style`);
   }
 }
 // A bar can be darker than the page in light mode, so what sits on one uses the on-chrome tokens (JS7-1159).
@@ -260,11 +323,11 @@ if (!/class="about-tagline">Product thinking with technical range\.</.test(home)
   }
 }
 // Kit page: nothing in it scrolls sideways or gets cut off (JS7-1223). Cards fit their frame, and the file
-// viewer wraps long lines.
+// viewer wraps long lines. So does the code on /system/source/.
 {
   const kitCss = css.replace(/\/\*[\s\S]*?\*\//g, "");
   if (/\.kit-frame[^{}]*\{[^}]*min-width/.test(kitCss)) fail("assets/site.css", ".kit-frame must not have a min-width: its card would scroll sideways");
-  if (!/\.kit-file-body pre \{[^}]*white-space:\s*pre-wrap/.test(kitCss) || !/\.kit-file-body pre code \{[^}]*overflow-wrap:\s*anywhere/.test(kitCss)) fail("assets/site.css", "the kit's file viewer must wrap long lines (pre-wrap, and overflow-wrap: anywhere on its code)");
+  if (!/:is\(\.kit-file-body, \.code-wrap\) pre \{[^}]*white-space:\s*pre-wrap/.test(kitCss) || !/:is\(\.kit-file-body, \.code-wrap\) pre code \{[^}]*overflow-wrap:\s*anywhere/.test(kitCss)) fail("assets/site.css", "the kit's file viewer and the code on /system/source/ must wrap long lines (pre-wrap, and overflow-wrap: anywhere on its code)");
   const card = (name) => readFile(new URL(`../design-system-kit/components/${name}/preview.html`, import.meta.url), "utf8");
   if (!/@media \(max-width: 959px\)\s*\{[\s\S]*?\.cover \{[^}]*width: auto/.test(await card("Cover"))) fail("kit/Cover", "the 960px composition needs its narrow layout below 960px");
   // .palette is position: fixed and full width on phones, which runs past the edge of a padded card.
@@ -424,7 +487,12 @@ const asideRule = css.match(/\.study-aside \{([^}]*)\}/)?.[1] || "";
 if (/position:\s*sticky/.test(asideRule)) fail("assets/site.css", ".study-aside must not be sticky (the context window would be clipped on desktop)");
 if (/overflow(-y)?:\s*(auto|scroll)/.test(asideRule)) fail("assets/site.css", ".study-aside must not be a nested scroll region");
 if (!/\.study-aside \.toc \{[^}]*position:\s*sticky/.test(css)) fail("assets/site.css", "the study TOC (.study-aside .toc) must be sticky on desktop");
-if (!/@media \(max-width: 1000px\)\s*\{[^@]*\.study-aside \.toc \{ position: static; \}/.test(css)) fail("assets/site.css", "the study TOC must be static on single-column (≤1000px) layouts");
+if (!/@media \(max-width: 1000px\)\s*\{[^@]*\.study-aside \.toc \{ display: none; \}/.test(css)) fail("assets/site.css", "the study TOC in the rail must be hidden on single-column (≤1000px) layouts, where the row under the breadcrumb has its links");
+if (!/@media \(min-height: 24rem\) \{ \.side-fold \{ position: sticky;/.test(css)) fail("assets/site.css", "the page menu's row (.side-fold) must stay in place while the page scrolls");
+for (const f of files.filter((x) => /^work\/.+index\.html$/.test(x))) {
+  const lists = [...(await readFile(join(DIST, f), "utf8")).matchAll(/<ol class="toc-list"[\s\S]*?<\/ol>/g)].map((m) => m[0]);
+  if (lists.length !== 2 || lists[0] !== lists[1]) fail(f, "needs the same list of sections in the row under the breadcrumb and in the rail");
+}
 // Mobile: hero CTAs stack full-width.
 if (!/@media \(max-width: 600px\)\s*\{\s*\.hero \.cta-row \{ flex-direction: column; \}\s*\.hero \.cta-row > \.btn \{ width: 100%; \}/.test(css)) fail("assets/site.css", "hero CTAs must stack full-width under 600px");
 

@@ -1,6 +1,6 @@
 # Components
 
-Thirteen families. Each reads role tokens only, so it renders in any style, light or dark, wherever it's placed. Live specimens are on `/system/`. The details below describe Teletype, the default; for the other style see [Geometric](Geometric.md).
+Thirteen families. Each reads role tokens only, so it renders in any style, light or dark, wherever it's placed. Live specimens are on `/system/design/`. The details below describe Teletype, the default; for the other style see [Geometric](Geometric.md).
 
 ## Window
 The base container. A `.chrome` title bar (path-style title, optional pill, decorative glyphs) over a `.window-body`. Teletype: an opaque pane with a solid mono title bar. Geometric: a folder, with the title in an outlined tab; its dialogs keep a solid bar. Cards, context panels, decisions, code blocks, dialogs and the deep-dive disclosure are all windows.
@@ -62,7 +62,7 @@ The breadcrumb trail (`nav.crumbs.locationbar`) rendered as the first child of a
 Layer-3 technical evidence in a native `<details class="deep window">`. Collapsed by default for skimmers, present in the HTML for crawlers, printed expanded. Summary shows `--disclose-open` / `--disclose-close` via CSS: `[+] expand` / `[−] collapse` in Teletype.
 
 ## File viewer
-On `/system/kit/`, the exported sources (`tokens.json`, `bundle.css`, `README.md`) as a table-headed list (`.kit-files`) whose rows are native `<details class="kit-file-d">` accordions. The summary row aligns to the header (File · Role · Format · size) with a `+` / `−` cue; expanding reveals the file in a `.code` window with its language label, a `data-copy-code` button and an "Open raw" link. The source is **lazy-loaded on first expand** (`site.js` `fetch`es the raw file into the `<pre>`, which is capped at `60vh`), so the page stays light. Without JavaScript the row still expands to its description and the "Open raw" link. No syntax highlighting — the same plain, language-labelled `.code` block used everywhere else.
+On `/system/design/kit/`, the exported sources (`tokens.json`, `bundle.css`, `README.md`) as a table-headed list (`.kit-files`) whose rows are native `<details class="kit-file-d">` accordions. The summary row aligns to the header (File · Role · Format · size) with a `+` / `−` cue; expanding reveals the file in a `.code` window with its language label, a `data-copy-code` button and an "Open raw" link. The source is **lazy-loaded on first expand** (`site.js` `fetch`es the raw file into the `<pre>`, which is capped at `60vh`), so the page stays light. Without JavaScript the row still expands to its description and the "Open raw" link. No syntax highlighting — the same plain, language-labelled `.code` block used everywhere else.
 
 ## 88×31 badge
 Y2K web buttons for site facts ("built in public", "no ads", "llms.txt", "0 deps static"). Real text. Teletype: VT323 pixel buttons with an outset border. Every badge must be true.

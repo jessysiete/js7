@@ -23,6 +23,7 @@ const check = async (path, status, location) => {
 
 await check("/", 200);
 await check("/no-such-page/", 404);
+await check("/system/kit/?theme=teletype-light", 301, "/system/design/kit/?theme=teletype-light");
 // Addresses that can't be read. Each of these used to stop the server.
 for (const bad of ["/%zz", "/%", "//"]) if (!stopped) await check(bad, 400);
 if (!stopped) await check("/", 200);

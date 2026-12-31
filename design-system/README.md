@@ -81,7 +81,7 @@ Plain, technical, first-person, short sentences. Say what a control does and con
 <div data-color-mode="light">…</div>                   <!-- one panel in light mode -->
 ```
 
-When `data-color-mode` is absent, the page follows the OS. Because components only read tokens, a style applied to a subtree reskins that subtree completely. A mode works the same way: the `/system/` page uses both to show every style and mode side by side.
+When `data-color-mode` is absent, the page follows the OS. Because components only read tokens, a style applied to a subtree reskins that subtree completely. A mode works the same way: the `/system/design/` page uses both to show every style and mode side by side.
 
 ## Signature elements
 

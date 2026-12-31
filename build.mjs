@@ -19,9 +19,12 @@ import { fileURLToPath } from "node:url";
 import { studyMetrics } from "./src/study-metrics.mjs";
 import { frontmatter } from "./src/frontmatter.mjs";
 import { studyProblems, collectionProblems } from "./src/study-schema.mjs";
+import { highlight, functionNames } from "./src/highlight.mjs";
+import { FLOORS } from "./src/contrast-math.mjs";
 import { esc, inlineMarkdown } from "./src/inline-markdown.mjs";
 import { SITE as SITE_BASE, SKILLS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
 import { CHANGELOG } from "./content/changelog.mjs";
+import { AGENT_GUIDE, SNIPPETS, BROKEN_STUDIES } from "./content/system.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SITE = { ...SITE_BASE, url: (process.env.SITE_URL || SITE_BASE.url).replace(/\/$/, "") };
@@ -153,6 +156,9 @@ const publishedTokens = (tokens) => {
 
 /* ───────────────────────────── content ───────────────────────────── */
 
+/** The message that stops the build when a case study is incomplete. /system/source/ shows examples of it. */
+const studyReport = (problems) => `Case-study frontmatter problems (see dev-resources/NEW-CASE-STUDY.md):\n  - ${problems.join("\n  - ")}`;
+
 async function loadStudies() {
   const dir = p("content/case-studies");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".md"));
@@ -164,7 +170,7 @@ async function loadStudies() {
   // Fail fast with readable messages instead of "undefined" on the page or a stack trace.
   const lensIds = LENSES.map((l) => l.id).filter((id) => id !== "all");
   const problems = [...studies.flatMap((s, i) => studyProblems(s, { lensIds, file: files[i] })), ...collectionProblems(studies)];
-  if (problems.length) throw new Error(`Case-study frontmatter problems (see dev-resources/NEW-CASE-STUDY.md):\n  - ${problems.join("\n  - ")}`);
+  if (problems.length) throw new Error(studyReport(problems));
   return studies.sort((a, b) => a.order - b.order);
 }
 
@@ -212,10 +218,11 @@ const DIAGRAMS = {
 /* ───────────────────────────── page parts ───────────────────────────── */
 
 function linker(mode) {
-  const routes = { home: "/", system: "/system/", work: "/#work", about: "/#about" };
+  const routes = { home: "/", system: "/system/", design: "/system/design/", work: "/#work", about: "/#about" };
   return {
     mode,
-    page: (id) => (mode === "bundle" ? `#${id === "home" ? "top" : id}` : routes[id] || `/work/${id}/`),
+    // The single-file build has one System view: the design system.
+    page: (id) => (mode === "bundle" ? `#${{ home: "top", design: "system" }[id] || id}` : routes[id] || `/work/${id}/`),
     anchor: (pageId, frag) => (mode === "bundle" ? `#${frag}` : `${pageId === "home" ? "/" : routes[pageId] || `/work/${pageId}/`}#${frag}`),
   };
 }
@@ -394,7 +401,7 @@ function homeView(L, studies) {
       <h2 id="built-title" class="h2">Built in public</h2>
       <p>This site runs on the method the case studies describe. Its backlog is drafted by a similar custom ticket-writing agent profiled in <a href="${L.page("zero-to-one")}">Zero to One</a>, pointed to this project using only its context. I approve, cut and sequence every ticket after the dedicated AI agent drafts the content according to my personal writing style provided as a project context file.</p>
       <p>The pages are generated from structured Markdown records by a small build script, styled by a token-driven design system in light and dark, and shipped as static HTML with machine-readable summaries for search engines and AI crawlers.</p>
-      <p><a class="btn btn-secondary" href="${L.page("system")}">Open the design system</a></p>
+      <p><a class="btn btn-secondary" href="${L.page("system")}">${L.mode === "site" ? "See how this site is built" : "Open the design system"}</a></p>
     </div>
     <div class="window">
       ${chromeBar("~/portfolio — stats")}
@@ -434,6 +441,9 @@ function homeView(L, studies) {
 </section>`;
 }
 
+/** A page's second menu on narrow screens: one row that stays under the breadcrumb and opens over the page. Wide screens have the same links in a rail. */
+const foldedMenu = (label, name, list) => `<details class="side-fold"><summary><span class="page mono">${label}</span></summary><nav class="page" aria-label="${name}">${list}</nav></details>`;
+
 function studyView(L, s, studies) {
   const ctx = { prefix: `${s.slug}-`, href: (u) => (/^[a-z0-9-]+$/.test(u) ? L.page(u) : u), diagram: (n) => (DIAGRAMS[n] ? DIAGRAMS[n]() : "") };
   const secs = s.sections;
@@ -444,11 +454,13 @@ function studyView(L, s, studies) {
   const related = (s.related || []).map((slug) => studies.find((x) => x.slug === slug)).filter(Boolean);
   const idx = studies.indexOf(s); const prev = studies[(idx - 1 + studies.length) % studies.length]; const next = studies[(idx + 1) % studies.length];
   const toc = [...main.flatMap((x, i) => (i === 1 ? [[x.id, x.title], ["decisions", "Key decisions"]] : [[x.id, x.title]])), ...(deep ? [[deep.id, "Deep dive"]] : [])];
+  const tocList = `<ol class="toc-list" role="list">${toc.map(([id, t]) => `<li><a href="${L.anchor(s.slug, `${s.slug}-${id}`)}">${esc(t)}</a></li>`).join("")}</ol>`;
   const decisions = `<section class="cs-section" id="${s.slug}-decisions" aria-labelledby="${s.slug}-decisions-h"><h2 id="${s.slug}-decisions-h">Key decisions</h2><ol class="decisions" role="list">${s.decisions.map((d) => `<li class="decision window">${chromeBar("decision")}<div class="window-body"><h3>${esc(d.title)}</h3><p>${esc(d.body)}</p></div></li>`).join("")}</ol></section>`;
   const body = main.map((x, i) => `<section class="cs-section" id="${s.slug}-${x.id}" aria-labelledby="${s.slug}-${x.id}-h"><h2 id="${s.slug}-${x.id}-h">${esc(x.title)}</h2>${markdown(x.body, ctx)}</section>${i === 1 ? decisions : ""}`).join("\n");
   const readIds = toc.filter(([id]) => id !== deep?.id).map(([id]) => `${s.slug}-${id}`);
   return `<article class="study" aria-labelledby="${s.slug}-title">
   ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.anchor("home", "work")}">work</a></li><li aria-current="page">${esc(s.slug)}</li>`, readProgress(readIds))}
+  ${foldedMenu("on this page", "On this page", tocList)}
   <div class="band study-head">
     <div class="page">
       <p class="card-meta">${esc(s.type)} · ${esc(s.subtitle)}${s.status ? ` ${badge(s.status)}` : ""}</p>
@@ -462,7 +474,7 @@ function studyView(L, s, studies) {
     <div class="page study-grid">
       <aside class="study-aside" aria-label="Project context">
         <div class="window">${chromeBar("context")}<dl class="ctx window-body">${ctxRows}</dl></div>
-        <nav class="toc mono" aria-label="On this page"><p class="muted">on this page</p><ol role="list">${toc.map(([id, t]) => `<li><a href="${L.anchor(s.slug, `${s.slug}-${id}`)}">${esc(t)}</a></li>`).join("")}</ol></nav>
+        <nav class="toc mono" aria-label="On this page"><p class="muted">on this page</p>${tocList}</nav>
       </aside>
       <div class="prose">
         ${body}
@@ -479,7 +491,243 @@ function studyView(L, s, studies) {
 </article>`;
 }
 
-/** What /system/ says about each published style. A new one needs an entry here. */
+/* ───────────────────────────── /system/ ───────────────────────────── */
+
+/** The parts of the build, in order. The System page and its menu link to a part only once its address is in the sitemap, so none leads nowhere.
+    A part with a `soon` line shows in both before that, as plain text with "coming soon". It becomes a link with its usual line by itself when its page goes live. */
+const HUB_PARTS = [
+  { name: "Build story", line: "How this site was planned and built, with claims anyone can check.", href: "/system/brief/" },
+  { name: "Design system", line: "The colors, type and components behind both styles, Teletype and Geometric.", href: "/system/design/" },
+  { name: "Design system kit", line: "Every component, live, in both styles and both modes.", href: "/system/design/kit/" },
+  { name: "AI agents", line: "What each agent does, and where a person approves its work.", href: "/system/agents/" },
+  { name: "Roadmap", line: "What's planned, what's in progress and what shipped.", href: "/system/roadmap/", soon: "A separate app I'm building. It will join this section as the published roadmap for this site." },
+  { name: "Changelog", line: "What changed in each release, in plain language.", href: "/changelog/" },
+  { name: "Source code", line: "A few favorite pieces of code, and a link to all of it on GitHub.", href: "/system/source/" },
+];
+/** The section's home page, first in its menu. The System page doesn't list itself. */
+const HUB_HOME = { name: "Overview", href: "/system/" };
+
+/** A part with no page yet, in the menu and on the System page. It isn't a link or a button, so there's nothing to press or Tab to, and the words say why. */
+const soonItem = ({ name }, cls = "side-soon") => `<span class="${cls}">${esc(name)} <small>coming soon</small></span>`;
+const partLink = ({ name, href }, attrs = "") => `<a${attrs} href="${href}">${esc(name)}</a>`;
+
+/** Puts a System page beside the section's menu, a window in a rail like the one on case studies. Narrow screens get the same menu folded up under the breadcrumb. */
+function withSectionMenu(inner, parts, path) {
+  const live = (x) => x === HUB_HOME || parts.includes(x);
+  const items = [HUB_HOME, ...HUB_PARTS.filter((x) => live(x) || x.soon)];
+  // The closest item above this address, so a page inside a part still shows where it belongs.
+  const here = items.filter((x) => live(x) && path.startsWith(x.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  const list = `<ul class="side-list" role="list">${items.map((x) => `<li>${live(x) ? partLink(x, x === here ? ` aria-current="${x.href === path ? "page" : "true"}"` : "") : soonItem(x)}</li>`).join("")}</ul>`;
+  const [crumbs] = inner.match(/<nav aria-label="Breadcrumb"[\s\S]*?<\/nav>/);
+  return `<div class="with-side">
+${crumbs}${foldedMenu("system menu", "System", list)}
+<div class="page side-grid">
+<nav class="side-nav" aria-label="System"><div class="window">${chromeBar("system")}${list}</div></nav>
+${inner.replace(crumbs, "")}
+</div>
+</div>`;
+}
+
+function hubView(L, parts) {
+  const live = (part) => parts.includes(part);
+  const row = (part) => `<li class="hub-row${live(part) ? "" : " is-soon"}">
+        <h2 class="h3">${live(part) ? partLink(part, ' class="hub-link"') : soonItem(part, "hub-soon")}</h2>
+        <p>${esc(live(part) ? part.line : part.soon)}</p>
+      </li>`;
+  return `<article class="hub" aria-labelledby="hub-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li>`)}
+  <div class="band"><div class="page">
+    <h1 id="hub-title" class="h1">How this site is built</h1>
+    <p class="lead">This site is a product. Planned, built and released in public. Here you'll find what it's made of and how it changes.</p>
+    <ul class="hub-list" role="list">${HUB_PARTS.filter((x) => live(x) || x.soon).map(row).join("")}</ul>
+  </div></div>
+</article>`;
+}
+
+/* ───────────────────────────── /system/agents/ ───────────────────────────── */
+
+function agentsView(L) {
+  const md = (s) => inline(s, { href: (u) => u });
+  const card = (a) => `<div class="window">${chromeBar(slugify(a.name))}<div class="window-body part-card">
+        <h3 class="h3">${esc(a.name)}</h3>
+        <p>${esc(a.job)}</p>
+        <dl class="ctx">${[["Works from", a.from], ["Produces", a.makes], ["Where a person approves", a.approval], ["See its work", a.see]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${md(v)}</dd></div>`).join("")}</dl>
+      </div></div>`;
+  return `<article class="agents-page" aria-labelledby="agents-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="/system/">system</a></li><li aria-current="page">agents</li>`)}
+  <div class="band"><div class="page prose">
+    <header class="part-card">
+      <h1 id="agents-title" class="h1">AI agents</h1>
+      <p class="lead">Five AI agents help me plan, document and maintain this site. Each has one narrow job. They draft and propose, and a person approves the work before it goes live.</p>
+    </header>
+    <section class="cs-section" aria-labelledby="agents-jobs">
+      <h2 class="h2" id="agents-jobs">What each agent does</h2>
+      ${AGENT_GUIDE.map(card).join("\n      ")}
+    </section>
+    <section class="cs-section" aria-labelledby="agents-limits">
+      <h2 class="h2" id="agents-limits">What no agent may do</h2>
+      <ul>
+        <li>Commit code, publish a release or change the live site.</li>
+        <li>Approve its own work, or another agent's.</li>
+        <li>Invent a fact. When something is missing, it has to ask.</li>
+      </ul>
+    </section>
+    <section class="cs-section" aria-labelledby="agents-release">
+      <h2 class="h2" id="agents-release">How a release moves through them</h2>
+      <ol>
+        <li>The ticket writer hands over the finished tickets.</li>
+        <li>The changelog scribe drafts the technical entry, and I approve it.</li>
+        <li>The release notes scribe turns it into plain language, and I approve that too.</li>
+        <li>I publish the release.</li>
+        <li>The knowledge steward proposes updates to the documentation.</li>
+      </ol>
+      <p>The coordinator carries the handoffs between these steps.</p>
+    </section>
+    <section class="cs-section" aria-labelledby="agents-next">
+      <h2 class="h2" id="agents-next">What's next</h2>
+      <p>Planned, and not running yet:</p>
+      <ul>
+        <li>A frontend designer, with a separate reviewer for quality and accessibility. They're separate because an agent reviewing its own work misses more.</li>
+        <li>An editor for the case studies.</li>
+        <li>An analytics reviewer.</li>
+      </ul>
+    </section>
+    <section class="cs-section" aria-labelledby="agents-more">
+      <h2 class="h2" id="agents-more">Read more</h2>
+      <ul>
+        <li><a href="${L.page("ai-ecosystem")}">AI Ecosystem</a>: how I design focused agents with a person in charge.</li>
+        <li><a href="${L.page("zero-to-one")}">Zero to One</a>: the work that came before it.</li>
+      </ul>
+    </section>
+  </div></div>
+</article>`;
+}
+
+/* ───────────────────────────── /system/source/ ───────────────────────────── */
+
+const REPO = "https://github.com/jessysiete/js7";
+
+/** Copies a piece of code from its file. Fails the build if its first or last line is gone, so the page never shows old or cut-off code. */
+async function loadCode(title, { blocks = 1, ...c }) {
+  const source = await readFile(p(c.file), "utf8"), lines = source.trimEnd().split("\n");
+  const start = lines.findIndex((l) => l.startsWith(c.from));
+  let end = start;
+  for (let n = 0; start >= 0 && end >= 0 && n < blocks; n++) end = lines.findIndex((l, i) => i > end && l.startsWith(c.to));
+  if (start < 0 || end < 0) throw new Error(`/system/source/: "${title}" isn't in ${c.file} any more. Update its "from" and "to" in content/system.mjs.`);
+  return { ...c, pieces: highlight(lines.slice(start, end + 1).join("\n"), { functions: functionNames(source) }), url: `${REPO}/blob/main/${c.file}#L${start + 1}-L${end + 1}` };
+}
+
+const loadSnippet = async (s) => ({ ...s, ...(s.guide && { guide: { ...s.guide, source: await readFile(p(s.guide.file), "utf8") } }), code: await Promise.all(s.code.map((c) => loadCode(s.title, c))) });
+
+/** One block per line, so a long line wraps under its own indent. The kit's file list does the same in site.js. Each keeps its line break, so Copy gets the code unchanged. */
+const codeLines = (pieces) => {
+  const lines = [[]];
+  for (const [text, kind] of pieces) for (const part of text.split(/(?<=\n)/)) {
+    lines.at(-1).push([part, kind]);
+    if (part.endsWith("\n")) lines.push([]);
+  }
+  return lines.filter((l) => l.length).map((l) => `<span class="code-line" style="--hang:${l.map(([t]) => t).join("").match(/^ */)[0].length + 2}ch">${l.map(([t, kind]) => (kind && t.trim() ? `<span class="c-${kind}">${esc(t)}</span>` : esc(t))).join("")}</span>`).join("");
+};
+
+/** What the terminal says about the made-up case studies in BROKEN_STUDIES. A real case study fills in the fields they don't break. */
+function terminalExamples([good]) {
+  const lensIds = LENSES.map((l) => l.id);
+  const fill = (patch) => ({ ...good, related: [], ...patch });
+  return {
+    study: studyReport(BROKEN_STUDIES.study.flatMap((s) => studyProblems(fill(s), { lensIds, file: `${s.slug}.md` }))),
+    collection: studyReport(collectionProblems(BROKEN_STUDIES.collection.map(fill))),
+  };
+}
+
+/** The checker. Hidden until site.js has filled it in, because it can't work without it. */
+function contrastDemo({ heading, text, pairs }, contrast) {
+  const scales = { hsl: [["Hue", 360, "°"], ["Saturation", 100, "%"], ["Lightness", 100, "%"]], rgb: [["Red", 255, ""], ["Green", 255, ""], ["Blue", 255, ""]] };
+  const slider = (id, name, scale) => ([label, max, unit], i) => {
+    const at = `data-cd-scale="${scale}" data-cd-color="${id}" data-cd-part="${i}"`;
+    return `<div class="cd-slider"><label for="cd-${id}-${scale}-${i}"><span class="sr">${name}: </span>${label}</label><input type="range" id="cd-${id}-${scale}-${i}" min="0" max="${max}" ${at} data-unit="${unit}"><input type="number" min="0" max="${max}" inputmode="numeric" aria-label="${name}: ${label.toLowerCase()}${unit === "°" ? " in degrees" : unit ? " in percent" : ""}" ${at}></div>`;
+  };
+  const color = (id, name, value) => `<fieldset class="cd-color"><legend>${name}</legend>
+            <div class="field"><label for="cd-${id}"><span class="sr">${name}: </span>Hex code</label><div class="color-row"><input type="color" value="${value}" aria-label="${name} picker" data-cd-pick="${id}"><input id="cd-${id}" type="text" value="${value}" spellcheck="false" autocomplete="off" autocapitalize="none" maxlength="7" aria-describedby="cd-${id}-help" data-cd-hex="${id}"></div><p id="cd-${id}-help" class="help error" data-cd-help="${id}" hidden>That isn't a hex code. Use 3 or 6 digits, 0 to 9 and A to F.</p></div>
+            ${Object.entries(scales).map(([scale, parts]) => `<div class="cd-sliders" data-cd-sliders="${scale}"${scale === "hsl" ? "" : " hidden"}>${parts.map(slider(id, name, scale)).join("")}</div>`).join("")}
+          </fieldset>`;
+  const row = (id, label) => `<tr><th scope="row">${label}</th>${["AA", "AAA"].map((lv) => `<td data-cd-result="${id}-${lv}">${FLOORS[id][lv] ? "" : '<span class="cd-none">No AAA rule</span>'}</td>`).join("")}</tr>`;
+  const shapes = `<svg viewBox="0 0 88 24" width="88" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M34 2h20v20H34z"/><path d="M86 3v19H67z"/></svg>`;
+  const looks = Object.entries(contrast.looks).map(([id, look]) => [id, look.label, pairs.map(([name, fg, bg]) => {
+    if (!look.pairs[`${fg}/${bg}`]?.every(Boolean)) throw new Error(`/system/source/: tools/contrast.mjs doesn't test ${fg} on ${bg}. Pick another pair in content/system.mjs.`);
+    return [name, ...look.pairs[`${fg}/${bg}`]];
+  })]);
+  return `<div class="part-card part-wide" data-contrast-demo hidden>
+        <h3 class="h3" id="cd-title">${esc(heading)}</h3>
+        <p>${inline(text, { href: (u) => u })}</p>
+        <div class="window" role="group" aria-labelledby="cd-title">${chromeBar("contrast-checker")}<div class="window-body cd">
+          <div class="cd-palette">
+            <div class="field"><label for="cd-look">This site's colors</label><select id="cd-look" data-cd-look>${looks.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("")}</select></div>
+            <ul class="cd-pairs" role="list">${pairs.map(([name], i) => `<li><button type="button" class="cd-pair" data-cd-pair="${i}" aria-pressed="false"><span class="cd-chip" aria-hidden="true">Aa</span>${esc(name)}</button></li>`).join("")}</ul>
+          </div>
+          <div class="cd-edit">
+            <div class="cd-tools"><div class="seg" role="group" aria-label="Adjust colors with"><button type="button" class="seg-btn" data-cd-use="hsl" aria-pressed="true">HSL</button><button type="button" class="seg-btn" data-cd-use="rgb" aria-pressed="false">RGB</button></div><button type="button" class="btn btn-secondary btn-sm" data-cd-swap>Swap colors</button></div>
+            ${color("fg", "Text color", "#000000")}
+            ${color("bg", "Background color", "#ffffff")}
+          </div>
+          <div class="cd-out">
+            <p class="cd-ratio"><span class="cd-label">Contrast ratio</span><span class="readout" data-cd-ratio></span></p>
+            <div class="cd-sample" data-cd-sample><p class="cd-small">Small text looks like this</p><p class="cd-large">Large text looks like this</p>${shapes}</div>
+            <table class="cd-table"><caption class="sr">Results for these two colors</caption><thead><tr><th scope="col">Element</th><th scope="col">AA</th><th scope="col">AAA</th></tr></thead><tbody>${row("small", "Small text")}${row("large", "Large text")}${row("ui", "UI components")}</tbody></table>
+          </div>
+          <p class="help cd-note">Large text is at least 24px, or 18.66px in bold. This checks contrast only. Other things, such as hover and focus colors, need their own accessibility check.</p>
+          <p class="sr" role="status" data-cd-status></p>
+        </div></div>
+        <script type="application/json" data-cd-looks>${json(Object.fromEntries(looks.map(([id, , list]) => [id, list.map(([, fg, bg]) => `${fg} ${bg}`)])))}</script>
+      </div>`;
+}
+
+/** A Markdown file, shown as a document in a window. Its headings go two levels down, to sit under the page's own. */
+function docWindow({ heading, text, file, source }) {
+  const [, title, body] = source.match(/^# (.+)\n([\s\S]*)$/);
+  const html = markdown(body, { prefix: "guide-", href: (u) => u, diagram: () => "" }).replace(/<(\/?)h([23])\b/g, (_, end, n) => `<${end}h${+n + 2}`);
+  return `<h3 class="h3">${esc(heading)}</h3>
+      <p>${inline(text, { href: (u) => u })}</p>
+      <div class="window">${chromeBar(file.split("/").at(-1))}<div class="window-body doc" tabindex="0" role="region" aria-label="${esc(file.split("/").at(-1))}"><p class="doc-title">${esc(title)}</p>${html}</div></div>`;
+}
+
+function sourceView(L, snippets, { contrast, terminal }) {
+  const out = (href, text, cls) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener noreferrer">${text}<span aria-hidden="true"> ↗</span><span class="sr"> (opens in a new tab)</span></a>`;
+  const all = `<p>${out(REPO, "See all the code on GitHub", "btn btn-primary btn-sm")}</p>`;
+  const md = (s) => `<p>${inline(s.replace(/\{(\w+)\}/g, (_, k) => contrast[k]), { href: (u) => u })}</p>`;
+  const code = (s, c) => {
+    const name = c.heading || s.title;
+    return `${c.heading ? `<h3 class="h3">${esc(c.heading)}</h3>` : ""}${c.text ? md(c.text) : ""}
+      <div class="code code-wrap editor"><div class="code-bar"><span>${esc(c.file)}</span><button type="button" class="btn btn-ghost btn-sm" data-copy-code>Copy<span class="sr"> the code: ${esc(name)}</span></button></div><pre><code class="language-js">${codeLines(c.pieces)}</code></pre></div>
+      <p class="source-link">${out(c.url, `See it in <code>${esc(c.file)}</code>`, "nowrap")}</p>${c.example ? `
+      <p id="ex-${c.example}">An example of what my terminal says:</p>
+      <div class="window" role="group" aria-labelledby="ex-${c.example}">${chromeBar("terminal")}<div class="code-wrap terminal"><pre><code>${codeLines([[`$ npm run build\n\n${terminal[c.example]}`, ""]])}</code></pre></div></div>` : ""}`;
+  };
+  const row = (s) => `<section class="cs-section" aria-labelledby="src-${slugify(s.title)}">
+      <h2 class="h2" id="src-${slugify(s.title)}">${esc(s.title)}</h2>
+      ${s.why.map(md).join("")}
+      ${s.guide ? `${docWindow(s.guide)}
+      <p class="source-link">${out(`${REPO}/blob/main/${s.guide.file}`, `See it in <code>${esc(s.guide.file)}</code>`, "nowrap")}</p>` : ""}
+      ${s.code.map((c) => code(s, c)).join("\n      ")}
+      ${(s.after || []).map(md).join("")}
+      ${s.demo ? contrastDemo(s.demo, contrast) : ""}
+    </section>`;
+  return `<article class="source-page" aria-labelledby="source-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="/system/">system</a></li><li aria-current="page">source</li>`)}
+  <div class="band"><div class="page prose">
+    <header class="part-card">
+      <h1 id="source-title" class="h1">Source code</h1>
+      <p class="lead">The code behind every page is public. Below are a few snippets I enjoyed.</p>
+      ${all}
+    </header>
+    ${snippets.map(row).join("\n    ")}
+    ${all}
+  </div></div>
+</article>`;
+}
+
+/* ───────────────────────────── /system/design/ ───────────────────────────── */
+
+/** What /system/design/ says about each published style. A new one needs an entry here. */
 const STYLE_NOTES = {
   teletype: {
     readout: "VT323 phosphor numerals",
@@ -507,7 +755,7 @@ const STYLE_NOTES = {
 /** styleMeta's status chip, spelled out where there's room. */
 const STATUS_WORDS = { WIP: "Work in progress" };
 
-function systemView(L, tokens, contrastMd) {
+function systemDesignView(L, tokens, contrastMd) {
   const t = tokens.color;
   const meta = tokens.$extensions["com.jessysiete"];
   const styles = meta.styles;
@@ -550,14 +798,14 @@ function systemView(L, tokens, contrastMd) {
     ["88×31 badge", "Y2K web buttons for site facts: pixel buttons in Teletype, flat blocks in Geometric. Decorative grid, real text."],
   ];
   return `<article class="system" aria-labelledby="system-title">
-  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li aria-current="page">system</li>`)}
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li>${L.mode === "site" ? `<li><a href="${L.page("system")}">system</a></li><li aria-current="page">design</li>` : `<li aria-current="page">system</li>`}`)}
   <div class="band"><div class="page">
     <h1 id="system-title" class="h1">${meta.system}: the design system behind this site</h1>
     <p class="lead">One token set, two styles. <strong>Teletype</strong>, the style new visitors see first, is a terminal: phosphor green and Hot Wire pink on tube black in dark mode, pink LCD plastic in light mode, windows with title bars, mono labels and a status line. Named for the machines that turned plain text into printed pages, the way this site turns Markdown into HTML.</p>
     <p class="lead"><strong>Geometric</strong> is a flat gallery of folder cards and round buttons: cream type on near-black with flashes of red, cobalt and yellow in dark mode, and charcoal on sand with navy, brick red and green in light mode. Every component reads roles, never raw values, so a style or a mode can be applied to the whole page or to one panel.</p>
     <p class="note"><strong>Both styles are live</strong>, each in dark and light mode. The site starts in Teletype, in dark mode. To change either, use the Style button in the menu bar.</p>
     <div class="specimens">${previewThemes().map(specimen).join("")}</div>
-    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/kit/">Open the kit: live component cards in both styles <span aria-hidden="true">→</span></a></p>` : ""}
+    ${L.mode === "site" ? `<p class="kit-link"><a class="btn btn-secondary" href="/system/design/kit/">Open the design system kit: live component cards in both styles <span aria-hidden="true">→</span></a></p>` : ""}
   </div></div>
   <div class="band"><div class="page">
     <h2 class="h2" id="system-styles">The styles</h2>
@@ -701,7 +949,7 @@ function privacyView(L) {
 </article>`;
 }
 
-/* ───────────────────────────── /system/kit/ ───────────────────────────── */
+/* ───────────────────────────── /system/design/kit/ ───────────────────────────── */
 
 const KIT_GROUPS = ["Cover", "Containers", "Actions", "Forms", "Status", "Data", "Navigation", "Feedback"];
 const KIT_DIR = "design-system-kit";
@@ -727,11 +975,11 @@ async function loadKit() {
   return { cards, files };
 }
 
-/** The kit files surfaced on /system/kit/, viewable inline and downloadable raw. */
+/** The kit files surfaced on /system/design/kit/, viewable inline and downloadable raw. */
 const KIT_FILES = [
-  { name: "tokens.json", rel: "tokens.json", url: "/system/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened for each style and mode: colour roles, type, space, radius, motion, and the style metadata the build reads." },
-  { name: "bundle.css", rel: "components/bundle.css", url: "/system/kit/components/bundle.css", lang: "css", kind: "Component stylesheet", desc: "The exported styles every card on this page renders with — the site's own layered CSS, tokens resolved from tokens.css." },
-  { name: "README.md", rel: "README.md", url: "/system/kit/README.md", lang: "markdown", kind: "Readme", desc: "How the export is organised: what each file and folder is, and how to consume the kit." },
+  { name: "tokens.json", rel: "tokens.json", url: "/system/design/kit/tokens.json", lang: "json", kind: "Design tokens", desc: "DTCG token set flattened for each style and mode: colour roles, type, space, radius, motion, and the style metadata the build reads." },
+  { name: "bundle.css", rel: "components/bundle.css", url: "/system/design/kit/components/bundle.css", lang: "css", kind: "Component stylesheet", desc: "The exported styles every card on this page renders with — the site's own layered CSS, tokens resolved from tokens.css." },
+  { name: "README.md", rel: "README.md", url: "/system/design/kit/README.md", lang: "markdown", kind: "Readme", desc: "How the design system kit is organised: what each file and folder is, and how to use it." },
 ];
 const fmtBytes = (n) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`);
 
@@ -742,7 +990,7 @@ function kitView(L, kit) {
   const frame = (c) => {
     const doc = c.html
       .replace(/<html([^>]*)>/i, `<html$1 data-theme="${previewThemes()[0].id}">`)
-      .replace(/<head>/i, `<head><link rel="stylesheet" href="/system/kit/components/bundle.css">`);
+      .replace(/<head>/i, `<head><link rel="stylesheet" href="/system/design/kit/components/bundle.css">`);
     return `<iframe class="kit-frame" title="${esc(kitLabel(c.name))} preview" loading="lazy" style="height:${c.height}px" srcdoc="${esc(doc)}"></iframe>`;
   };
   const groups = KIT_GROUPS.filter((g) => kit.cards.some((c) => c.group === g));
@@ -762,10 +1010,10 @@ function kitView(L, kit) {
         </div>
       </details></li>`;
   return `<article class="system">
-  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li aria-current="page">kit</li>`)}
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="${L.page("system")}">system</a></li><li><a href="${L.page("design")}">design</a></li><li aria-current="page">kit</li>`)}
   <div class="band"><div class="page">
-    <h1 id="kit-title" class="h1">JS7 kit: live component cards</h1>
-    <p class="lead">Every card in the design-system export, rendered live with the exported stylesheet. Switch the style and mode to see the same markup in each; each card's contract is underneath it.</p>
+    <h1 id="kit-title" class="h1">Design system kit: live component cards</h1>
+    <p class="lead">Every card in the design system kit, rendered live with the kit's own stylesheet. Switch the style and mode to see the same markup in each; each card's contract is underneath it.</p>
     <div class="seg seg-wrap" role="group" aria-label="Preview style and mode">${previewThemes().map(({ id, label }, i) => `<button type="button" class="seg-btn" data-kit-theme="${id}" aria-pressed="${i === 0}">${label}</button>`).join("")}</div>
     <p class="note">Teletype and Geometric are both live on this site.</p>
   </div></div>
@@ -789,7 +1037,7 @@ let STYLES = { list: ["teletype"], labels: {}, bg: {}, fonts: "", previewFonts: 
 const setStyles = (t) => {
   const meta = t.$extensions["com.jessysiete"];
   const bg = Object.fromEntries(meta.styles.map((r) => [r, { light: t.color[r].bg.$value, dark: t.color[r].bg.$extensions["com.jessysiete"].dark }]));
-  // Every published style × mode, home mode first: the previews on /system/ and /system/kit/.
+  // Every published style × mode, home mode first: the previews on /system/design/ and /system/design/kit/.
   const themes = meta.styles.flatMap((r) => {
     const { label, home, modes = meta.modes } = meta.styleMeta[r];
     return [...modes].sort((a, b) => (b === home) - (a === home)).map((mode) => ({ id: `${r}-${mode}`, style: r, mode, label: `${label} · ${mode}` }));
@@ -938,7 +1186,12 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${
 ## Site
 
 - [Home](${SITE.url}/): positioning, selected work, skills and technical stack, about and contact
-- [Design system](${SITE.url}/system/): the token-driven system this site is built with (two visual styles, Teletype and Geometric, each in dark and light mode)
+- [How this site is built](${SITE.url}/system/): every part of the build, with a link to each
+- [Design system](${SITE.url}/system/design/): the token-driven system this site is built with (two visual styles, Teletype and Geometric, each in dark and light mode)
+- [Design system kit](${SITE.url}/system/design/kit/): every component as a live card, with its contract and the raw files
+- [AI agents](${SITE.url}/system/agents/): what each of the five agents behind this site does, and where a person approves its work
+- [Source code](${SITE.url}/system/source/): a few featured snippets, and a link to the full source on GitHub
+- [Changelog](${SITE.url}/changelog/index.md): what changed in each release
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
 - [Privacy](${SITE.url}/privacy/): what Google Analytics collects, cookies, retention and how to opt out
 
@@ -970,6 +1223,10 @@ async function main() {
   setStyles(tokens);
   const { execFileSync } = await import("node:child_process");
   const contrastMd = execFileSync(process.execPath, [p("tools/contrast.mjs"), "--published"], { encoding: "utf8" });
+  const pairs = JSON.parse(execFileSync(process.execPath, [p("tools/contrast.mjs"), "--published", "--summary"], { encoding: "utf8" }));
+  const total = (k) => Object.values(pairs).reduce((n, x) => n + x[k], 0);
+  const contrast = { text: total("text"), aaa: total("aaa"), darkText: pairs["teletype-dark"].text, darkAaa: pairs["teletype-dark"].aaa, looks: pairs };
+  for (const [id, x] of Object.entries(pairs)) if (id.endsWith("-light") && x.aaa * 2 >= x.text) throw new Error(`/system/source/ says light modes reach AAA on fewer than half of their pairs, but ${id} reaches it on ${x.aaa} of ${x.text}. Update content/system.mjs.`);
   const studies = await loadStudies();
   workIndexJson = workIndexIsland(studies);
   const kit = await loadKit();
@@ -978,19 +1235,24 @@ async function main() {
   // single-file artifact ship it without an import; it stays one source, tested separately.
   const inlineMod = async (f) => (await readFile(p(f), "utf8")).replace(/^export\s+/gm, "");
   consentJs = (await inlineMod("src/consent.mjs")).replace(/^\s*\/\/.*\n/gm, "").replace(/\n{2,}/g, "\n");
-  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await inlineMod("src/reading-progress.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
+  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await inlineMod("src/reading-progress.mjs")}\n${await inlineMod("src/contrast-math.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
-    system: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind two styles, Teletype and Geometric, each in dark and light mode, with computed contrast and documented components.", path: "/system/" },
+    design: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind two styles, Teletype and Geometric, each in dark and light mode, with computed contrast and documented components.", path: "/system/design/" },
+    kit: { title: "Design System Kit · Jessica Mendez", description: "Live component cards from the JS7 design system kit, rendered in the Teletype and Geometric styles, in dark and light mode, with each component's contract.", path: "/system/design/kit/" },
+    agents: { title: "AI Agents · Jessica Mendez", description: "The five AI agents that help plan, document and maintain jessysiete.com: what each one does, what none of them may do, and where a person approves the work.", path: "/system/agents/" },
+    source: { title: "Source Code · Jessica Mendez", description: "A few favorite pieces of the code behind jessysiete.com, copied from the real files at each build, with a link to the full source on GitHub.", path: "/system/source/" },
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
     privacy: { title: "Privacy · Jessica Mendez", description: "What jessysiete.com collects with Google Analytics, which cookies it uses, how long the data is kept, how to turn analytics off, and who to contact.", path: "/privacy/" },
   };
   const ldHome = graph(ldWebsite(), ldPerson(), { "@type": "ProfilePage", "@id": `${SITE.url}/#profile`, url: `${SITE.url}/`, name: SITE.title, mainEntity: { "@id": PERSON_ID }, dateModified: today, isPartOf: { "@id": `${SITE.url}/#website` } }, { "@type": "ItemList", name: "Selected work", itemListElement: studies.map((s, i) => ({ "@type": "ListItem", position: i + 1, url: studyUrl(s), name: s.title })) });
   const ldStudy = (s) => graph(ldWebsite(), ldPerson(), { "@type": "Article", "@id": `${studyUrl(s)}#article`, headline: s.title, alternativeHeadline: s.subtitle, description: s.description, abstract: paras(s.lede).join(" "), url: studyUrl(s), author: { "@id": PERSON_ID }, publisher: { "@id": PERSON_ID }, datePublished: today, dateModified: today, inLanguage: SITE.lang, genre: s.type, keywords: s.tags.join(", "), about: s.layers.map((l) => ({ "@type": "Thing", name: l })), isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Work", "/#work"], [s.title, `/work/${s.slug}/`]]));
-  const ldSystem = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7: the design system behind this site", description: pagesMeta.system.description, url: `${SITE.url}/system/`, author: { "@id": PERSON_ID }, dateModified: today, proficiencyLevel: "Expert" }, crumbs([["Home", "/"], ["System", "/system/"]]));
+  const ldDesign = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7: the design system behind this site", description: pagesMeta.design.description, url: `${SITE.url}/system/design/`, author: { "@id": PERSON_ID }, dateModified: today, proficiencyLevel: "Expert" }, crumbs([["Home", "/"], ["System", "/system/"], ["Design system", "/system/design/"]]));
+  const ldKit = graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "Design system kit: live component cards", description: pagesMeta.kit.description, url: `${SITE.url}/system/design/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["System", "/system/"], ["Design system", "/system/design/"], ["Kit", "/system/design/kit/"]]));
   const ldChangelog = graph(ldWebsite(), ldPerson(), { "@type": "CollectionPage", "@id": `${SITE.url}/changelog/#page`, url: `${SITE.url}/changelog/`, name: "Changelog", description: pagesMeta.changelog.description, dateModified: CHANGELOG[0].date, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Changelog", "/changelog/"]]));
 
+  const ldPart = (id, name) => graph(ldWebsite(), ldPerson(), { "@type": "WebPage", "@id": `${SITE.url}${pagesMeta[id].path}#page`, url: `${SITE.url}${pagesMeta[id].path}`, name, description: pagesMeta[id].description, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["System", "/system/"], [name, pagesMeta[id].path]]));
   const ldPrivacy = graph(ldWebsite(), ldPerson(), { "@type": "WebPage", "@id": `${SITE.url}/privacy/#page`, url: `${SITE.url}/privacy/`, name: "Privacy", description: pagesMeta.privacy.description, dateModified: SITE.privacyUpdated, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", "/"], ["Privacy", "/privacy/"]]));
 
   /* production site */
@@ -1000,6 +1262,8 @@ async function main() {
   await mkdir(join(out, "assets"), { recursive: true });
   await mkdir(join(out, "design-system"), { recursive: true });
   const write = async (rel, content) => { await mkdir(dirname(join(out, rel)), { recursive: true }); await writeFile(join(out, rel), content); };
+  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.6"], ["/system/design/", "0.5"], ["/system/design/kit/", "0.4"], ["/system/agents/", "0.5"], ["/system/source/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];
+  const parts = HUB_PARTS.filter((x) => urls.some(([u]) => u === x.href));
   const shell = (id, inner, path) => `${header(S, id)}<main id="main" tabindex="-1">${withShapes(inner)}</main>${footer(S, path)}`;
 
   await write("index.html", doc({ L: S, ...pagesMeta.home, alt: "/llms.txt", ld: ldHome, body: shell("home", homeView(S, studies), "~") }));
@@ -1007,13 +1271,19 @@ async function main() {
     await write(`work/${s.slug}/index.html`, doc({ L: S, title: `${s.title} · ${SITE.name}`, description: s.description, path: `/work/${s.slug}/`, alt: `/work/${s.slug}/index.md`, ogType: "article", ld: ldStudy(s), body: shell("work", studyView(S, s, studies), `~/work/${s.slug}`) }));
     await write(`work/${s.slug}/index.md`, studyMd(s));
   }
-  await write("system/index.html", doc({ L: S, ...pagesMeta.system, previews: true, alt: "/design-system/README.md", ld: ldSystem, body: shell("system", systemView(S, tokens, contrastMd), "~/system") }));
-  await write("system/kit/index.html", doc({ L: S, title: "JS7 Kit · Jessica Mendez", description: "Live component cards from the JS7 design-system export, rendered in the Teletype and Geometric styles, in dark and light mode, with each component's contract.", path: "/system/kit/", alt: "/system/kit/README.md", ld: graph(ldWebsite(), ldPerson(), { "@type": "TechArticle", headline: "JS7 kit: live component cards", url: `${SITE.url}/system/kit/`, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` } }, crumbs([["Home", `${SITE.url}/`], ["System", `${SITE.url}/system/`], ["Kit", `${SITE.url}/system/kit/`]])), body: shell("system", kitView(S, kit), "~/system/kit") }));
-  await cp(p(KIT_DIR), join(out, "system/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
-  await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("changelog", changelogView(S), "~/changelog") }));
+  await write("system/design/index.html", doc({ L: S, ...pagesMeta.design, previews: true, alt: "/design-system/README.md", ld: ldDesign, body: shell("system", withSectionMenu(systemDesignView(S, tokens, contrastMd), parts, "/system/design/"), "~/system/design") }));
+  await write("system/design/kit/index.html", doc({ L: S, ...pagesMeta.kit, alt: "/system/design/kit/README.md", ld: ldKit, body: shell("system", withSectionMenu(kitView(S, kit), parts, "/system/design/kit/"), "~/system/design/kit") }));
+  await cp(p(KIT_DIR), join(out, "system/design/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
+  await write("system/agents/index.html", doc({ L: S, ...pagesMeta.agents, alt: "/llms.txt", ld: ldPart("agents", "AI agents"), body: shell("system", withSectionMenu(agentsView(S), parts, "/system/agents/"), "~/system/agents") }));
+  await write("system/source/index.html", doc({ L: S, ...pagesMeta.source, alt: "/llms.txt", ld: ldPart("source", "Source code"), body: shell("system", withSectionMenu(sourceView(S, await Promise.all(SNIPPETS.map(loadSnippet)), { contrast, terminal: terminalExamples(studies) }), parts, "/system/source/"), "~/system/source") }));
+  await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("system", withSectionMenu(changelogView(S), parts, "/changelog/"), "~/changelog") }));
   await write("changelog/index.md", changelogMd());
   await write("privacy/index.html", doc({ L: S, ...pagesMeta.privacy, alt: "/llms.txt", ld: ldPrivacy, body: shell("privacy", privacyView(S), "~/privacy") }));
   await write("404.html", doc({ L: S, title: "Not found · Jessica Mendez", description: "This path does not exist on jessysiete.com. Head back to the home page to see the work and the design system.", path: "/404.html", alt: "/llms.txt", ld: "", body: shell("", `<section class="band"><div class="page"><div class="window">${chromeBar("bash")}<div class="window-body term"><p class="mono">jessica@jessysiete:~$ cd <span data-404-path></span></p><p class="mono error-text">bash: no such file or directory</p><h1 class="h1">404</h1><p><a class="btn btn-primary" href="/">cd ~</a></p></div></div></div></section>`, "~/404") }).replace('content="index, follow', 'content="noindex, follow'));
+
+  const hub = { title: "How This Site Is Built · Jessica Mendez", description: `How jessysiete.com is planned, built and released in public. Start here for each part: ${parts.map((x) => x.name.toLowerCase().replace(/\bai\b/, "AI")).join(", ")}.`, path: "/system/" };
+  const ldHub = graph(ldWebsite(), ldPerson(), { "@type": "CollectionPage", "@id": `${SITE.url}/system/#page`, url: `${SITE.url}/system/`, name: "How this site is built", description: hub.description, dateModified: today, author: { "@id": PERSON_ID }, isPartOf: { "@id": `${SITE.url}/#website` }, hasPart: parts.map((x) => ({ "@type": "WebPage", name: x.name, url: `${SITE.url}${x.href}` })) }, crumbs([["Home", "/"], ["System", "/system/"]]));
+  await write("system/index.html", doc({ L: S, ...hub, alt: "/llms.txt", ld: ldHub, body: shell("system", withSectionMenu(hubView(S, parts), parts, "/system/"), "~/system") }));
 
   await write("assets/site.css", siteCss);
   await write("assets/site.js", siteJs);
@@ -1022,7 +1292,6 @@ async function main() {
   for (const f of ["README.md", "Accessibility.md", "Motion.md", "Handoff.md", "Components.md", "Teletype.md", "Geometric.md"]) await cp(p("design-system", f), join(out, "design-system", f)).catch(() => {});
   await cp(p("static"), out, { recursive: true });
 
-  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.5"], ["/system/kit/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, pr]) => `  <url><loc>${SITE.url}${u}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`).join("\n")}\n</urlset>\n`);
   await write("llms.txt", llmsTxt(studies));
   await write("llms-full.txt", `# ${SITE.name}: full case studies\n\n${SITE.headline}\n\n${studies.map(studyMd).join("\n\n")}`);
@@ -1034,7 +1303,7 @@ async function main() {
   const views = [
     `<div data-view="top" data-path="~">${withShapes(homeView(B, studies))}</div>`,
     ...studies.map((s) => `<div data-view="${s.slug}" data-path="~/work/${s.slug}">${withShapes(studyView(B, s, studies))}</div>`),
-    `<div data-view="system" data-path="~/system">${withShapes(systemView(B, tokens, contrastMd))}</div>`,
+    `<div data-view="system" data-path="~/system">${withShapes(systemDesignView(B, tokens, contrastMd))}</div>`,
   ].join("\n");
   const bundleBody = `${header(B, "home")}<main id="main" tabindex="-1">${views}</main>${footer(B, "~")}`;
   await mkdir(p("artifact"), { recursive: true });

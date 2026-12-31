@@ -9,6 +9,7 @@
 //   4. SKILLS (the Skills & technical stack band) is well-formed.
 //   6. Frontmatter schema (src/study-schema.mjs): every real study passes, and the validator
 //      itself catches missing/blank fields, unknown lenses/status, and duplicate slug/order.
+//   7. The public guide, content/NEW-CASE-STUDY.md, lists every field, status and lens the schema knows.
 //   5. The archive stays a cold shelf: build.mjs imports nothing from archive/, and the
 //      archived Layers band isn't wired back into the nav or scrollspy by accident.
 import { readFile, readdir } from "node:fs/promises";
@@ -17,7 +18,7 @@ import { join } from "node:path";
 import { studyMetrics, filled } from "../src/study-metrics.mjs";
 import { frontmatter, parseYaml } from "../src/frontmatter.mjs";
 import { SKILLS, LENSES } from "../content/site.mjs";
-import { studyProblems, collectionProblems } from "../src/study-schema.mjs";
+import { studyProblems, collectionProblems, STATUSES } from "../src/study-schema.mjs";
 
 let fails = 0;
 const ok = (name, cond, detail = "") => { if (!cond) { fails++; console.error(`✗ ${name}${detail ? `: ${detail}` : ""}`); } };
@@ -93,6 +94,19 @@ if (good) {
   ok("schema catches an over-long short name", bad({ short: "x".repeat(41) }).length > 0);
   ok("schema allows no short name", bad({ short: undefined }).length === 0);
   ok("schema catches duplicate slug", collectionProblems([{ slug: "a", order: 1 }, { slug: "a", order: 2 }]).length === 1);
+}
+
+// ── 7. the public guide (content/NEW-CASE-STUDY.md) lists what the schema checks ──
+{
+  const guide = await readFile(root("content/NEW-CASE-STUDY.md"), "utf8");
+  const fields = (heading) => [...(guide.split(`### ${heading}\n`)[1] || "").split("\n#")[0].matchAll(/^\| `(\w+)`/gm)].map((m) => m[1]);
+  const required = studyProblems({}, { file: "x.md" }).map((x) => x.match(/^x\.md: "(\w+)" is missing/)?.[1]).filter(Boolean);
+  eq("guide lists the required fields, in the schema's order", fields("Required"), required);
+  for (const f of ["status", "headline_metrics", "metrics", "related", "short"]) ok(`guide lists the optional field ${f}`, fields("Optional").includes(f));
+  for (const f of fields("Optional")) ok(`guide's optional field ${f} isn't required`, !required.includes(f));
+  for (const s of STATUSES) ok(`guide lists the status ${s}`, guide.includes(`\`${s}\``));
+  for (const l of LENSES.filter((x) => x.id !== "all")) ok(`guide lists the lens ${l.id}`, guide.includes(`\`${l.id}\``));
+  ok("guide doesn't link to private files", !/dev-resources|\]\([A-Z-]+\.md\)/.test(guide));
 }
 
 // ── 3. cross-links ──
