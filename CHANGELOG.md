@@ -3,6 +3,43 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
+## 3.9.0 · 2026-12-30 · feature
+
+**`/system/` is now an overview of this site is built, with a side menu for its hub pages; the design system moved under `/system/design/`and the design kit moved under `/system/design/kit`; Two New pages are dedicated to the site's AI agents and Source code; Geometric theme draws its own shapes.**
+
+### System
+
+- **`/system/` introduces every part of the site build.** It lists each part with a line and a link. A side menu sits beside every System page and the changelog, and folds up under the breadcrumb at 1000px and below, with or without JavaScript. The list and both menus read `HUB_PARTS` in `build.mjs`. The home page's "Built in public" button now opens this page. **Why:** the parts of the build were spread out, and `/system/` showed only the design system. (JS7-1195)
+- **The design system is at `/system/design/` and the kit at `/system/design/kit/`.** `/system/kit/` redirects, with its files and `?theme=` links (`tools/redirects.mjs`). Old links to a section, such as `/system/#…`, open the overview instead. The kit page's breadcrumb data no longer repeats the site's address. (JS7-1196)
+- **`/system/agents/` describes the five AI agents** that help run the repo: what each does, what none may do, and where a person approves. The text is in `content/system.mjs`. The agent count on the home page goes from four to five, because the coordinator is included. (JS7-1266)
+- **`/system/source/` features five pieces of the site's code.** Each is copied from its file at build, which stops if the code can't be found. A contrast checker runs the same math as the tests (`src/contrast-math.mjs`), on the site's own color pairs or any two colors. (JS7-1267)
+- **The case study guide is public,** at `content/NEW-CASE-STUDY.md`, and shown on `/system/source/`. (JS7-1270)
+- **The roadmap is listed as "coming soon".** It has no page yet, so it's plain text, not a link. It becomes one when its page is built. (JS7-1195)
+
+### Design system
+
+- **Geometric has shape accents.** Compositions on the home page and case studies, a circle, square or triangle beside each section title, red square bullets, and a row of shapes on case studies that fills in as each section is read (`src/reading-progress.mjs`). They're decoration, so none carries a meaning on its own. Teletype draws none of them. (JS7-1160)
+
+### Navigation
+
+- **Typing "theme" in ⌘K finds the styles and modes again.** The word was kept only in a hint that changed in 3.8.0. The commands now carry it as a search word that isn't shown. (JS7-1238)
+- **⌘K lists the new System pages.** (JS7-1195)
+
+### Platform
+
+- **An address that can't be read no longer stops the server.** `tools/serve.mjs` answers one like `/%zz` with a 400. Before, it crashed the process. (JS7-1265)
+
+### Tests
+
+All in `npm test`.
+
+- **The System section.** `tools/check.mjs` fails if a System page is missing, unlisted or not marked in the menu, if a link uses an old address, if breadcrumb data leads nowhere, or if anything links to the roadmap before its page exists. (JS7-1198)
+- **New test files.** `tools/contrast-test.mjs`, `tools/highlight-test.mjs` and `tools/serve-test.mjs` cover the contrast math, the code colors, and the server's answers and redirects. (JS7-1265, JS7-1267)
+
+### Tooling
+
+- **A format for published roadmap tickets.** `src/roadmap-format.mjs` defines what a public ticket may hold and rejects private details, with tests on made-up tickets. Nothing on the site uses it yet. (JS7-1233, JS7-1234)
+
 ## 3.8.0 · 2026-12-26 · feature
 
 **Visitors can choose between two styles, Teletype and Geometric, on every page; Geometric is live in dark and light mode with its own shapes and menu colors; the Dark/Light control shows its whole focus outline.**
