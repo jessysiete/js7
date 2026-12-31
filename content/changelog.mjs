@@ -15,6 +15,14 @@
 
 export const CHANGELOG = [
   {
+    version: "3.9.1",
+    date: "2026-12-30",
+    type: "feature",
+    tag: "Site",
+    title: "See how this site has grown since 2024",
+    summary: "A new Site history page shows the five versions of this site, from a one-page contact card in August 2024 to the platform you see today. Each one has its date, what it added, and screenshots from a desktop and a phone, in dark and light mode where it had both. You can sort them with the oldest or the newest version first, and select any screenshot to see it larger. Find the page in the System menu or with ⌘K.",
+  },
+  {
     version: "3.9.0",
     date: "2026-12-30",
     type: "feature",

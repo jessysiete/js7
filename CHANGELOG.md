@@ -3,6 +3,22 @@
 Semver; types follow the site framework (`new-release` = MAJOR, a launch or redesign · `feature` = MINOR, something new · `improvement` = MINOR, something existing made better · `fix` = PATCH). Guide: `dev-resources/CHANGELOG-GUIDE.md` (local).
 
 
+## 3.9.1 · 2026-12-30 · feature
+
+**A Site history page at `/system/history/` shows the site's five versions since August 2024, with dates and screenshots.**
+
+### System
+
+- **`/system/history/` is a timeline of v1, v1.1, v2, v3 beta and v3.** Each version has its date, what it added, and desktop and phone screenshots in the modes it had. The text is in `content/history.mjs` and the 26 screenshots are in `static/history/`, as WebP files that load only when needed. Each one links to its own file, so it opens larger without JavaScript. The page is in the System menu, the overview, ⌘K, `sitemap.xml` and `llms.txt`. A sort puts the oldest or the newest version first (`src/version-order.mjs`), and keeps the choice in the address as `?order=newest`. **Why:** the repo starts at 3.1.0, so nothing public showed the versions before it. (JS7-1240)
+
+### Platform
+
+- **`tools/serve.mjs` sends `.webp` files as `image/webp`.** They're the site's first images that aren't icons. (JS7-1240)
+
+### Tests
+
+- **The timeline.** `tools/history-test.mjs` covers the sort, and fails if a version lacks a date or text, or if a screenshot is missing, unused, the wrong size or over 150 KB. `tools/check.mjs` checks the built page: the order, the sort, and alt text for every screenshot. `tools/serve-test.mjs` checks the image type. (JS7-1240)
+
 ## 3.9.0 · 2026-12-30 · feature
 
 **`/system/` is now an overview of this site is built, with a side menu for its hub pages; the design system moved under `/system/design/`and the design kit moved under `/system/design/kit`; Two New pages are dedicated to the site's AI agents and Source code; Geometric theme draws its own shapes.**

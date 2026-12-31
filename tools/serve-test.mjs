@@ -23,6 +23,8 @@ const check = async (path, status, location) => {
 
 await check("/", 200);
 await check("/no-such-page/", 404);
+// A browser may refuse or download an image without the right type.
+{ const type = (await fetch(`http://localhost:${port}/history/v1-dark-phone.webp`)).headers.get("content-type"); if (type !== "image/webp") { errors++; console.error(`✗ serve: screenshots must be sent as image/webp, got ${type}`); } }
 await check("/system/kit/?theme=teletype-light", 301, "/system/design/kit/?theme=teletype-light");
 // Addresses that can't be read. Each of these used to stop the server.
 for (const bad of ["/%zz", "/%", "//"]) if (!stopped) await check(bad, 400);

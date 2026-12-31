@@ -282,6 +282,28 @@
     sync();
   });
 
+  /* ── the sort on /system/history/ ── the choice stays in the address, so it's kept after opening a screenshot and in a shared link */
+  const historySort = $("[data-history-sort]");
+  if (historySort) {
+    const place = (parent, selector, order) => parent.append(...inOrder($$(selector, parent).map((el) => ({ el, since: el.dataset.since })), order).map((x) => x.el));
+    const show = (order) => {
+      const versions = $(".versions");
+      place(versions, ".version", order);
+      $$(".version", versions).forEach((v) => place(v, ".stage", order));
+      $$("[data-order]", historySort).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.order === order)));
+    };
+    historySort.addEventListener("click", (e) => {
+      const order = e.target.closest("[data-order]")?.dataset.order;
+      if (!order) return;
+      show(order);
+      const url = new URL(location.href);
+      if (order === "newest") url.searchParams.set("order", order); else url.searchParams.delete("order");
+      history.replaceState(history.state, "", url);
+    });
+    if (orderFrom(location.search) === "newest") show("newest");
+    historySort.hidden = false;
+  }
+
   /* ── command palette ── */
   const dlg = $("#palette");
   const input = $("#palette-q");
@@ -300,6 +322,7 @@
     ...(bundle ? [] : [
       { group: "Navigate", label: "Design system kit", hint: "~/system/design/kit", run: () => go("/system/design/kit/") },
       { group: "Navigate", label: "AI agents", hint: "~/system/agents", run: () => go("/system/agents/") },
+      { group: "Navigate", label: "Site history", hint: "~/system/history", search: "versions timeline", run: () => go("/system/history/") },
       { group: "Navigate", label: "Source code", hint: "~/system/source", search: "github", run: () => go("/system/source/") },
       { group: "Navigate", label: "Changelog", hint: "/changelog/", run: () => go("/changelog/") },
       { group: "Navigate", label: "Privacy", hint: "/privacy/", run: () => go("/privacy/") },

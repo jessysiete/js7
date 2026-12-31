@@ -1,6 +1,6 @@
 {
   "name": "jessysiete-js7",
-  "version": "3.9.0",
+  "version": "3.9.1",
   "private": true,
   "description": "A Technical Product Manager's portfolio, and the design system it is built with.",
   "type": "module",
@@ -9,7 +9,7 @@
     "build": "node tools/export-ds.mjs && node tools/export-figma.mjs && node build.mjs",
     "serve": "node tools/serve.mjs",
     "dev": "node tools/export-ds.mjs && node tools/export-figma.mjs && node build.mjs && node tools/serve.mjs",
-    "test": "node tools/nav-test.mjs && node tools/palette-test.mjs && node tools/reading-test.mjs && node tools/consent-test.mjs && node tools/changelog-test.mjs && node tools/content-test.mjs && node tools/link-test.mjs && node tools/roadmap-test.mjs && node tools/contrast-test.mjs && node tools/highlight-test.mjs && node tools/contrast.mjs --check && node tools/figma-test.mjs && node tools/check.mjs && node tools/serve-test.mjs",
+    "test": "node tools/nav-test.mjs && node tools/palette-test.mjs && node tools/reading-test.mjs && node tools/history-test.mjs && node tools/consent-test.mjs && node tools/changelog-test.mjs && node tools/content-test.mjs && node tools/link-test.mjs && node tools/roadmap-test.mjs && node tools/contrast-test.mjs && node tools/highlight-test.mjs && node tools/contrast.mjs --check && node tools/figma-test.mjs && node tools/check.mjs && node tools/serve-test.mjs",
     "contrast": "node tools/contrast.mjs",
     "ds": "node tools/export-ds.mjs",
     "figma": "node tools/export-figma.mjs --list",

@@ -43,7 +43,7 @@ const js = await readFile(join(DIST, "assets/site.js"), "utf8");
   const { spawnSync } = await import("node:child_process");
   const r = spawnSync(process.execPath, ["--check", join(DIST, "assets/site.js")], { encoding: "utf8" });
   if (r.status !== 0) fail("assets/site.js", `syntax error:\n${r.stderr.trim()}`);
-  if (!/function filterCommands/.test(js) || !/function pickActive/.test(js) || !/function readShares/.test(js)) fail("assets/site.js", "inlined helper modules (nav-active, palette-filter, reading-progress) are missing");
+  if (!/function filterCommands/.test(js) || !/function pickActive/.test(js) || !/function readShares/.test(js) || !/function inOrder/.test(js)) fail("assets/site.js", "inlined helper modules (nav-active, palette-filter, reading-progress, version-order) are missing");
 }
 // /system/ introduces every part of the build, and the old addresses still work (JS7-1195, JS7-1196, JS7-1198).
 {
@@ -51,7 +51,7 @@ const js = await readFile(join(DIST, "assets/site.js"), "utf8");
   const built = (path) => access(join(DIST, path, path.endsWith("/") ? "index.html" : "")).then(() => true, () => false);
   const hub = await readFile(join(DIST, "system/index.html"), "utf8").catch(() => "");
   const listed = [...(hub.match(/<ul class="hub-list"[\s\S]*?<\/ul>/)?.[0] || "").matchAll(/<a class="hub-link" href="([^"]+)"/g)].map((m) => m[1]);
-  for (const path of ["/system/design/", "/system/design/kit/", "/system/agents/", "/system/source/", "/changelog/"]) {
+  for (const path of ["/system/design/", "/system/design/kit/", "/system/agents/", "/system/history/", "/system/source/", "/changelog/"]) {
     if (!(await built(path))) fail("system", `${path} is missing`);
     if (!listed.includes(path)) fail("system/index.html", `must link to ${path}`);
   }
@@ -101,6 +101,28 @@ const js = await readFile(join(DIST, "assets/site.js"), "utf8");
   }
   for (const [old, now] of [["/system/kit", "/system/design/kit/"], ["/system/kit/", "/system/design/kit/"], ["/system/kit/?theme=teletype-light", "/system/design/kit/?theme=teletype-light"], ["/system/kit/tokens.json", "/system/design/kit/tokens.json"], ["/system/kitten/", null], ["/system/", null]]) {
     if (redirect(old) !== now) fail("tools/redirects.mjs", `${old} must ${now ? `lead to ${now}` : "not redirect"}, got ${redirect(old)}`);
+  }
+}
+// /system/history/ shows every version in order, and each screenshot is there with its size and its own description (JS7-1240).
+{
+  const f = "system/history/index.html", html = await readFile(join(DIST, f), "utf8").catch(() => "");
+  const { HISTORY } = await import("../content/history.mjs");
+  const names = [...html.matchAll(/<li class="version"[^>]*>[\s\S]*?<h2[^>]*>([^<]+)</g)].map((m) => m[1].split(":")[0]);
+  if (names.join() !== "v1,v1.1,v2,v3 beta,v3" || HISTORY.length !== 5) fail(f, `must show v1, v1.1, v2, v3 beta and v3 in that order, got ${names.join(", ")}`);
+  // The sort only works with JavaScript, so it starts hidden, and the page is already in the order it says.
+  if (!/data-history-sort hidden>/.test(html) || !/data-order="oldest" aria-pressed="true"/.test(html) || !/data-order="newest" aria-pressed="false"/.test(html)) fail(f, "must have the sort, hidden until site.js runs, with oldest first chosen");
+  if ((html.match(/<li class="version" data-since="/g) || []).length !== HISTORY.length) fail(f, "every version needs its date in data-since, for the sort");
+  const shots = [...html.matchAll(/<a class="shot[^"]*" href="([^"]+)"><img ([^>]+)>/g)], alts = new Set();
+  if (shots.length !== 26) fail(f, `must show 26 screenshots, got ${shots.length}`);
+  for (const [, href, attrs] of shots) {
+    const at = (name) => attrs.match(new RegExp(`(?:^| )${name}="([^"]*)"`))?.[1];
+    if (at("src") !== href) fail(f, `${href} opens a different image than it shows`);
+    if (!at("alt") || alts.has(at("alt"))) fail(f, `${href} needs alt text of its own`);
+    alts.add(at("alt"));
+    if (at("loading") !== "lazy") fail(f, `${href} must load only when needed`);
+    if (!(await access(join(DIST, href)).then(() => true, () => false))) fail(f, `${href} is missing`); // tools/history-test.mjs checks the files themselves
+    const [w, h] = /-phone\.webp$/.test(href) ? ["780", "1688"] : ["1600", "1000"];
+    if (at("width") !== w || at("height") !== h) fail(f, `${href} must say it's ${w} by ${h}, so the page doesn't jump`);
   }
 }
 // sitemap.xml and llms.txt must only list pages that exist.

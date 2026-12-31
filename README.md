@@ -33,13 +33,14 @@ src/
   palette-filter.mjs        ⌘K palette filtering and arrow keys, inlined into site.js at build
   contrast-math.mjs         color contrast math, shared by tools/contrast.mjs and the checker on /system/source/, inlined into site.js at build
   highlight.mjs             colors the featured code on /system/source/ at build
+  version-order.mjs         the sort on /system/history/, inlined into site.js at build
   reading-progress.mjs      how much of each case-study section is read, inlined into site.js at build
   frontmatter.mjs           frontmatter + YAML-subset parser, shared by build.mjs and the content tests
   study-schema.mjs          case-study frontmatter rules; the build stops with a readable message on a bad study
   inline-markdown.mjs       inline Markdown for study text: link safety, external-link markup, escaping
   study-metrics.mjs         card headline and "Impact at a glance" metric normalization
   roadmap-format.mjs        the format of a published roadmap ticket, and the rules that keep private details out
-static/                     robots.txt, favicon.svg, humans.txt, site.webmanifest
+static/                     robots.txt, favicon.svg, humans.txt, site.webmanifest, history/ (screenshots of past versions)
 tools/
   contrast.mjs              WCAG matrix for all style × mode pairs (--check fails the build)
   check.mjs                 post-build page audit
@@ -50,6 +51,7 @@ tools/
   highlight-test.mjs        unit tests for src/highlight.mjs, and a contrast check of its colors
   contrast-test.mjs         unit tests for src/contrast-math.mjs
   reading-test.mjs          unit tests for src/reading-progress.mjs
+  history-test.mjs          unit tests for src/version-order.mjs, and checks on the versions and screenshots it sorts (no build needed)
   consent-test.mjs          unit tests for src/consent.mjs
   changelog-test.mjs        both changelogs agree, and site, package, lockfile and token versions match
   content-test.mjs          case-study schema, metrics, cross-links, skills and archive guards (no build needed)
@@ -97,7 +99,7 @@ New visitors see **Teletype in dark mode**. The Style button in the menu bar, th
 | Concern | How |
 |---|---|
 | Readable without JS | Every page is complete static HTML; JS only enhances |
-| One page per URL | `/`, `/work/<slug>/`, `/system/`, `/system/design/`, `/system/design/kit/`, `/system/agents/`, `/system/source/`, `/changelog/`, `/privacy/`, `404.html`; canonical on each |
+| One page per URL | `/`, `/work/<slug>/`, `/system/`, `/system/design/`, `/system/design/kit/`, `/system/agents/`, `/system/history/`, `/system/source/`, `/changelog/`, `/privacy/`, `404.html`; canonical on each |
 | Structured data | JSON-LD `@graph`: `WebSite`, `Person` (jobTitle, knowsAbout, sameAs, email, roles sought), `ProfilePage` + `ItemList` (home), `Article` + `BreadcrumbList` (studies), `TechArticle` (design system and kit), `CollectionPage` (system, changelog) |
 | Snippets & sharing | Meta description per page, Open Graph, Twitter card, `theme-color` per scheme |
 | Discovery | `sitemap.xml`, `robots.txt` that explicitly welcomes GPTBot, ClaudeBot, PerplexityBot, Google-Extended and others |

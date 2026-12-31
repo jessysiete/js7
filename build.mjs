@@ -24,6 +24,7 @@ import { FLOORS } from "./src/contrast-math.mjs";
 import { esc, inlineMarkdown } from "./src/inline-markdown.mjs";
 import { SITE as SITE_BASE, SKILLS, LENSES, AGENTS, BUILT_IN_PUBLIC } from "./content/site.mjs";
 import { CHANGELOG } from "./content/changelog.mjs";
+import { HISTORY } from "./content/history.mjs";
 import { AGENT_GUIDE, SNIPPETS, BROKEN_STUDIES } from "./content/system.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -496,11 +497,11 @@ function studyView(L, s, studies) {
 /** The parts of the build, in order. The System page and its menu link to a part only once its address is in the sitemap, so none leads nowhere.
     A part with a `soon` line shows in both before that, as plain text with "coming soon". It becomes a link with its usual line by itself when its page goes live. */
 const HUB_PARTS = [
-  { name: "Build story", line: "How this site was planned and built, with claims anyone can check.", href: "/system/brief/" },
   { name: "Design system", line: "The colors, type and components behind both styles, Teletype and Geometric.", href: "/system/design/" },
   { name: "Design system kit", line: "Every component, live, in both styles and both modes.", href: "/system/design/kit/" },
   { name: "AI agents", line: "What each agent does, and where a person approves its work.", href: "/system/agents/" },
   { name: "Roadmap", line: "What's planned, what's in progress and what shipped.", href: "/system/roadmap/", soon: "A separate app I'm building. It will join this section as the published roadmap for this site." },
+  { name: "Site history", line: "Every version of this site since 2024, with screenshots.", href: "/system/history/" },
   { name: "Changelog", line: "What changed in each release, in plain language.", href: "/changelog/" },
   { name: "Source code", line: "A few favorite pieces of code, and a link to all of it on GitHub.", href: "/system/source/" },
 ];
@@ -599,6 +600,37 @@ function agentsView(L) {
         <li><a href="${L.page("zero-to-one")}">Zero to One</a>: the work that came before it.</li>
       </ul>
     </section>
+  </div></div>
+</article>`;
+}
+
+/* ───────────────────────────── /system/history/ ───────────────────────────── */
+
+/** The site's versions, oldest first. site.js shows the sort, which can't work without it. Each screenshot links to its own file, so it opens larger with or without JavaScript. */
+function historyView(L) {
+  const sizes = { desktop: [1600, 1000], phone: [780, 1688] };
+  const shot = ({ shots, name, page }, mode, screen) => {
+    const src = `/history/${shots}-${mode}-${screen}.webp`, [w, h] = sizes[screen];
+    return `<a class="shot shot-${screen}" href="${src}"><img src="${src}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${esc(`${name}: ${page} on a ${screen === "phone" ? "phone" : "desktop"}, in ${mode} mode`)}"></a>`;
+  };
+  const since = (x) => (x.since ? ` data-since="${x.since}"` : "");
+  const stage = (s) => `<div class="stage"${since(s)}>${s.heading ? `<h3 class="h3">${esc(s.heading)}</h3>` : ""}
+        <div class="shot-modes">${(s.modes || ["dark", "light"]).map((mode) => `<div class="window">${chromeBar(`${mode} mode`)}<div class="shots">${shot(s, mode, "desktop")}${shot(s, mode, "phone")}</div></div>`).join("")}</div></div>`;
+  const version = (v) => `<li class="version"${since(v)}>
+        <p class="version-when mono">${esc(v.when)}</p>
+        <h2 class="h2">${esc(v.title)}</h2>
+        <p class="version-text">${esc(v.text)}</p>
+        ${v.note ? `<p class="version-text note">${esc(v.note)}</p>` : ""}
+        ${v.stages.map(stage).join("\n        ")}
+      </li>`;
+  return `<article class="history" aria-labelledby="history-title">
+  ${locationBar(`<li><a href="${L.page("home")}">~</a></li><li><a href="/system/">system</a></li><li aria-current="page">history</li>`)}
+  <div class="band"><div class="page">
+    <h1 id="history-title" class="h1">Site history</h1>
+    <p class="lead">This site goes back to August 2024. Here is each version, from a contact card to what you see today. Select any screenshot to see it larger.</p>
+    <div class="history-sort" data-history-sort hidden><span class="mono" id="history-sort-label">Sort</span><div class="seg" role="group" aria-labelledby="history-sort-label"><button type="button" class="seg-btn" data-order="oldest" aria-pressed="true">Oldest first</button><button type="button" class="seg-btn" data-order="newest" aria-pressed="false">Newest first</button></div></div>
+    <ol class="versions" role="list">${HISTORY.map(version).join("")}</ol>
+    <p class="history-more">Every release since December 2026 is in the <a href="/changelog/">changelog</a>.</p>
   </div></div>
 </article>`;
 }
@@ -1190,6 +1222,7 @@ ${studies.map((s) => `- [${s.title}](${studyUrl(s)}index.md): ${s.description}${
 - [Design system](${SITE.url}/system/design/): the token-driven system this site is built with (two visual styles, Teletype and Geometric, each in dark and light mode)
 - [Design system kit](${SITE.url}/system/design/kit/): every component as a live card, with its contract and the raw files
 - [AI agents](${SITE.url}/system/agents/): what each of the five agents behind this site does, and where a person approves its work
+- [Site history](${SITE.url}/system/history/): each version of this site since August 2024, with dates and screenshots
 - [Source code](${SITE.url}/system/source/): a few featured snippets, and a link to the full source on GitHub
 - [Changelog](${SITE.url}/changelog/index.md): what changed in each release
 - [Full text for LLMs](${SITE.url}/llms-full.txt): every case study in one Markdown file
@@ -1235,13 +1268,14 @@ async function main() {
   // single-file artifact ship it without an import; it stays one source, tested separately.
   const inlineMod = async (f) => (await readFile(p(f), "utf8")).replace(/^export\s+/gm, "");
   consentJs = (await inlineMod("src/consent.mjs")).replace(/^\s*\/\/.*\n/gm, "").replace(/\n{2,}/g, "\n");
-  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await inlineMod("src/reading-progress.mjs")}\n${await inlineMod("src/contrast-math.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
+  const siteJs = `${await inlineMod("src/nav-active.mjs")}\n${await inlineMod("src/palette-filter.mjs")}\n${await inlineMod("src/reading-progress.mjs")}\n${await inlineMod("src/version-order.mjs")}\n${await inlineMod("src/contrast-math.mjs")}\n${await readFile(p("src/site.js"), "utf8")}`;
 
   const pagesMeta = {
     home: { title: SITE.title, description: SITE.description, path: "/" },
     design: { title: "Design System · Jessica Mendez", description: "JS7, the design system behind jessysiete.com: one token set behind two styles, Teletype and Geometric, each in dark and light mode, with computed contrast and documented components.", path: "/system/design/" },
     kit: { title: "Design System Kit · Jessica Mendez", description: "Live component cards from the JS7 design system kit, rendered in the Teletype and Geometric styles, in dark and light mode, with each component's contract.", path: "/system/design/kit/" },
     agents: { title: "AI Agents · Jessica Mendez", description: "The five AI agents that help plan, document and maintain jessysiete.com: what each one does, what none of them may do, and where a person approves the work.", path: "/system/agents/" },
+    history: { title: "Site History · Jessica Mendez", description: "How jessysiete.com grew from a one-page contact card in August 2024 to the platform it is today: five versions, with dates and desktop and phone screenshots.", path: "/system/history/" },
     source: { title: "Source Code · Jessica Mendez", description: "A few favorite pieces of the code behind jessysiete.com, copied from the real files at each build, with a link to the full source on GitHub.", path: "/system/source/" },
     changelog: { title: "Changelog · Jessica Mendez", description: "Every update to jessysiete.com and the JS7 design system behind it, newest first: new releases, improvements and fixes written in plain language, with the current site version.", path: "/changelog/" },
     privacy: { title: "Privacy · Jessica Mendez", description: "What jessysiete.com collects with Google Analytics, which cookies it uses, how long the data is kept, how to turn analytics off, and who to contact.", path: "/privacy/" },
@@ -1262,7 +1296,7 @@ async function main() {
   await mkdir(join(out, "assets"), { recursive: true });
   await mkdir(join(out, "design-system"), { recursive: true });
   const write = async (rel, content) => { await mkdir(dirname(join(out, rel)), { recursive: true }); await writeFile(join(out, rel), content); };
-  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.6"], ["/system/design/", "0.5"], ["/system/design/kit/", "0.4"], ["/system/agents/", "0.5"], ["/system/source/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];
+  const urls = [["/", "1.0"], ...studies.map((s) => [`/work/${s.slug}/`, "0.8"]), ["/system/", "0.6"], ["/system/design/", "0.5"], ["/system/design/kit/", "0.4"], ["/system/agents/", "0.5"], ["/system/history/", "0.4"], ["/system/source/", "0.4"], ["/changelog/", "0.4"], ["/privacy/", "0.2"]];
   const parts = HUB_PARTS.filter((x) => urls.some(([u]) => u === x.href));
   const shell = (id, inner, path) => `${header(S, id)}<main id="main" tabindex="-1">${withShapes(inner)}</main>${footer(S, path)}`;
 
@@ -1275,6 +1309,7 @@ async function main() {
   await write("system/design/kit/index.html", doc({ L: S, ...pagesMeta.kit, alt: "/system/design/kit/README.md", ld: ldKit, body: shell("system", withSectionMenu(kitView(S, kit), parts, "/system/design/kit/"), "~/system/design/kit") }));
   await cp(p(KIT_DIR), join(out, "system/design/kit"), { recursive: true, filter: (f) => !f.endsWith(".html") });
   await write("system/agents/index.html", doc({ L: S, ...pagesMeta.agents, alt: "/llms.txt", ld: ldPart("agents", "AI agents"), body: shell("system", withSectionMenu(agentsView(S), parts, "/system/agents/"), "~/system/agents") }));
+  await write("system/history/index.html", doc({ L: S, ...pagesMeta.history, alt: "/llms.txt", ld: ldPart("history", "Site history"), body: shell("system", withSectionMenu(historyView(S), parts, "/system/history/"), "~/system/history") }));
   await write("system/source/index.html", doc({ L: S, ...pagesMeta.source, alt: "/llms.txt", ld: ldPart("source", "Source code"), body: shell("system", withSectionMenu(sourceView(S, await Promise.all(SNIPPETS.map(loadSnippet)), { contrast, terminal: terminalExamples(studies) }), parts, "/system/source/"), "~/system/source") }));
   await write("changelog/index.html", doc({ L: S, ...pagesMeta.changelog, alt: "/changelog/index.md", ld: ldChangelog, body: shell("system", withSectionMenu(changelogView(S), parts, "/changelog/"), "~/changelog") }));
   await write("changelog/index.md", changelogMd());

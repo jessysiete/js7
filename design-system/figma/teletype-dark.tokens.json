@@ -2,7 +2,7 @@
   "$extensions": {
     "com.figma.modeName": "Teletype dark",
     "com.jessysiete": {
-      "version": "3.9.0",
+      "version": "3.9.1",
       "source": "design-system/tokens.json",
       "generator": "tools/export-figma.mjs"
     }
